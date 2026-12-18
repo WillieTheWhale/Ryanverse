@@ -1,0 +1,222 @@
+{
+ "hi": [
+  {
+   "id": "s1",
+   "w": 1920,
+   "h": 1684,
+   "focus": [
+    0.5,
+    0.46
+   ],
+   "layers": [
+    {
+     "file": "s1-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s1-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s1-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s1-3.webp",
+     "depth": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "w": 1920,
+   "h": 1331,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "layers": [
+    {
+     "file": "s2-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s2-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s2-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s2-3.webp",
+     "depth": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "w": 1920,
+   "h": 1440,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "layers": [
+    {
+     "file": "s3-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s3-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s3-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s3-3.webp",
+     "depth": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "w": 1920,
+   "h": 1277,
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "layers": [
+    {
+     "file": "s4-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s4-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s4-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s4-3.webp",
+     "depth": 3.0
+    }
+   ]
+  }
+ ],
+ "lo": [
+  {
+   "id": "s1",
+   "w": 1024,
+   "h": 898,
+   "focus": [
+    0.5,
+    0.46
+   ],
+   "layers": [
+    {
+     "file": "s1-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s1-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s1-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s1-3.webp",
+     "depth": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "w": 1024,
+   "h": 710,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "layers": [
+    {
+     "file": "s2-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s2-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s2-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s2-3.webp",
+     "depth": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "w": 1024,
+   "h": 768,
+   "focus": [
+    0.5,
+    0.5
+   ],
+   "layers": [
+    {
+     "file": "s3-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s3-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s3-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s3-3.webp",
+     "depth": 3.0
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "w": 1024,
+   "h": 681,
+   "focus": [
+    0.5,
+    0.55
+   ],
+   "layers": [
+    {
+     "file": "s4-0.webp",
+     "depth": 9.0
+    },
+    {
+     "file": "s4-1.webp",
+     "depth": 6.0
+    },
+    {
+     "file": "s4-2.webp",
+     "depth": 4.2
+    },
+    {
+     "file": "s4-3.webp",
+     "depth": 3.0
+    }
+   ]
+  }
+ ]
+}

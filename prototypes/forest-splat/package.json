@@ -1,0 +1,1 @@
+{ "name": "forest-splat", "private": true, "version": "0.0.0", "dependencies": { "@sparkjsdev/spark": "2.4.0" } }

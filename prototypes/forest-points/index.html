@@ -1,0 +1,192 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>forest, door and light: prototype</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<style>
+@font-face{font-family:"STIX Two Text";src:url(/node_modules/@fontsource/stix-two-text/files/stix-two-text-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"STIX Two Text";src:url(/node_modules/@fontsource/stix-two-text/files/stix-two-text-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"STIX Two Text";src:url(/node_modules/@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@view-transition{navigation:auto}
+:root{--fog:#D8D8D9;--ink:#292B2B;--link:#0000EE;--visited:#551A8B;--sheet-w:880px;--gutter:max(6vw,calc((100vw - 2100px)/2));--band:28vh}
+html{background:var(--fog)}
+body{margin:0;color:var(--ink);font:17px/1.5 "STIX Two Text",Georgia,serif}
+canvas#f{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+a{color:var(--link)} a:visited{color:var(--visited)}
+#sheet{position:relative;margin:56px 0 0 var(--gutter);width:min(var(--sheet-w),100vw - var(--gutter) - 24px);background:#fff;box-sizing:border-box;display:grid;grid-template-columns:188px 1fr;min-height:260vh}
+nav{padding:44px 0 0 36px;font-size:15.5px;line-height:1.75}
+nav a{text-decoration:none} nav a:hover{text-decoration:underline}
+nav .grp{margin-top:.9em;color:#6b6d6d;font-variant-caps:all-small-caps;letter-spacing:.06em}
+nav ul{list-style:none;margin:0;padding:0} nav ul ul{padding-left:1em}
+main{padding:40px 52px 60px 20px;max-width:620px}
+h1{font-weight:400;font-size:38px;line-height:1.1;margin:0 0 .15em;letter-spacing:-.005em}
+.sub{color:#5a5c5c;margin:0 0 1.6em}
+.head{float:right;width:168px;height:210px;margin:6px 0 14px 26px;background:#e6e6e4;border:1px solid #cfcfcc;display:grid;place-items:center;color:#8a8c8c;font-size:13px}
+h2{font-weight:600;font-size:17px;margin:2.2em 0 .5em;font-variant-caps:all-small-caps;letter-spacing:.07em}
+.act{display:grid;grid-template-columns:150px 1fr;gap:18px;margin:0 0 18px;align-items:start}
+.act .pic{height:100px;background:#dcdcd8}
+.act p{margin:0} .act b{font-weight:600}
+footer{margin-top:3em;border-top:1px solid #c9c9c6;padding-top:1em;color:#5a5c5c;font-size:15.5px}
+/* the door: drawn like a linked picture that never loaded */
+#door{position:absolute;z-index:3;left:calc(var(--gutter) + var(--sheet-w) + (100vw - var(--gutter) - var(--sheet-w))*.2);top:72px;display:flex;align-items:center;gap:34px;text-decoration:none;color:var(--link);font:400 34px/1 Arial,Helvetica,sans-serif;white-space:nowrap;transform-origin:0 0}
+#door .box{display:block;width:148px;height:124px;box-sizing:border-box;border:3px solid currentColor;flex:none}
+#door:visited{color:var(--visited)}
+#door .lbl{opacity:0;letter-spacing:.01em;word-spacing:.5em}
+#door:hover .lbl,#door:focus-visible .lbl{opacity:1}
+#door:focus-visible{outline:2px dotted currentColor;outline-offset:6px}
+#door.live{position:fixed;left:0;top:0;will-change:transform}
+body.lit #door .box{background:#fff;box-shadow:0 0 calc(var(--p)*90px) calc(var(--p)*60px) #fff}
+/* the light: a bloom that works on what is behind it, and light added on top */
+.bloom,#light{position:fixed;inset:0;pointer-events:none;z-index:50;display:none}
+body.lit .bloom,body.lit #light{display:block}
+#light{mix-blend-mode:screen;mix-blend-mode:plus-lighter}
+#hud{position:fixed;right:8px;bottom:6px;font:11px/1.2 monospace;color:#555;background:#fff8;padding:2px 5px;z-index:60}
+body.bare #sheet,body.bare #door{visibility:hidden} body.nohud #hud{display:none}
+@media (max-width:1020px){
+  #sheet{margin:var(--band) auto 0;width:min(100%,720px);grid-template-columns:1fr}
+  nav{padding:18px 20px 0;line-height:1.9} nav ul{display:flex;flex-wrap:wrap;gap:0 18px} nav .grp{margin-top:0} nav ul ul{display:contents}
+  main{padding:18px 20px 40px} h1{font-size:31px} .head{width:112px;height:140px;margin-left:16px}
+  .act{grid-template-columns:96px 1fr;gap:14px} .act .pic{height:72px}
+  #door{left:max(9vw,calc(50vw - 300px));top:calc(var(--band)*.16);font-size:21px;gap:16px} #door .box{width:86px;height:72px;border-width:2px}
+}
+@media (prefers-reduced-motion:reduce){.bloom,#light{display:none!important}}
+</style></head><body>
+<canvas id="f" aria-hidden="true"></canvas>
+<a id="door" href="heaven.html"><span class="box" aria-hidden="true"></span><span class="lbl">&lt; heaven!</span></a>
+<div id="sheet">
+<nav aria-label="Pages"><ul>
+<li><a href="#">Home</a></li>
+<li class="grp">Work<ul><li><a href="#">Research</a></li><li><a href="#">Medicine</a></li><li><a href="#">Advocacy</a></li><li><a href="#">URC@UNC</a></li></ul></li>
+<li class="grp">Writing<ul><li><a href="#">Writing</a></li></ul></li>
+<li class="grp">Record<ul><li><a href="#">CV</a></li></ul></li>
+</ul></nav>
+<main>
+<h1>Ryan Parsaee</h1>
+<p class="sub">Neuroscience and health policy, UNC-Chapel Hill</p>
+<div class="head">headshot</div>
+<p>I'm Ryan Parsaee, a third-year at UNC-Chapel Hill studying neuroscience and health policy, with a minor in creative writing. I'm from Malvern, Pennsylvania, which is not Philadelphia. I study how gut bacteria affect the brain, most recently in chronic pain and depression at the Chinese University of Hong Kong.</p>
+<p>I'm an EMT with South Orange Rescue Squad and president of the Advocate Leadership Team at the Community Empowerment Fund. I want to be a physician who also changes policy, so that more people can get free health care. I also write.</p>
+<h2>Work</h2>
+<div class="act"><div class="pic"></div><p><b><a href="#">Research</a></b><br>How gut bacteria act on the brain, from sweet-taste receptors to chronic pain.</p></div>
+<div class="act"><div class="pic"></div><p><b><a href="#">Medicine</a></b><br>Emergency medical work, and care for people without housing.</p></div>
+<div class="act"><div class="pic"></div><p><b><a href="#">Advocacy</a></b><br>Community Empowerment Fund, Basic Needs, the Chancellor's committee.</p></div>
+<div class="act"><div class="pic"></div><p><b><a href="#">URC@UNC</a></b><br>An undergraduate research conference at UNC.</p></div>
+<h2>Writing</h2>
+<p><a href="#">If you're not from Philly, just say so</a><br><span style="color:#5a5c5c">The Philadelphia Inquirer, November 5, 2025</span></p>
+<p><a href="#">Iranian Armenian women's identity and resilience</a><br><span style="color:#5a5c5c">Carolina Scientific, 2025</span></p>
+<footer>Contact: <a href="#">LinkedIn</a> · email slot</footer>
+</main></div>
+<div id="bloomA" class="bloom" aria-hidden="true"></div><div id="bloomB" class="bloom" aria-hidden="true"></div><div id="light" aria-hidden="true"></div>
+<div id="hud"></div>
+<script type="module">
+import * as THREE from 'three';
+import { Forest, makePath, groundY } from './forest.js';
+const q = new URLSearchParams(location.search);
+if (q.has('bare')) document.body.classList.add('bare');
+if (q.has('nohud')) document.body.classList.add('nohud');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const forest = new Forest(document.getElementById('f'), { res: +(q.get('res') || 0.8), maxLines: +(q.get('lines') || 760), lodPx: +(q.get('lod') || 1.15), fogLen: +(q.get('fog') || 17), maxTier: +(q.get('tier') || 2) });
+if (q.has('gain')) forest.shared.uGain.value = +q.get('gain');
+if (q.has('gamma')) forest.shared.uGamma.value = +q.get('gamma');
+const path = makePath([[0, 13.6, 12], [2.6, 13.0, 6], [7.0, 11.2, -2], [9.2, 8.6, -12], [8.4, 5.6, -24], [5.2, 3.2, -37], [1.0, 2.0, -52], [-2.5, 1.7, -70], [0, 1.7, -90], [3, 1.7, -112], [3, 1.7, -134]]);
+const TOP = { fir_a: 18.87, fir_b: 14.04, fir_c: 14.51, yf_a: 8.8, yf_b: 7.8, yf_c: 5.9 };
+const H = (name, x, z, top, rot, slim = 1) => ({ name, x, z, s: top / TOP[name], rot, slim });
+const heroes = [   // the opening picture, laid out from the reference still: tips at chosen heights against empty fog
+  H('fir_a', -4.7, -3, 16.7, 0.6), H('fir_b', -1.6, -9, 15.1, 2.1), H('fir_c', 1.0, -5, 16.3, 4.0), H('fir_b', 2.4, -2, 16.2, 1.0), H('fir_c', -6.6, -1, 14.9, 0.3),
+  H('fir_a', 15, -20, 14.9, 5.1), H('fir_a', -9.5, -22, 15.4, 3.3), H('fir_b', 1.5, -23, 15.0, 2.6), H('fir_a', -3, -31, 14.8, 2.2), H('fir_b', 15.5, -33, 16, 1.4),
+  H('fir_a', -15.5, -13, 16.4, 0.2), H('fir_c', 17.5, -9, 15.2, 4.4), H('fir_a', -22, -24, 16.8, 1.9), H('fir_b', 22, -22, 15.5, 0.9),
+];
+const HERO_LOOK = new THREE.Vector3(0, 13.6 + 22 * 0.1, -10);
+const p0 = path.samples[0], opening = (x, z) => { const dz = p0.z - z, dx = Math.abs(x - p0.x); return (dz > -8 && dz < 46 && dx < 6 + dz * 0.62) || (x - p0.x) ** 2 + dz * dz < 15 * 15; };
+await forest.load(() => hud());
+await forest.ready;
+if (q.has('lineup')) {       // debug: every tree type in a row, to judge silhouettes
+  ['fir_a', 'fir_b', 'fir_c', 'yf_a', 'yf_b', 'yf_c', 'fir_a', 'fir_b', 'fir_c'].forEach((n, i) => forest.add(n, (i - 4) * 5.2, -34, 1, +(q.get('rot') || 0.5) + i, 1, 0, 1));
+  forest.shared.uMist.value = 0; forest.shared.uFogLen.value = 60;
+  forest.setCamera(new THREE.Vector3(0, +(q.get('cy') || 11), 10), new THREE.Vector3(0, +(q.get('cy') || 11), -34)); window.__lineup = true;
+} else forest.plant([path], heroes, [opening]);
+
+// ---- layout: put the middle of the picture in the part of the window the page does not cover
+const sheet = document.getElementById('sheet'), door = document.getElementById('door');
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  if (q.has('bare')) { forest.setView(0.5, 0.5, 0); return; }
+  if (W <= 1020) { const band = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--band')) / 100; forest.setView(0.5, band * 0.62, 0); return; }
+  const r = sheet.getBoundingClientRect();
+  forest.setView(((r.right + W) / 2) / W, 0.5, (W - r.right) / H);
+}
+// ---- camera: scrolling moves along the rail at a fixed number of metres per pixel
+const M_PER_PX = +(q.get('mpp') || 0.012);
+const pos = new THREE.Vector3(), ahead = new THREE.Vector3(), dir = new THREE.Vector3(), look = new THREE.Vector3();
+function camAt(t) {
+  path.at(t, pos); path.tangent(t, dir); dir.y = 0; dir.normalize();
+  pos.y = Math.max(pos.y, groundY(pos.x, pos.z) + 1.6);
+  dir.y = Math.tan(-0.03 * Math.sin(Math.PI * t)); dir.normalize();
+  const w = 1 - Math.min(t / 0.22, 1), k = w * w * (3 - 2 * w);            // at first, keep looking at the opening group
+  ahead.copy(HERO_LOOK).sub(pos).normalize(); dir.lerp(ahead, k).normalize();
+  forest.setCamera(pos, look.copy(pos).add(dir));
+}
+function place() {
+  if (window.__lineup) return;
+  camAt(q.has('t') ? +q.get('t') : Math.min(scrollY * M_PER_PX / path.length, 1));
+}
+// ---- the door hangs at a fixed place in the trees
+let anchor = null, lightAt = null; const doorHome = { x: 0, y: 0, d: 24 };
+function anchorDoor() {
+  door.classList.remove('live'); door.style.transform = '';
+  const r = door.getBoundingClientRect(); doorHome.x = r.left; doorHome.y = r.top + scrollY;
+  const b = door.querySelector('.box').getBoundingClientRect();
+  camAt(0); anchor = forest.rayPoint(doorHome.x, doorHome.y, doorHome.d); lightAt = forest.rayPoint(b.left + b.width / 2, b.top + scrollY + b.height / 2, doorHome.d);
+  door.classList.add('live');
+}
+function placeDoor() {
+  if (!anchor) return;
+  const s = forest.project(anchor), d = forest.camera.position.distanceTo(anchor), k = Math.min(Math.max(doorHome.d / d, 0.5), 2.2);
+  door.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px) scale(${k.toFixed(3)})`;
+  door.style.visibility = s.behind || q.has('bare') ? 'hidden' : '';
+}
+// ---- the light: one number from 0 to 1 drives the forest, the bloom and the added light
+const bloomA = document.getElementById('bloomA'), bloomB = document.getElementById('bloomB'), light = document.getElementById('light');
+let P = 0, run = null;
+const rg = (x, y, stops) => `radial-gradient(circle at ${x.toFixed(0)}px ${y.toFixed(0)}px, ${stops.map(([c, r]) => `${c} ${Math.max(r, 0).toFixed(0)}px`).join(', ')})`;
+const wh = a => `rgba(255,255,255,${Math.min(Math.max(a, 0), 1).toFixed(3)})`;
+function setLight(p) {
+  P = p; document.body.classList.toggle('lit', p > 0); document.body.style.setProperty('--p', p.toFixed(4));
+  forest.setLight(p, lightAt);
+  if (p <= 0) return;
+  const b = door.querySelector('.box').getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+  const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const reach = 30 + far * 1.25 * Math.pow(p, 1.5);                             // how far the light has got, in px
+  // 1. light added on top: a glow at the box that floods the window at the end
+  const a = Math.min(1, p * 3), flood = Math.pow(Math.max(0, (p - 0.68) / 0.24), 1.5);
+  light.style.background = rg(x, y, [[wh(a), 0], [wh(a * 0.5), reach * 0.1], [wh(a * 0.2), reach * 0.3], [wh(a * 0.07), reach * 0.6], [wh(0), reach]]) + ', ' + wh(flood);
+  // 2. what is behind is overexposed: blurred, brightened and pushed to white, so thin dark things are eaten first
+  const set = (el, mask, f) => { el.style.maskImage = mask; el.style.webkitMaskImage = mask; el.style.backdropFilter = f; el.style.webkitBackdropFilter = f; };
+  set(bloomA, rg(x, y, [['#000', 0], ['#000', reach * 0.8], ['transparent', reach * 1.35]]), `blur(${(p * 1.3).toFixed(2)}px) brightness(${(1 + p * 0.5).toFixed(3)}) contrast(${(1 + p * 0.6).toFixed(3)})`);
+  set(bloomB, rg(x, y, [['#000', 0], ['#000', reach * 0.32], ['transparent', reach * 0.8]]), `blur(${(1 + p * 7).toFixed(2)}px) brightness(${(1 + p * 2.2).toFixed(3)}) contrast(${(1 + p * 2.5).toFixed(3)})`);
+}
+const ease = x => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+function go() { location.href = door.href; }
+function openDoor() {
+  if (run) { cancelAnimationFrame(run.id); run = null; setLight(1); go(); return; }      // a second click skips to the end
+  const t0 = performance.now(), from = P, dur = +(q.get('dur') || 1500);
+  const step = now => { const x = Math.min((now - t0) / dur, 1); setLight(from + (1 - from) * ease(x)); if (x < 1) run.id = requestAnimationFrame(step); else { run = null; go(); } };
+  run = { id: requestAnimationFrame(step) };
+}
+function closeDoor() {                                                                   // Escape takes the light back
+  if (run) cancelAnimationFrame(run.id); const t0 = performance.now(), from = P;
+  const step = now => { const x = Math.min((now - t0) / 350, 1); setLight(from * (1 - x)); if (x < 1) run.id = requestAnimationFrame(step); else run = null; };
+  run = { id: requestAnimationFrame(step) };
+}
+door.addEventListener('click', e => { if (reduced || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); openDoor(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && P > 0) closeDoor(); });
+addEventListener('pageshow', () => { if (run) cancelAnimationFrame(run.id); run = null; setLight(0); });
+let warmed = false; const warm = () => { if (warmed) return; warmed = true; const l = document.createElement('link'); l.rel = 'prefetch'; l.href = door.href; document.head.append(l); };
+door.addEventListener('pointerenter', warm); door.addEventListener('focus', warm);
+
+function hud() { const s = forest.stats || {}; document.getElementById('hud').textContent = `trees ${s.drawn || 0}  points ${((s.pts || 0) / 1e6).toFixed(2)}M  ${forest.renderer.domElement.width}x${forest.renderer.domElement.height}  ${window.__ms || ''}`; }
+function frame() { place(); const t0 = performance.now(); if (forest.render()) { placeDoor(); if (q.has('light') && !window.__lit) { window.__lit = 1; setLight(+q.get('light')); } forest.renderer.getContext().finish(); window.__ms = (performance.now() - t0).toFixed(1) + ' ms'; hud(); } requestAnimationFrame(frame); }
+addEventListener('resize', () => { forest.resize(); layout(); if (!window.__lineup) anchorDoor(); });
+addEventListener('scroll', () => { forest.dirty = true; }, { passive: true });
+layout(); if (!window.__lineup) anchorDoor();
+requestAnimationFrame(frame);
+window.__forest = forest; window.__setLight = setLight; window.__ready = true;
+</script></body></html>

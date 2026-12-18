@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>forest: splat</title>
+<script type="importmap">{"imports":{
+  "three":"/node_modules/three/build/three.module.js",
+  "three/addons/":"/node_modules/three/examples/jsm/",
+  "@sparkjsdev/spark":"/prototypes/forest-splat/node_modules/@sparkjsdev/spark/dist/spark.module.min.js"
+}}</script>
+<style>
+html,body{margin:0;background:#D8D8D9}
+canvas#f{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#sheet{position:relative;margin:56px 0 0 6vw;width:min(880px,88vw);background:#fff;color:#292B2B;font:17px/1.5 Georgia,serif;padding:40px 48px;box-sizing:border-box;min-height:420vh}
+#hud{position:fixed;right:8px;bottom:6px;font:11px/1.2 monospace;color:#555;background:#fff8;padding:2px 5px}
+body.bare #sheet{visibility:hidden}
+body.bare #hud{display:none}
+</style></head><body>
+<canvas id="f"></canvas>
+<div id="sheet"><h1 style="font-weight:normal;margin:0 0 .4em">Ryan Parsaee</h1><p>Placeholder column to judge the forest behind a page.</p></div>
+<div id="hud"></div>
+<script type="module" src="./main.js"></script>
+</body></html>

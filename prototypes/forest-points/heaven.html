@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>heaven (stub)</title>
+<style>
+@view-transition{navigation:auto}
+html{background:#fff} body{margin:0;min-height:100vh;background:#000;color:#D8F848;font:13px/1.5 Verdana,sans-serif;display:grid;place-items:center}
+.m{border:6px solid #1818A8;outline:3px solid #68B8E8;padding:40px 60px;background:#050510;text-align:center}
+/* the page arrives white and develops like a photograph */
+#dev{position:fixed;inset:0;background:#fff;pointer-events:none;animation:fade 1.5s cubic-bezier(.3,0,.2,1) forwards}
+body{animation:develop 1.5s cubic-bezier(.3,0,.2,1) both}
+@keyframes fade{0%{opacity:1}35%{opacity:.82}100%{opacity:0}}
+@keyframes develop{0%{filter:brightness(3) contrast(.3) blur(6px)}100%{filter:none}}
+@media (prefers-reduced-motion:reduce){#dev{display:none} body{animation:none}}
+</style></head><body><div class="m"><p>&gt; the machine goes here_</p><p><a href="index.html" style="color:#68B8E8">EXIT</a></p></div><div id="dev"></div></body></html>
