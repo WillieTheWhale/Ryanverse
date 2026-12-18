@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local work. These are throwaway local values; never put real secrets in this file.
+GUESTBOOK_ADMIN_TOKEN=local-test-token
+KEYSTATIC_GITHUB_CLIENT_ID=local-placeholder
+KEYSTATIC_GITHUB_CLIENT_SECRET=local-placeholder
+KEYSTATIC_SECRET=local-placeholder-0123456789abcdef0123456789abcdef

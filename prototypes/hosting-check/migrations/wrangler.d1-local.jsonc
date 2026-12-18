@@ -1,0 +1,9 @@
+// Used ONLY to apply D1 migrations to the local (miniflare) database that `astro dev` / `astro preview` use.
+// The Worker itself is configured in ../cloudflare.config.ts. Binding name must match there ("DB").
+{
+  "name": "hosting-check",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hosting-check-db", "database_id": "DB-hosting-check", "migrations_dir": "." }
+  ]
+}

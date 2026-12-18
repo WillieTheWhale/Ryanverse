@@ -1,0 +1,9 @@
+{
+  "name": "hosting-check-static",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "../dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "hosting-check-db", "migrations_dir": "../migrations" }
+  ]
+}

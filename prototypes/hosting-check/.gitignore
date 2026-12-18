@@ -1,0 +1,3 @@
+# build output + local miniflare state (D1 data) written by @cloudflare/vite-plugin
+.cloudflare/
+.static-build/

@@ -1,0 +1,29 @@
+{
+  "name": "hosting-check",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --config migrations/wrangler.d1-local.jsonc --persist-to .cloudflare/state",
+    "dev": "astro dev",
+    "edit": "SITE_MODE=edit astro dev",
+    "build": "PUBLIC_KEYSTATIC_STORAGE=github astro build",
+    "prod": "npm run db:migrate:local && npm run build && astro preview --port 4402",
+    "deploy": "npm run build && cf deploy --prebuilt",
+    "static:build": "./build-static.sh",
+    "static:prod": "./build-static.sh && cd api-worker && wrangler d1 migrations apply DB --local && wrangler dev --port 4403"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/react": "^7.1.10",
+    "@keystatic/astro": "^6.0.0",
+    "@keystatic/core": "^0.6.10",
+    "@markdoc/markdoc": "^0.7.0",
+    "astro": "^7.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "wrangler": "^4.176.0"
+  },
+  "devDependencies": {
+    "cf": "^1.2.0"
+  }
+}

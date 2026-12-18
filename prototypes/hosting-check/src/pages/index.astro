@@ -1,0 +1,12 @@
+---
+import { createReader } from '@keystatic/core/reader';
+import keystaticConfig from '../../keystatic.config';
+const reader = createReader(process.cwd(), keystaticConfig);
+const posts = await reader.collections.posts.all();
+---
+<html><head><title>hosting-check</title></head>
+<body>
+<h1>hosting-check</h1>
+<p>Built at <time>{new Date().toISOString()}</time> (static).</p>
+<ul>{posts.map((p) => <li><a href={`/posts/${p.slug}/`}>{p.entry.title}</a></li>)}</ul>
+</body></html>

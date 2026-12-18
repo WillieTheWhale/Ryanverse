@@ -1,0 +1,8 @@
+# Headers for the plain files (pages, pictures, sound). The Worker sets its own on /api/*.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# The blog stays out of search engines. Its pages also say so themselves.
+/heaven/*
+  X-Robots-Tag: noindex, nofollow
