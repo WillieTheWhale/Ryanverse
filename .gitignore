@@ -1,0 +1,52 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.DS_Store
+*.log
+# heavy originals are fetched by scripts/fetch-*.sh, not committed
+assets/source/**/heavy/
+prototypes/*/node_modules/
+prototypes/*/dist/
+tmp/
+
+.cloudflare/
+prototypes/forest-splat/raw/
+prototypes/forest-splat/data/
+prototypes/forest-splat/shots/explore/
+prototypes/forest-layers/source/
+prototypes/hosting-check/.cloudflare/
+
+# downloads that were looked at but not shipped. Each folder's manifest.jsonl says where every file came from,
+# so they can be fetched again. Originals of what the site does ship are kept in assets/source/shipped/.
+assets/source/front/photos/forest/
+assets/source/front/photos/places/
+assets/source/front/photos/finds/
+assets/source/front/photos/texture/
+assets/source/front/photos/_scripts/cache/
+assets/source/back/visual/_raw/
+__pycache__/
+scripts/_*.mjs
+# the pictures' downloads (environment maps, one model): assets/source/back/pictures/fetch.sh gets them again
+assets/source/back/pictures/_dl/
+
+# the GitHub Pages copy is made by `npm run pages` and pushed to the gh-pages branch, not kept on main
+pages-dist/
+# reviewers' working files (screenshots, page copies, their own scripts): only their written reports are kept
+notes/review/*/*
+!notes/review/*/REPORT.md
+!notes/review/*/statements.md
+!notes/review/*/log.md
+# raw copies of other people's old pages, looked at for the period notes; notes/period.md gives the addresses
+notes/period/_scripts/raw/
+# compiled Python
+__pycache__/
+*.pyc
+# the period study: screenshots a path bug wrote a second time, text dumps of the pages, and captures of private
+# people's old personal pages. notes/period.md names every page, and the scripts beside it retake them.
+notes/period/* http*:/
+notes/period/_scripts/*.json
+notes/period/lj-*
+notes/period/geo-*
+notes/period/ubb-*
