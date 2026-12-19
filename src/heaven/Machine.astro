@@ -1,0 +1,210 @@
+---
+// The blog's frame: a curved machine with one screen. Every page of /heaven is drawn inside it.
+// The frame is one rendered picture cut into slices (frame/frame.css); the live parts lie on top of it as real
+// links and buttons. Under 860 px wide the same document is restyled as a handheld (handheld.css).
+// The slot is the content of the screen.
+import '@fontsource/michroma/latin-400.css';
+import './frame/frame.css';
+import './machine.css';
+import './handheld.css';
+import './frame/polish.css';
+import './screen.css';
+import './blocks.css';
+import './windows.css';
+import lowroadSrc from './lowroad.css?raw';
+import michroma from '@fontsource/michroma/files/michroma-latin-400-normal.woff2?url';
+import { getPosts } from '../lib/content';
+import Player from './player/Player.astro';
+
+export type Section = 'posts' | 'links' | 'profile' | 'guestbook' | 'archive' | 'music' | 'credits' | 'admin';
+interface Props {
+  /** Shown in the browser tab after "heaven! / ". */
+  title: string;
+  section: Section;
+  /** What the status line says when nothing is under the pointer. */
+  idle: string;
+  /** The address of the post on the screen, to mark it in the index. */
+  current?: string;
+}
+const { title, section, idle, current } = Astro.props;
+const posts = await getPosts();
+const KEYS: { key: Section; label: string; href: string; say: string }[] = [
+  { key: 'posts', label: 'Posts', href: '/heaven/', say: 'posts: the newest, then the rest' },
+  { key: 'links', label: 'Links', href: '/heaven/links/', say: 'links: the directory, shelf by shelf' },
+  { key: 'profile', label: 'Profile', href: '/heaven/profile/', say: 'profile: who runs this machine' },
+  { key: 'guestbook', label: 'Guest book', href: '/heaven/guestbook/', say: 'guest book: sign it, read it' },
+  { key: 'archive', label: 'Archive', href: '/heaven/archive/', say: 'archive: every post by year' },
+  { key: 'music', label: 'Music', href: '/heaven/music/', say: 'music: the tape list for the player' },
+];
+const doors = ['/heaven/', '/heaven/links/', '/heaven/profile/', '/heaven/guestbook/', '/heaven/archive/', '/heaven/music/', '/heaven/credits/', ...posts.map((p) => p.href)];
+// the plain version, written out for the LR key and for browsers with scripting off (see lowroad.css)
+const lowroad = lowroadSrc.replaceAll('.LR', 'html.low-road') + `\n@media (scripting: none){\n${lowroadSrc.replaceAll('.LR', 'html:not(.js)')}\n}`;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{`heaven! / ${title}`}</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href={michroma} as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/heaven/ui/w98.css">
+<style is:inline set:html={lowroad}></style>
+<script is:inline>
+// before anything is drawn: the plain version if it was chosen earlier, and the white of the door if we came through it
+(function(){var d=document.documentElement;try{
+if(localStorage.getItem('rp-low-road')==='1')d.classList.add('low-road');
+var t=+sessionStorage.getItem('rp-door');sessionStorage.removeItem('rp-door');
+if(t&&Date.now()-t<5000&&!d.classList.contains('low-road')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('from-door');
+}catch(e){}})();
+</script>
+</head>
+<body>
+<canvas id="grid" aria-hidden="true"></canvas>
+<a class="skip" href="#screen">Skip to the screen</a>
+
+<div class="machine" id="machine" data-section={section}>
+<script is:inline>
+// Fits the frame to the window before first paint. The frame is designed in layout px (the master render is
+// 1312 x 788): never drawn smaller than 1180 x 700 nor larger than 1380 x 960, zoomed as a whole by --s.
+// Under 860 px the page is the handheld, 390 layout px wide.
+(function(){var r=document.documentElement,M=document.getElementById('machine');
+window.__fit=function(){var vw=r.clientWidth,vh=window.innerHeight,s=1;
+if(r.classList.contains('low-road')){M.style.cssText='';M.removeAttribute('data-tight');return 1}
+if(vw<860){M.removeAttribute('data-tight');s=Math.min(vw/390,1.3);M.style.setProperty('--s',s.toFixed(4));M.style.setProperty('--m-w','390px');M.style.setProperty('--m-h',Math.floor(vh/s)+'px');return s}
+var m=(vw>=1280&&vh>=760)?Math.round(Math.min(vw,vh)*.012):0;
+s=Math.max(.72,Math.min((vw-2*m)/1180,(vh-2*m)/700,1.5));
+var even=function(v){return 2*Math.floor(v/2)};
+M.toggleAttribute('data-tight',s<1);
+M.style.setProperty('--s',s.toFixed(4));M.style.setProperty('--m-w',even(Math.min((vw-2*m)/s,1380))+'px');M.style.setProperty('--m-h',even(Math.min((vh-2*m)/s,960))+'px');return s};
+window.__fit()})();
+</script>
+
+  <!-- left wing: the six section keys -->
+  <nav class="wing wing-l" aria-label="Sections">
+    <div class="s s-la"></div>
+    <div class="s s-lr1"></div>
+    <div class="s s-lm">
+      {KEYS.map((k, i) => (
+        <a class={`key k${i + 1}`} href={k.href} data-key={k.key} data-say={k.say} aria-current={k.key === section ? 'page' : undefined}><span class="lbl">{k.label}</span></a>
+      ))}
+    </div>
+    <div class="s s-lr2"></div>
+    <div class="s s-lb"></div>
+  </nav>
+
+  <!-- hood: nameplate, pill lights, URGENT lamp -->
+  <header class="hood">
+    <div class="s s-hl"></div>
+    <div class="s s-hc">
+      <span class="pills" aria-hidden="true" data-say="four lamps. they do nothing. they do it in order."><i></i><i></i><i></i><i></i></span>
+      <h1 class="plate"><a href="/heaven/" data-say="heaven! the newest post">heaven!</a></h1>
+      <button class="urgent" type="button" aria-haspopup="dialog" data-strange="urgent" data-say="urgent: one message is waiting"><span>Urgent</span></button>
+    </div>
+    <div class="s s-hr"></div>
+  </header>
+
+  <!-- centre screen: the only thing that scrolls -->
+  <main class="cell">
+    <div class="bezel"></div>
+    <div class="screen" id="screen" tabindex="0" role="region" aria-label="Screen">
+      <div class="page" data-idle={idle}>
+        <!-- shown only when the screen is wide enough to hold it beside a full reading column -->
+        <aside class="index" aria-label="Index">
+          <p class="stamp">&gt; newest posts</p>
+          {posts.length > 0
+            ? <ol>{posts.slice(0, 8).map((p) => <li><a href={p.href} aria-current={p.href === current ? 'page' : undefined}>{p.title}</a></li>)}</ol>
+            : <p class="stamp dim">&gt; none yet</p>}
+          <p class="stamp">&gt; on this tape</p>
+          <ul>
+            {KEYS.map((k) => <li><a href={k.href}>{k.label.toLowerCase()}</a></li>)}
+            <li><a href="/heaven/credits/">credits</a></li>
+          </ul>
+          <p class="stamp">&gt; way out</p>
+          <ul><li><a href="/" data-say="exit: back to the front of the site">exit</a></li></ul>
+        </aside>
+        <div class="col">
+          <slot />
+          <p class="foot">&gt; <a href="/heaven/archive/" data-strange="door" data-doors={doors.join(' ')} data-say="do not press: it goes somewhere. it will not say where.">do not press</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- console: ENTER, status line, sound switch, LR, EXIT, 88x31 trays -->
+  <footer class="console">
+    <div class="con-a">
+      <div class="s s-cl"><button class="enter" type="button" data-say="enter: read on, then the one before"><span>Enter</span></button></div>
+      <div class="s s-cm"></div>
+      <div class="s s-cr">
+        <button class="lr" type="button" aria-pressed="false" data-say="LR: low road. the plain version."><span class="lr-short" aria-hidden="true">LR</span><span class="lr-long">Low road: plain version</span></button>
+        <a class="exit" href="/" data-say="exit: back to the front of the site"><span>Exit</span></a>
+      </div>
+      <p class="status" aria-hidden="true"><span class="prompt">&gt;</span><span id="say">{idle}</span><span class="caret"></span></p>
+      <button class="snd" type="button" aria-pressed="true" data-say="snd: clicks and chimes, on or off">snd:<span>on</span><span class="vh"> (machine sounds)</span></button>
+    </div>
+    <div class="con-b">
+      <div class="s s-bl"></div>
+      <div class="s s-bc">
+        <a class="slot t1" href="/heaven/guestbook/" data-say="sign the guest book"><img class="anim" src="/heaven/ui/88x31/guestbook.gif" alt="Sign the guest book" width="88" height="31"><img class="still" src="/heaven/ui/88x31/guestbook.png" alt="Sign the guest book" width="88" height="31"></a>
+        <a class="slot t2" href="/heaven/music/" data-strange="winamp" data-say="winamp: the real thing, in windows"><img class="anim" src="/heaven/ui/88x31/winamp.gif" alt="Winamp music player" width="88" height="31"><img class="still" src="/heaven/ui/88x31/winamp.png" alt="Winamp music player" width="88" height="31"></a>
+        <button class="slot t3" type="button" data-strange="netscape" data-say="netscape now! best viewed with a browser from 1997"><img class="anim" src="/heaven/ui/88x31/netscape.gif" alt="Netscape Now!" width="88" height="31"><img class="still" src="/heaven/ui/88x31/netscape.png" alt="Netscape Now!" width="88" height="31"></button>
+        <a class="slot t4" href="/heaven/credits/" data-say="built with notepad: the credits"><img class="anim" src="/heaven/ui/88x31/notepad.gif" alt="Built with Notepad: credits" width="88" height="31"><img class="still" src="/heaven/ui/88x31/notepad.png" alt="Built with Notepad: credits" width="88" height="31"></a>
+      </div>
+      <div class="s s-br"></div>
+    </div>
+  </footer>
+
+  <!-- right wing: counter, player bay, connection -->
+  <aside class="wing wing-r" aria-label="Instruments">
+    <div class="s s-ra">
+      <p class="counter" role="img" aria-label="Visitor counter" data-say="visitors since switch-on"><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span><span>-</span></p>
+    </div>
+    <div class="s s-rr1"></div>
+    <div class="s s-rm">
+      <div class="bay"><Player /></div>
+    </div>
+    <div class="s s-rr2"></div>
+    <div class="s s-rb">
+      <canvas class="conn" id="conn" width="200" height="52" aria-hidden="true" data-say="connection: a signal, for company"></canvas>
+    </div>
+  </aside>
+
+  <!-- handheld (phones): status display, keypad, menu -->
+  <header class="hh-top">
+    <p class="hh-lcd" aria-hidden="true"><span class="l1">&gt; heaven!</span><span class="lc">vis <span class="cnt2">------</span></span><span class="l2" id="say2">{idle}</span></p>
+  </header>
+  <div class="hh-player"><Player compact /></div>
+  <nav class="hh-pad" aria-label="Sections (handheld)">
+    <a class="hk hk1" href="/heaven/" data-key="posts" aria-current={section === 'posts' ? 'page' : undefined}><span>Posts</span></a>
+    <a class="hk hk2" href="/heaven/links/" data-key="links" aria-current={section === 'links' ? 'page' : undefined}><span>Links</span></a>
+    <a class="hk hk3" href="/heaven/guestbook/" data-key="guestbook" aria-current={section === 'guestbook' ? 'page' : undefined}><span>Guest book</span></a>
+    <a class="hk hk4" href="/heaven/music/" data-key="music" aria-current={section === 'music' ? 'page' : undefined}><span>Music</span></a>
+    <a class="hk hk5 hk-exit" href="/"><span>Exit</span></a>
+    <button class="hk hk6 hk-menu" type="button" aria-expanded="false" aria-controls="hh-menu"><span>Menu</span></button>
+  </nav>
+  <div class="hh-menu" id="hh-menu" hidden>
+    <p class="stamp">&gt; menu</p>
+    <a href="/heaven/profile/">Profile</a>
+    <a href="/heaven/archive/">Archive</a>
+    <a href="/heaven/credits/">Credits</a>
+    <button class="snd2" type="button" aria-pressed="true">Machine sounds: <span>on</span></button>
+    <button class="lr2" type="button">Low road: plain version</button>
+    <button type="button" data-strange="urgent">Urgent (1)</button>
+    <p class="stamp">&gt; visitors <span class="cnt2">------</span></p>
+  </div>
+</div>
+
+<div id="star-layer" aria-hidden="true"></div>
+<div id="windows"></div>
+<p id="announce" class="vh" role="status" aria-live="polite"></p>
+<div id="white" aria-hidden="true"></div>
+
+<script>
+  import './machine.ts';
+</script>
+</body>
+</html>

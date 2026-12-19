@@ -1,0 +1,24 @@
+---
+// The blog's first screen: the newest post, then the ones before it.
+import Machine from '../../heaven/Machine.astro';
+import Post from '../../heaven/Post.astro';
+import Gif from '../../heaven/blocks/Gif.astro';
+import { getPosts } from '../../lib/content';
+const posts = await getPosts();
+const [newest, ...rest] = posts;
+---
+<Machine title={newest ? newest.title : 'no posts yet'} section="posts" current={newest?.href}
+  idle={newest ? 'ready. newest post loaded.' : 'ready. no posts on this tape yet.'}>
+  {newest
+    ? <Post post={newest} older={rest[0]} />
+    : <Fragment><h2>Posts</h2><p class="none">&gt; no posts on this tape yet.</p></Fragment>}
+  {rest.length > 0 && (
+    <section class="sec" aria-labelledby="earlier">
+      <h2 id="earlier">Earlier</h2>
+      <ul class="list">
+        {rest.slice(0, 12).map((p) => <li id={`p-${p.slug}`} data-date={p.date}><span><a href={p.href}>{p.title}</a><span class="new"><Gif name="new" side="inline" /></span></span> <time datetime={p.date}>{p.date}</time></li>)}
+      </ul>
+      {rest.length > 12 && <p><a href="/heaven/archive/">All {posts.length} posts, by year</a></p>}
+    </section>
+  )}
+</Machine>

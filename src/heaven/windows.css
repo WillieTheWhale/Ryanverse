@@ -1,0 +1,39 @@
+/* windows.css: the small windows that open on top of the machine, and the dialogs set into posts.
+   The chrome itself comes from 98.css and XP.css (public/heaven/ui/w98.css and wxp.css, scoped to .w98 / .wxp).
+   Floating windows sit outside the zoomed machine, so they keep their real pixel size. */
+#windows{position:fixed;inset:0;z-index:70;pointer-events:none}
+.win{position:absolute;left:0;top:0;width:var(--ww,300px);max-width:calc(100vw - 12px);transform:translate(var(--wx,0px),var(--wy,0px));
+  pointer-events:auto;-webkit-user-select:none;user-select:none;filter:drop-shadow(5px 6px 0 rgba(0,0,0,.5))}
+.win:focus{outline:0}
+.win .title-bar{cursor:move;touch-action:none}
+.win .title-bar-text,.dlg .title-bar-text{display:flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win .title-bar-text img,.dlg .title-bar-text img{width:16px;height:16px;flex:none;image-rendering:pixelated}
+
+/* type: Tahoma where the visitor has it, the pixel face that ships with 98.css where not */
+.win.w98 :is(.window,.title-bar,button),.dlg.w98 :is(.window,.title-bar,button),
+.win.wxp :is(.window,.window-body,button){font-family:Tahoma,"Pixelated MS Sans Serif",Geneva,Verdana,sans-serif;font-size:11px;-webkit-font-smoothing:none}
+.win.wxp .window-body{margin:8px}
+
+.dlg-row{display:flex;gap:12px;align-items:flex-start;margin:12px 8px 16px}
+.dlg-row>img{width:32px;height:32px;flex:none;image-rendering:pixelated}
+.dlg-msg{margin:2px 0 0;line-height:1.4;color:#000;white-space:pre-line;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.dlg-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 0 8px}
+.win-pic{display:block;max-width:100%;height:auto;margin:0 auto 10px}
+.win .window-body a,.dlg .window-body a{color:#00f}
+/* press areas (WCAG 2.5.8): the buttons keep their period size on screen, and take presses over 24 px each way */
+:is(.win,.dlg) .title-bar-controls button{position:relative}
+:is(.win,.dlg) .title-bar-controls button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,24px);height:max(100%,24px);transform:translate(-50%,-50%)}
+:is(.win,.dlg) :is(.dlg-btns,.window-body) button{min-height:24px}
+/* the period stylesheets take the focus mark off the title bar's buttons; the keyboard needs one */
+:is(.win,.dlg) .title-bar-controls button:focus-visible{outline:1px dotted #fff;outline-offset:1px}
+
+@media (max-width:859px){
+  .win{width:min(var(--ww,300px),calc(100vw - 24px))}
+}
+
+/* a Notepad page inside a window */
+.win .np{margin:0;padding:3px 4px;min-height:5em;background:#fff;color:#000;border:2px solid;border-color:#808080 #fff #fff #808080;
+  font:11px/1.45 "Lucida Console","Courier New",monospace;white-space:pre-wrap;-webkit-font-smoothing:none}
+.win .window-body:has(>.np){margin:2px}
+/* XP.css leaves a button's text colour to its surroundings, which here is the machine's white: say it */
+:is(.win,.dlg).wxp :is(.window-body,.dlg-btns) button{color:#000}

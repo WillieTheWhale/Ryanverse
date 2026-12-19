@@ -1,0 +1,30 @@
+picture: null
+pictureAlt: ''
+rows:
+  - label: Name
+    value: Ryan Parsaee
+  - label: Pronouns
+    value: he/him
+  - label: From
+    value: Malvern, Pennsylvania
+  - label: Roots
+    value: Iranian Canadian American
+  - label: School
+    value: UNC-Chapel Hill, third-year
+  - label: Studies
+    value: Neuroscience, health policy and management, creative writing (minor)
+  - label: Languages
+    value: Farsi (fluent), American Sign Language (conversational)
+  - label: Mood
+    value: ''
+  - label: Listening to
+    value: ''
+  - label: Likes
+    value: ''
+  - label: Dislikes
+    value: ''
+about: ''
+note: >-
+  The filled lines repeat facts from the front of the site. The empty ones (Mood, Listening to, Likes,
+  Dislikes) and "About" are for Ryan: an empty line is not shown. No picture was supplied, so the page shows
+  an empty blue frame.

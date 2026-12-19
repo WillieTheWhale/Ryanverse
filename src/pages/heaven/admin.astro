@@ -1,0 +1,14 @@
+---
+// The owner's side of the guest book: read what is waiting, approve or reject it.
+// Nothing here is secret: every action is checked on the server against the admin token.
+import Machine from '../../heaven/Machine.astro';
+import avatars from '../../heaven/avatars.json';
+const parts = import.meta.glob('../../heaven/guestbook/Admin.astro', { eager: true });
+const Admin = (Object.values(parts)[0] as any)?.default;
+---
+<Machine title="guest book desk" section="admin" idle="ready. owner's desk.">
+  <h2>Guest book desk</h2>
+  <p class="stamp">&gt; for the owner of this machine</p>
+  {Admin ? <Admin avatars={avatars} /> : <p class="none">&gt; the desk is not connected yet.</p>}
+  <p class="end">&gt; <a href="/heaven/guestbook/">back to the guest book</a></p>
+</Machine>

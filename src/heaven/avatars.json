@@ -1,0 +1,86 @@
+[
+ {
+  "id": "smile",
+  "src": "/heaven/avatars/smile.gif",
+  "alt": "a small yellow face, smiling",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "biggrin",
+  "src": "/heaven/avatars/biggrin.gif",
+  "alt": "a small yellow face, grinning",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "cool",
+  "src": "/heaven/avatars/cool.gif",
+  "alt": "a small yellow face, wearing sunglasses",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "wink",
+  "src": "/heaven/avatars/wink.gif",
+  "alt": "a small yellow face, winking",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "razz",
+  "src": "/heaven/avatars/razz.gif",
+  "alt": "a small yellow face, tongue out",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "surprised",
+  "src": "/heaven/avatars/surprised.gif",
+  "alt": "a small yellow face, surprised",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "confused",
+  "src": "/heaven/avatars/confused.gif",
+  "alt": "a small yellow face, confused",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "neutral",
+  "src": "/heaven/avatars/neutral.gif",
+  "alt": "a small yellow face, straight-faced",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "lol",
+  "src": "/heaven/avatars/lol.gif",
+  "alt": "a small yellow face, laughing",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "mrgreen",
+  "src": "/heaven/avatars/mrgreen.gif",
+  "alt": "a small yellow face, green and grinning",
+  "w": 15,
+  "h": 17
+ },
+ {
+  "id": "geek",
+  "src": "/heaven/avatars/geek.gif",
+  "alt": "a small yellow face, wearing glasses",
+  "w": 17,
+  "h": 17
+ },
+ {
+  "id": "rolleyes",
+  "src": "/heaven/avatars/rolleyes.gif",
+  "alt": "a small yellow face, rolling its eyes",
+  "w": 15,
+  "h": 17
+ }
+]

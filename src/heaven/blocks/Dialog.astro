@@ -1,0 +1,31 @@
+---
+// An error or question box set into the post, at its real size. Its buttons answer back.
+interface Props { kind?: 'error' | 'warning' | 'question' | 'info'; title?: string | null; message?: string | null; yes?: string; yesReply?: string | null; no?: string | null; noReply?: string | null }
+const { kind = 'error', title, message, yes = 'OK', yesReply, no, noReply } = Astro.props;
+const icon = { error: 'msg-error-32', warning: 'msg-warning-32', question: 'msg-question-32', info: 'msg-information-32' }[kind];
+const name = title || { error: 'Error', warning: 'Warning', question: 'Question', info: 'Information' }[kind];
+---
+<div class="dlg w98" data-dialog data-kind={kind} role="group" aria-label={`Dialog: ${name}`}>
+  <div class="window">
+    <div class="title-bar">
+      <div class="title-bar-text">{name}</div>
+      <div class="title-bar-controls"><button type="button" aria-label="Close"></button></div>
+    </div>
+    <div class="window-body">
+      <div class="dlg-row">
+        <img src={`/heaven/ui/icons/${icon}.png`} alt={kind} width="32" height="32" />
+        <p class="dlg-msg" aria-live="polite">{message}</p>
+      </div>
+      <div class="dlg-btns">
+        <button type="button" class="default" data-reply={yesReply || undefined}>{yes || 'OK'}</button>
+        {no && <button type="button" data-reply={noReply || undefined}>{no}</button>}
+      </div>
+    </div>
+  </div>
+  {(yesReply || noReply) && (
+    <noscript>
+      {yesReply && <p>{yes || 'OK'}: {yesReply}</p>}
+      {no && noReply && <p>{no}: {noReply}</p>}
+    </noscript>
+  )}
+</div>

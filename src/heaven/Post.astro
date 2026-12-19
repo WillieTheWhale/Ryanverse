@@ -1,0 +1,40 @@
+---
+// One post, drawn on the screen: stamp, title, mood and song, the text with its loud blocks.
+import Markdoc from '../components/Markdoc.astro';
+import { heavenConfig, transform } from '../lib/markdoc';
+import type { Post } from '../lib/content';
+import Sticker from './blocks/Sticker.astro';
+import Photo from './blocks/Photo.astro';
+import Gif from './blocks/Gif.astro';
+import Marquee from './blocks/Marquee.astro';
+import Popup from './blocks/Popup.astro';
+import Dialog from './blocks/Dialog.astro';
+import Button88 from './blocks/Button88.astro';
+import Rainbow from './blocks/Rainbow.astro';
+
+interface Props { post: Post; older?: Post | null; newer?: Post | null }
+const { post, older, newer } = Astro.props;
+const body = transform(post.body.node, heavenConfig);
+const components = { Sticker, Photo, Gif, Marquee, Popup, Dialog, Button88, Rainbow };
+const date = post.date ?? '';
+---
+<article class="post" id="post">
+  <header>
+    <p class="stamp">{post.isDemo && <span class="tag">demo</span>}&gt; posted <time datetime={date}>{date}</time></p>
+    <h2 id="post-title" data-date={date || undefined}>{post.title}</h2>
+    {(post.mood || post.song) && (
+      <ul class="meta">
+        {post.mood && <li><b>mood:</b> {post.mood}</li>}
+        {post.song && <li><b>now playing:</b> {post.song}</li>}
+      </ul>
+    )}
+  </header>
+  <Markdoc node={body} components={components} />
+</article>
+<p class="end">&gt; end of post <a href="#post">[top]</a></p>
+{(older || newer) && (
+  <ul class="turn">
+    {older && <li><a href={older.href} data-enter>&lt; before: {older.title}</a></li>}
+    {newer && <li><a href={newer.href}>after: {newer.title} &gt;</a></li>}
+  </ul>
+)}

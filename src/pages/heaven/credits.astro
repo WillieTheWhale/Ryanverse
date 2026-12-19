@@ -1,0 +1,49 @@
+---
+// Where every part of the blog came from. Made from the logs in assets/ (see src/lib/credits.ts).
+import Machine from '../../heaven/Machine.astro';
+import Gif from '../../heaven/blocks/Gif.astro';
+import { getCredits, isBlog, firstUrl } from '../../lib/credits';
+const all = getCredits().filter(isBlog);
+const GROUPS: [string, RegExp][] = [
+  ['The machine and its star', /heaven\/(frame|machine|star)|src\/heaven\/frame/],
+  ['Music', /heaven\/audio\/(?!ui\/)/],
+  ['Machine sounds', /heaven\/audio\/ui\//],
+  ['Player skins', /heaven\/skins\//],
+  ['Old web GIFs', /heaven\/gifs\/[^/]+\.gif/],
+  ['Buttons, icons and faces', /heaven\/(ui|buttons|avatars)\//],
+  ['Pictures', /heaven\/(stickers|photos)\//],
+];
+const rest = all.filter((c) => !GROUPS.some(([, re]) => re.test(c.file)) && !/gifs\/[^/]+\.png/.test(c.file));
+const groups = [...GROUPS.map(([name, re]) => ({ name, rows: all.filter((c) => re.test(c.file)) })), { name: 'Everything else', rows: rest }].filter((g) => g.rows.length);
+const short = (file: string) => file.replace(/^public\/heaven\//, '').replace(/^public\//, '');
+---
+<Machine title="credits" section="credits" idle={`ready. ${all.length} parts accounted for.`}>
+  <h2>Credits</h2>
+  <Gif name="under-construction" side="inline" />
+  <p>This machine was assembled from parts. Some were made for it; most were found, and belong to the people who made them. Each one is listed here with where it came from. If something of yours is here and you would like it gone, say so and it goes.</p>
+  <h3>Software</h3>
+  <dl class="credits">
+    <dt>98.css</dt><dd>The Windows 98 look of the small windows. <a href="https://github.com/jdan/98.css">Jordan Scales</a>.</dd><dd class="lic">Licence: MIT</dd>
+    <dt>XP.css</dt><dd>The Windows XP look. <a href="https://github.com/botoxparty/XP.css">Adam Hammad</a>.</dd><dd class="lic">Licence: MIT</dd>
+    <dt>Webamp</dt><dd>The Winamp that opens from the tray. <a href="https://github.com/captbaritone/webamp">Jordan Eldredge</a>.</dd><dd class="lic">Licence: MIT</dd>
+    <dt>Michroma</dt><dd>The lettering on the machine. <a href="https://fonts.google.com/specimen/Michroma">Vernon Adams</a>.</dd><dd class="lic">Licence: SIL Open Font License 1.1</dd>
+  </dl>
+  {groups.map((g) => (
+    <section>
+      <h3>{g.name}</h3>
+      <dl class="credits">
+        {g.rows.map((c) => {
+          const url = firstUrl(c.source);
+          return (
+            <Fragment>
+              <dt>{short(c.file)}</dt>
+              <dd>{c.use}. {url ? <a href={url}>Source</a> : c.source}{c.author && !/^see /.test(c.author) ? `, ${c.author}` : ''}.</dd>
+              <dd class="lic">Licence: {c.license || 'not stated'}</dd>
+            </Fragment>
+          );
+        })}
+      </dl>
+    </section>
+  ))}
+  <p class="end">&gt; end of credits. the front of the site keeps <a href="/credits/" data-full>its own list</a></p>
+</Machine>

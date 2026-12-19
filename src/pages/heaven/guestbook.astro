@@ -1,0 +1,18 @@
+---
+// The guest book. Entries are kept by the site's small database and appear once they are approved.
+import Machine from '../../heaven/Machine.astro';
+import Gif from '../../heaven/blocks/Gif.astro';
+import avatars from '../../heaven/avatars.json';
+import { getSite } from '../../lib/content';
+const site = await getSite();
+const parts = import.meta.glob('../../heaven/guestbook/Guestbook.astro', { eager: true });
+const Guestbook = (Object.values(parts)[0] as any)?.default;
+---
+<Machine title="guest book" section="guestbook" idle="ready. guest book open.">
+  <h2>Guest book</h2>
+  <Gif name="welcome" side="inline" />
+  <p class="stamp">&gt; entries appear here after the owner has read them</p>
+  {Guestbook
+    ? <Guestbook avatars={avatars} open={site.guestbookOpen !== false} />
+    : <p class="none">&gt; the guest book is not connected yet.</p>}
+</Machine>

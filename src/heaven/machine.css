@@ -1,0 +1,166 @@
+/* machine.css: the look and the behaviour of the machine's live parts (keys, lamps, displays, the screen's own box).
+   Geometry (slice backgrounds, grid tracks, where every control sits) is in frame/frame.css, which
+   assets/source/back/machine/slice.py generates from layout.json; scripts/heaven/sync-frame.mjs copies it here.
+   What is inside the screen is in screen.css and blocks.css; the small windows are in windows.css;
+   the plain version (LR) is in lowroad.css.
+
+   All lengths inside .machine are "layout px" (1 layout px = 1 px of the 1312 x 788 master render).
+   machine.js picks a zoom --s and a size --m-w x --m-h in layout px, so the frame is scaled as a
+   whole and its stretch zones take up whatever is left. */
+
+:root{
+  --s:1;
+  --acid:#D8F848; --blue:#1818A8; --sky:#68B8E8; --phos:#A6F255;
+  --mono:"Lucida Console",Monaco,"Courier New",monospace;
+  --label:Michroma,"Arial Narrow",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{height:100%;background:#000;color-scheme:dark}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;background:#000;color:#fff;
+  font:12px/1.5 Verdana,Geneva,sans-serif}
+#grid{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.skip{position:fixed;left:8px;top:-80px;z-index:65;background:#000;color:var(--acid);padding:6px 10px;border:1px solid var(--acid)}
+.skip:focus{top:8px}
+
+/* ------------------------------------------------------------------ the frame */
+.machine{
+  position:relative;z-index:1;display:grid;
+  grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);
+  grid-template-rows:var(--ht) minmax(0,1fr) var(--hb);
+  width:var(--m-w,min(100vw,1380px));height:var(--m-h,min(100vh,960px));
+  zoom:var(--s);
+  font-family:var(--label);
+  -webkit-user-select:none;user-select:none;
+}
+.wing{grid-row:1/-1;display:grid;min-height:0;
+  grid-template-rows:var(--wing-a) minmax(0,1fr) var(--wing-m) minmax(0,1fr) var(--wing-b)}
+.wing-l{grid-column:1}
+.wing-r{grid-column:3}
+.hood{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) var(--crest) minmax(0,1fr)}
+.cell{grid-column:2;grid-row:2;position:relative;min-width:0;min-height:0}
+.console{grid-column:2;grid-row:3;display:grid;grid-template-rows:var(--con-a) var(--con-b)}
+.con-a{position:relative;display:grid;grid-template-columns:var(--con-cl) minmax(0,1fr) var(--con-cr)}
+.con-b{display:grid;grid-template-columns:minmax(0,1fr) var(--trays) minmax(0,1fr)}
+.hh-top,.hh-pad,.hh-menu,.hh-player{display:none}
+
+/* ------------------------------------------------------------------ physical controls */
+.key,.enter,.lr,.exit,.urgent{-webkit-tap-highlight-color:transparent;cursor:pointer;text-decoration:none;color:inherit}
+button.enter,button.lr,button.urgent{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit}
+/* the lit sprite: the same key rendered with its lamp on */
+.key::before,.enter::before,.lr::before,.exit::before{content:"";position:absolute;background-repeat:no-repeat;
+  opacity:0;transition:opacity .45s ease-out;pointer-events:none}
+:is(.key,.enter,.lr,.exit):is(:hover,:focus-visible)::before,.key[aria-current]::before{opacity:1;transition-duration:.04s}
+:is(.key,.enter,.lr,.exit):active::before{opacity:.3;transition-duration:0s}
+:is(.key .lbl,.enter span,.lr span,.exit span){position:relative;z-index:1}
+:is(.key,.enter,.lr,.exit):active :is(.lbl,span){transform:translateY(1px)}
+:is(.urgent,.plate a,.slot):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+/* keys carry a lit sprite that would cover an outline: their focus ring is drawn above it */
+:is(.key,.enter,.lr,.exit):focus-visible{outline:2px solid transparent;outline-offset:3px}
+:is(.key,.enter,.lr,.exit):focus-visible::after{content:"";position:absolute;z-index:2;inset:-4px;border-radius:inherit;
+  border:2px solid var(--acid);box-shadow:0 0 0 1px #000,0 0 8px rgba(216,248,72,.7);pointer-events:none}
+
+.key{border-radius:17px}
+.key .lbl{position:absolute;display:flex;align-items:center;padding-left:5px;white-space:nowrap;
+  font-size:max(9px,calc(8px/var(--s)));letter-spacing:.06em;text-transform:uppercase;color:#f3f6ff;
+  text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.2)}
+.key[aria-current] .lbl{color:var(--acid)}
+
+.enter,.lr,.exit{display:grid;place-items:center}
+.enter{border-radius:50%}
+.enter span{font-size:max(9px,calc(8.5px/var(--s)));letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(46,3,0,.9);text-shadow:0 1px 0 rgba(255,190,150,.45)}
+.lr{border-radius:50%}
+.lr .lr-short{font-size:max(9.5px,calc(8.5px/var(--s)));letter-spacing:.04em;color:#fff;text-shadow:0 1px 2px #000c50}
+.lr .lr-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.exit{border-radius:7px}
+.exit span{font-size:max(11.5px,calc(9.5px/var(--s)));letter-spacing:.18em;text-indent:.18em;text-transform:uppercase;
+  color:#fff;text-shadow:0 1px 0 rgba(80,0,0,.95),0 0 7px rgba(110,0,0,.8)}
+
+.plate{margin:0}
+.plate a{display:block;height:100%;border-radius:15px;overflow:hidden;white-space:nowrap;text-indent:-300%;color:transparent}
+
+.urgent{border-radius:11px;display:grid;place-items:center}
+.urgent span{font-size:max(7.5px,calc(7.5px/var(--s)));letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;
+  color:#ff5a34;text-shadow:0 0 5px rgba(255,60,20,.95),0 0 12px rgba(255,40,0,.6);animation:urgent 1.4s steps(1,end) infinite}
+.urgent:is(:hover,:focus-visible) span{animation:none;color:#ffb199}
+@keyframes urgent{0%{opacity:1}60%{opacity:.32}}
+
+.pills i{opacity:0;animation:chase 2s steps(1,end) infinite}
+.pills i:nth-child(2){animation-delay:.25s}
+.pills i:nth-child(3){animation-delay:.5s}
+.pills i:nth-child(4){animation-delay:.75s}
+@keyframes chase{0%{opacity:1}32%{opacity:0}}
+
+/* ------------------------------------------------------------------ small phosphor displays */
+.counter{margin:0;display:grid;grid-template-columns:repeat(6,1fr);font:700 19px/28px var(--mono);
+  color:var(--acid);text-align:center;text-shadow:0 0 6px rgba(200,255,60,.6)}
+.counter span{position:relative}
+.counter span::before{content:"8";position:absolute;inset:0;opacity:.09;text-shadow:none}
+.counter span+span{box-shadow:inset 1px 0 0 rgba(216,248,72,.14)}
+
+.status{margin:0;padding:0 10px;display:flex;align-items:center;gap:.7ch;overflow:hidden;white-space:nowrap;
+  font:max(11px,calc(11px/var(--s)))/1 var(--mono);color:var(--phos);text-shadow:0 0 5px rgba(140,240,60,.5)}
+.status .prompt{color:var(--acid)}
+.status #say{min-width:0;overflow:hidden;text-overflow:clip}
+.caret{flex:none;width:.6em;height:1.05em;background:var(--acid);animation:blink 1s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.conn{display:block}
+
+.bay{display:grid;grid-template-rows:1fr 1fr;font:9px/1.3 var(--mono);color:var(--phos)}
+.deck{position:relative;margin:4px;padding:6px 8px;border:1px dashed rgba(166,242,85,.5);overflow:hidden}
+.deck+.deck{margin-top:0}
+.deck .tag{display:block;font:7px/1 var(--label);letter-spacing:.14em;color:rgba(216,248,72,.85)}
+.deck .time{position:absolute;right:9px;top:20px;font:700 30px/1 var(--mono);color:var(--acid);text-shadow:0 0 8px rgba(200,255,60,.5)}
+.deck .tape{position:absolute;left:8px;top:30px;max-width:150px}
+.deck .xport{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+.deck .xport i{font:8px/16px var(--mono);font-style:normal;min-width:32px;text-align:center;border:1px solid rgba(166,242,85,.55)}
+.deck ol{margin:9px 0 0;padding:0;list-style:none;counter-reset:t}
+.deck li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted rgba(166,242,85,.35);counter-increment:t}
+.deck li::before{content:"0" counter(t) ".";margin-right:1ch;color:var(--acid)}
+.deck li b{margin-left:auto;font-weight:400}
+
+/* ------------------------------------------------------------------ 88 x 31 trays: real buttons at their real size */
+.slot{display:block;overflow:hidden;line-height:0}
+.slot img{display:block;width:88px;height:31px;image-rendering:pixelated}
+.slot:hover{filter:brightness(1.18) saturate(1.15)}
+button.slot{appearance:none;border:0;background:none;padding:0;margin:0;cursor:pointer}
+
+/* sound switch: a word on the status display */
+.snd{position:absolute;right:calc(var(--status-r) + 2px);top:33px;height:28px;padding:0 6px;appearance:none;border:0;background:none;cursor:pointer;
+  font:max(10px,calc(10px/var(--s)))/1 var(--mono);color:var(--phos);text-shadow:0 0 5px rgba(140,240,60,.5);white-space:nowrap}
+.snd[aria-pressed="false"]{color:rgba(166,242,85,.5)}
+.snd:focus-visible{outline:2px solid var(--acid);outline-offset:-2px}
+.status{right:calc(var(--status-r) + 62px)}
+
+/* ------------------------------------------------------------------ the screen's own box: live, scrolling, selectable */
+.screen{position:absolute;inset:var(--glass-inset);border-radius:var(--glass-radius);overflow:hidden auto;
+  background:var(--glass);color:#f3f5f9;
+  font:max(13px,calc(13px/var(--s)))/1.55 Verdana,Geneva,"DejaVu Sans",sans-serif;
+  -webkit-user-select:text;user-select:text;overscroll-behavior:contain;scroll-behavior:smooth}
+.screen:focus-visible{outline:2px solid var(--acid);outline-offset:-2px}
+.screen{container:screen/inline-size}
+.screen::-webkit-scrollbar{width:15px}
+.screen::-webkit-scrollbar-track{background:#04060a;box-shadow:inset 1px 0 0 #232a3a}
+.screen::-webkit-scrollbar-thumb{min-height:44px;border:3px solid #04060a;border-left-width:4px;border-radius:8px;
+  background:linear-gradient(90deg,#3a404c,#b7bfcc 35%,#f6f8fb 50%,#8b93a2 72%,#2b2f38)}
+.screen::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#4a5a2c,#d8f848 45%,#f4ffb0 52%,#8fae2c 75%,#35401c)}
+@supports not selector(::-webkit-scrollbar){.screen{scrollbar-width:thin;scrollbar-color:#b7bfcc #04060a}}
+
+/* ------------------------------------------------------------------ arriving through the door: the page develops out of white */
+/* the walking star: in front of the machine, behind the small windows. The layer takes no presses; the star's own
+   body does (star.ts). */
+#star-layer{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+#white{position:fixed;inset:0;z-index:90;background:#fff;pointer-events:none;opacity:0}
+html.from-door #white{animation:develop-white 1.5s ease-out both}
+html.from-door .machine{animation:develop 1.5s ease-out both}
+@keyframes develop-white{from{opacity:1}to{opacity:0}}
+@keyframes develop{from{filter:brightness(3) contrast(.3) blur(6px)}to{filter:none}}
+
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  .urgent span,.pills i,.caret{animation:none}
+  .pills i{opacity:1}
+  .screen{scroll-behavior:auto}
+}

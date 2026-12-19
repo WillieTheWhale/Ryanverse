@@ -1,0 +1,214 @@
+{
+ "new": {
+  "w": 60,
+  "h": 25,
+  "alt": "New!"
+ },
+ "new-burst": {
+  "w": 38,
+  "h": 20,
+  "alt": "New"
+ },
+ "updated": {
+  "w": 42,
+  "h": 20,
+  "alt": "Updated"
+ },
+ "star-spin": {
+  "w": 72,
+  "h": 72,
+  "alt": ""
+ },
+ "star-gold": {
+  "w": 74,
+  "h": 72,
+  "alt": ""
+ },
+ "star-red": {
+  "w": 72,
+  "h": 72,
+  "alt": ""
+ },
+ "star-rainbow": {
+  "w": 30,
+  "h": 29,
+  "alt": ""
+ },
+ "stars-row": {
+  "w": 121,
+  "h": 19,
+  "alt": ""
+ },
+ "sparkle": {
+  "w": 87,
+  "h": 84,
+  "alt": ""
+ },
+ "sparkle-purple": {
+  "w": 41,
+  "h": 41,
+  "alt": ""
+ },
+ "twinkle": {
+  "w": 100,
+  "h": 100,
+  "alt": ""
+ },
+ "flame": {
+  "w": 30,
+  "h": 55,
+  "alt": ""
+ },
+ "under-construction": {
+  "w": 216,
+  "h": 81,
+  "alt": "Under construction"
+ },
+ "construction-sign": {
+  "w": 76,
+  "h": 76,
+  "alt": "Under construction"
+ },
+ "email": {
+  "w": 68,
+  "h": 60,
+  "alt": "Mail"
+ },
+ "mailbox": {
+  "w": 68,
+  "h": 74,
+  "alt": ""
+ },
+ "welcome": {
+  "w": 211,
+  "h": 27,
+  "alt": "Welcome to my homepage"
+ },
+ "skull": {
+  "w": 99,
+  "h": 63,
+  "alt": ""
+ },
+ "skeleton": {
+  "w": 90,
+  "h": 130,
+  "alt": ""
+ },
+ "alien": {
+  "w": 59,
+  "h": 67,
+  "alt": ""
+ },
+ "globe": {
+  "w": 70,
+  "h": 70,
+  "alt": ""
+ },
+ "earth": {
+  "w": 90,
+  "h": 70,
+  "alt": ""
+ },
+ "cd": {
+  "w": 83,
+  "h": 73,
+  "alt": ""
+ },
+ "cd-small": {
+  "w": 32,
+  "h": 32,
+  "alt": ""
+ },
+ "boombox": {
+  "w": 108,
+  "h": 96,
+  "alt": ""
+ },
+ "headphones": {
+  "w": 55,
+  "h": 36,
+  "alt": ""
+ },
+ "butterfly": {
+  "w": 100,
+  "h": 75,
+  "alt": ""
+ },
+ "angel": {
+  "w": 115,
+  "h": 97,
+  "alt": ""
+ },
+ "dove": {
+  "w": 134,
+  "h": 99,
+  "alt": ""
+ },
+ "halo": {
+  "w": 65,
+  "h": 49,
+  "alt": ""
+ },
+ "wings": {
+  "w": 100,
+  "h": 50,
+  "alt": ""
+ },
+ "moon": {
+  "w": 100,
+  "h": 100,
+  "alt": ""
+ },
+ "smiley": {
+  "w": 50,
+  "h": 50,
+  "alt": ""
+ },
+ "cool": {
+  "w": 26,
+  "h": 26,
+  "alt": ""
+ },
+ "counter": {
+  "w": 105,
+  "h": 36,
+  "alt": "An old hit counter"
+ },
+ "arrow": {
+  "w": 32,
+  "h": 27,
+  "alt": ""
+ },
+ "rainbow-line": {
+  "w": 720,
+  "h": 15,
+  "alt": "",
+  "kind": "line"
+ },
+ "hearts-line": {
+  "w": 245,
+  "h": 14,
+  "alt": "",
+  "kind": "line"
+ },
+ "eye": {
+  "w": 94,
+  "h": 58,
+  "alt": "Eye on the net"
+ },
+ "floppy": {
+  "w": 100,
+  "h": 100,
+  "alt": ""
+ },
+ "computer": {
+  "w": 46,
+  "h": 56,
+  "alt": ""
+ },
+ "enter": {
+  "w": 169,
+  "h": 40,
+  "alt": "Enter"
+ }
+}

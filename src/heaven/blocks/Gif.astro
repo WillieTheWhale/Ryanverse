@@ -1,0 +1,15 @@
+---
+// One of the old web GIFs on the shelf (public/heaven/gifs), at its real size.
+// When nothing may move (reduced motion, or the plain version) its still frame is shown instead.
+import shelf from '../gifs.json';
+interface Props { name: string; side?: 'inline' | 'left' | 'right' | 'center' }
+const { name, side = 'center' } = Astro.props;
+const gif = (shelf as Record<string, { w: number; h: number; alt: string; kind?: string }>)[name];
+const line = gif?.kind === 'line';
+---
+{gif && (
+  <span class:list={['gif', line ? 'line' : `side-${side}`]} style={line ? `max-width:${gif.w}px` : undefined}>
+    <img class="anim" src={`/heaven/gifs/${name}.gif`} alt={gif.alt} width={gif.w} height={gif.h} style={line ? `height:${gif.h}px` : undefined} loading="lazy" decoding="async" />
+    <img class="still" src={`/heaven/gifs/${name}.png`} alt={gif.alt} width={gif.w} height={gif.h} style={line ? `height:${gif.h}px` : undefined} loading="lazy" decoding="async" />
+  </span>
+)}

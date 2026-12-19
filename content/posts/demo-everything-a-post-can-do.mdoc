@@ -1,0 +1,94 @@
+---
+title: 'Demo: everything a post can do'
+date: 2026-12-19
+mood: demonstrative
+song: Epoq, “Lepidoptera” (it is on the tape, press play)
+isDemo: true
+hidden: false
+---
+This is a demo. The person who built this machine wrote it, not Ryan, and nothing in it is his. It is here to show what a post can hold. Delete it in the editor when there is a real post, or keep it as a crib sheet.
+
+Everything below was added with the **+** menu in the editor. None of it needs code.
+
+### Ordinary text
+
+A post is mostly this: paragraphs, **bold**, *italic*, and [links that leave the machine](https://web.archive.org/web/19961219003038/http://www.pepsi.com/), underlined in green so they are easy to find on a black screen.
+
+- A list has items.
+- Some of them run long enough to wrap onto a second line of the column, the way a real one eventually would.
+
+> A quotation gets a blue rule down its left side.
+
+### A photo
+
+Photos come with a look. This one is "direct flash":
+
+{% photo image="/heaven/photos/demo-everything-a-post-can-do/desk-at-night.jpg" alt="A beige computer, keyboard and mouse on a desk at night. The camera flash glares off the screen." caption="A caption goes under the photo. Look: direct flash." look="flash" /%}
+
+This one is "cyan cast":
+
+{% photo image="/heaven/photos/demo-everything-a-post-can-do/cd-player-on-the-bed.jpg" alt="A portable CD player, headphones and a disc on a checked bedspread, lit by a camera flash." caption="Look: cyan cast." look="cyan" /%}
+
+And "as it is" leaves a photo alone:
+
+{% photo image="/heaven/photos/demo-everything-a-post-can-do/tape-player-on-the-windowsill.jpg" alt="A cassette player and a tape on a windowsill at night, lit by a camera flash. Street lights shine outside." caption="Look: as it is." look="plain" /%}
+
+### Stickers
+
+{% sticker shelf="chrome-star" size="medium" side="right" tilt=9 /%}
+
+A sticker is a cut-out picture with a white edge, stuck on at an angle. It can sit at the left or the right with the text running around it, like this one, or on a line of its own. It comes in three sizes, and the tilt is a number of degrees.
+
+Any picture with a see-through background makes a good sticker. A few are already on the shelf.
+
+{% sticker shelf="cd" size="small" side="left" tilt=-12 /%}
+
+This paragraph has a small one on its left, tilted the other way, to show that two stickers can share a post without a fight. The text simply makes room for both.
+
+### Old web GIFs
+
+{% gif name="under-construction" side="center" /%}
+
+About forty of these are on the shelf, each at its real size: stars, skulls, globes, mailboxes, a dove. For visitors who have asked their computer for less motion, and in the plain version of this page, each one holds still.
+
+{% gif name="star-spin" side="left" /%}
+
+They can also sit at the left or the right of a paragraph, like this star, which will keep spinning for as long as anyone lets it.
+
+{% gif name="rainbow-line" side="center" /%}
+
+### Scrolling text
+
+{% marquee text="This sentence walks across the column, right to left, and stops when the pointer rests on it." speed="medium" direction="left" /%}
+
+### A pop-up window
+
+Press the button. The window can be dragged by its title bar, and Escape closes it.
+
+{% popup button="open me" title="A small window" text="This is a pop-up window in the Windows XP look. It can hold a few lines of text and one picture." look="xp" /%}
+
+{% popup button="and me" title="Another one" text="The same thing in the Windows 98 look." look="98" /%}
+
+### A dialog that talks back
+
+Each button can have its own reply.
+
+{% dialog kind="question" title="Question" message="Is this a real post?" yes="Yes" yesReply="It is not. It is a demo." no="No" noReply="Correct. It is a demo." /%}
+
+{% dialog kind="error" title="Error" message="The post has performed an illegal operation and will not be shut down." yes="OK" yesReply="It was not OK, but thank you." /%}
+
+### Small web buttons
+
+{% button88 shelf="best-viewed-with-eyes" /%}
+
+{% button88 shelf="made-with-notepad" url="/heaven/credits/" /%}
+
+### Rainbow text
+
+{% rainbow %}
+Whatever is put inside this block is written in rainbow colours.
+{% /rainbow %}
+
+### Mood and song
+
+The two lines under the title come from the Mood and Song boxes at the top of the editor. Leave them empty and the lines are not shown.

@@ -1,0 +1,21 @@
+---
+// A small web button, 88 by 31 pixels, with or without a link.
+// It is one of the buttons on the shelf (public/heaven/buttons, listed in buttons.json) or a picture of the
+// writer's own, which wins when both are given. A shelf button has a still frame for when nothing may move.
+import shelf from '../buttons.json';
+interface Props { shelf?: string | null; image?: string | null; alt?: string | null; url?: string | null }
+const { shelf: name, image, alt, url } = Astro.props;
+const onShelf = !image && name ? (shelf as Record<string, { alt: string }>)[name] : undefined;
+const words = alt || onShelf?.alt || (url ? 'Button' : '');
+const Tag = url ? 'a' : 'span';
+---
+{(image || onShelf) && (
+  <Tag class="b88 block" href={url || undefined}>
+    {image
+      ? <img src={image} alt={words} width="88" height="31" loading="lazy" />
+      : <>
+          <img class="anim" src={`/heaven/buttons/${name}.gif`} alt={words} width="88" height="31" loading="lazy" />
+          <img class="still" src={`/heaven/buttons/${name}.png`} alt={words} width="88" height="31" loading="lazy" />
+        </>}
+  </Tag>
+)}

@@ -1,0 +1,8 @@
+---
+// Text that scrolls across the column. It pauses under the pointer and stands still when nothing may move.
+interface Props { text: string; speed?: 'slow' | 'medium' | 'fast'; direction?: 'left' | 'right' }
+const { text, speed = 'medium', direction = 'left' } = Astro.props;
+const pace = { slow: 45, medium: 80, fast: 130 }[speed] ?? 80;        // pixels a second
+const dur = Math.max(4, Math.round((440 + 8 * (text ?? '').length) / pace));
+---
+<p class={`marquee dir-${direction}`} style={`--dur:${dur}s`}><span class="run">{text}</span></p>

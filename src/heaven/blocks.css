@@ -1,0 +1,76 @@
+/* blocks.css: the loud things a post can contain. Each is drawn by a component in blocks/.
+   Period pictures keep their real pixel size: the machine around them is zoomed, so they are zoomed back (--s). */
+
+/* sticker: a cut-out with a die-cut white edge, stuck on at an angle */
+.sticker{display:block;height:auto;max-width:70%;transform:rotate(var(--tilt,-4deg));
+  filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(3px 5px 0 rgba(0,0,0,.6))}
+.sticker.s-small{width:6.5em}
+.sticker.s-medium{width:10.5em}
+.sticker.s-large{width:17em}
+.sticker.side-left{float:left;margin:.3em 1.3em .7em .2em}
+.sticker.side-right{float:right;margin:.3em .2em .7em 1.3em}
+.sticker.side-center{margin:1.4em auto}
+
+/* photo: a snapshot, with the look of a cheap camera's flash or a cyan cast */
+.photo{margin:1.6em 0;clear:both}
+.photo .frame{position:relative;display:block;width:fit-content;max-width:100%;line-height:0;border:1px solid #e8e8e8;background:#111;overflow:hidden}
+.photo img{display:block;max-width:100%;height:auto}
+.photo.look-flash img{filter:contrast(1.14) saturate(1.12) brightness(1.04)}
+.photo.look-flash .frame::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 58% 52% at 50% 44%,rgba(255,255,255,.17),transparent 62%),
+    radial-gradient(ellipse 115% 105% at 50% 46%,transparent 52%,rgba(0,0,0,.55))}
+.photo.look-cyan img{filter:saturate(.7) contrast(1.1) brightness(1.03)}
+.photo.look-cyan .frame::after{content:"";position:absolute;inset:0;pointer-events:none;background:#10c4dc;mix-blend-mode:soft-light;opacity:.6}
+.photo figcaption{font-size:.88em;line-height:1.5;color:#9fb0c8;margin-top:.55em}
+.photo .missing{display:grid;place-items:center;aspect-ratio:4/3;width:20em;max-width:100%;border:2px solid #00e;color:#9fb0c8;font:.85em/1.4 var(--mono);text-align:center}
+
+/* old web GIF, at its real size */
+.gif{display:inline-block;line-height:0;vertical-align:middle;zoom:calc(1/var(--s,1))}
+.gif img{max-width:none;image-rendering:pixelated}
+.gif .still,.b88 .still,.slot .still{display:none}
+.col>.gif.side-inline{display:block;margin:0 0 14px}
+.gif.side-left{float:left;margin:4px 14px 8px 0}
+.gif.side-right{float:right;margin:4px 0 8px 14px}
+.gif.side-center{display:block;text-align:center;margin:18px 0}
+.gif.line{display:block;margin:20px 0;overflow:hidden}
+.gif.line img{width:100%;object-fit:cover;object-position:left center}
+@media (prefers-reduced-motion:reduce){
+  .gif .anim,.b88 .anim,.slot .anim{display:none}
+  .gif .still,.b88 .still{display:inline}
+  .slot .still{display:block}
+}
+
+/* scrolling text */
+.marquee{display:block;overflow:hidden;white-space:nowrap;margin:1.3em 0;padding:.3em 0;border:solid var(--sky);border-width:1px 0;
+  color:var(--acid);font:700 1em/1.5 Verdana,Geneva,sans-serif;container-type:inline-size}
+.marquee .run{display:inline-block;padding-left:100cqw;animation:marquee var(--dur,14s) linear infinite}
+.marquee.dir-right .run{animation-direction:reverse}
+.marquee:hover .run,.marquee:focus-within .run{animation-play-state:paused}
+@keyframes marquee{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){
+  .marquee{white-space:normal}
+  .marquee .run{animation:none;padding:0}
+}
+
+/* pop-up window: a button in the post; the window itself is in windows.css */
+.popup{display:inline-block;margin:.2em 0 1em}
+.popup summary{display:inline-block;list-style:none}
+.popup summary::-webkit-details-marker{display:none}
+.popup .fallback{margin:.6em 0 0;padding:.7em .9em;border:1px solid var(--sky)}
+.popup .fallback :last-child{margin-bottom:0}
+
+/* dialog that talks back, set into the post at its real size */
+.dlg{display:block;width:300px;max-width:100%;margin:22px auto;zoom:calc(1/var(--s,1));-webkit-user-select:none;user-select:none}
+.dlg.shut .window-body{display:none}
+.dlg noscript p{margin:6px 0 0;font:11px/1.4 Tahoma,Arial,sans-serif;color:#9fb0c8}
+
+/* 88 x 31 button */
+.b88.block{display:block;margin:1.2em 0;zoom:calc(1/var(--s,1))}
+.b88.block+.b88.block{margin-top:-.6em}
+
+/* rainbow text */
+.rainbow{font-weight:700;color:#ffe74c;
+  background:linear-gradient(90deg,#ff6b6b,#ffa23a,#ffe74c,#6bf178,#4fc3ff,#c792ff,#ff6b6b) 0 0/200% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:rainbow 8s linear infinite}
+@keyframes rainbow{to{background-position:200% 0}}
+@media (prefers-reduced-motion:reduce){.rainbow{animation:none}}
