@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>heaven! / demo post</title>
+<meta name="robots" content="noindex">
+<link rel="preload" href="fonts/michroma-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="machine.css">
+<link rel="stylesheet" href="handheld.css">
+</head>
+<body>
+<canvas id="grid" aria-hidden="true"></canvas>
+<a class="skip" href="#post">Skip to the post</a>
+
+<div class="machine" id="machine">
+
+  <!-- ============ left wing: the six section keys ============ -->
+  <nav class="wing wing-l" aria-label="Sections">
+    <div class="s s-la"></div>
+    <div class="s s-lr1"></div>
+    <div class="s s-lm">
+      <a class="key k1" href="#posts" data-say="posts: every demo post, newest first" aria-current="page"><span class="lbl">Posts</span></a>
+      <a class="key k2" href="#links" data-say="links: three doors that go nowhere"><span class="lbl">Links</span></a>
+      <a class="key k3" href="#profile" data-say="profile: who runs this machine (placeholder)"><span class="lbl">Profile</span></a>
+      <a class="key k4" href="#guestbook" data-say="guest book: sign it, read it, leave"><span class="lbl">Guest book</span></a>
+      <a class="key k5" href="#archive" data-say="archive: old demo posts by year"><span class="lbl">Archive</span></a>
+      <a class="key k6" href="#music" data-say="music: the player bay on the right"><span class="lbl">Music</span></a>
+    </div>
+    <div class="s s-lr2"></div>
+    <div class="s s-lb"></div>
+  </nav>
+
+  <!-- ============ hood: nameplate, pill lights, URGENT lamp ============ -->
+  <header class="hood">
+    <div class="s s-hl"></div>
+    <div class="s s-hc">
+      <span class="pills" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h1 class="plate"><a href="#post" data-say="heaven! top of the demo post">heaven!</a></h1>
+      <button class="urgent" type="button" aria-haspopup="dialog" aria-controls="win" data-say="urgent: one message is waiting"><span>Urgent</span></button>
+    </div>
+    <div class="s s-hr"></div>
+  </header>
+
+  <!-- ============ centre screen: the only thing that scrolls ============ -->
+  <main class="cell">
+    <div class="bezel"></div>
+    <div class="screen" id="screen" tabindex="0" role="region" aria-label="Post screen">
+      <div class="page">
+
+        <!-- shown only when the screen is wide enough to hold it beside a full reading column -->
+        <aside class="index" aria-label="Index">
+          <p class="stamp">&gt; index</p>
+          <ol>
+            <li><a href="#post" aria-current="page">Demo post</a></li>
+            <li><a href="#posts">Another demo post</a></li>
+            <li><a href="#posts">A third demo post</a></li>
+            <li><a href="#posts">The demo post before that one</a></li>
+          </ol>
+          <p class="stamp">&gt; on this tape</p>
+          <ul>
+            <li><a href="#posts">posts</a></li>
+            <li><a href="#links">links</a></li>
+            <li><a href="#profile">profile</a></li>
+            <li><a href="#guestbook">guest book</a></li>
+            <li><a href="#archive">archive</a></li>
+            <li><a href="#music">music</a></li>
+          </ul>
+          <p class="stamp dim">&gt; all entries are fake</p>
+        </aside>
+
+        <div class="col">
+        <article class="post" id="post">
+          <header>
+            <p class="stamp">&gt; posted 1996-00-00 // filed under: placeholder // 2 min</p>
+            <h2>Demo post</h2>
+          </header>
+          <p>This is a demo post. Nothing in it is real: the words are here so the column has something to hold while the machine around it gets built.</p>
+          <p>A real post would say something. This one only has to be long enough to scroll, so it repeats itself politely. Here is <a href="#links">a link that goes nowhere</a>, and here is <a href="#archive">another one that goes to the same place</a>, both underlined so they are easy to find on a black screen.</p>
+          <figure>
+            <div class="ph" role="img" aria-label="Image placeholder"><span>IMAGE PLACEHOLDER<br>480 × 270</span></div>
+            <figcaption>Fig. 1: a picture would go here. This is a demo caption.</figcaption>
+          </figure>
+          <p>Line length is the thing being tested. Count the characters in any full line of this paragraph and the answer should land somewhere between sixty and seventy-five, at every window size the machine supports, because that is the width at which a column of text stops being work.</p>
+          <p>This is still a demo post. If you can read this sentence without squinting, the screen is doing its job, and the blue thing wrapped around it is allowed to be as loud as it likes.</p>
+          <h3>A second heading, also fake</h3>
+          <p>Some posts have lists. This demo post has one too, so that lists can be checked:</p>
+          <ul>
+            <li>a first demo item, short;</li>
+            <li>a second demo item that runs long enough to wrap onto another line of the column, the way a real one eventually would;</li>
+            <li>a third demo item with <a href="#guestbook">a link to the guest book</a>.</li>
+          </ul>
+          <p>Nothing else happens in this demo post. It ends here, on purpose, with one more sentence so the last paragraph is not a single line.</p>
+          <p class="end">&gt; end of demo post <a href="#post">[top]</a></p>
+        </article>
+
+        <section class="sec" id="posts">
+          <h2>Posts</h2>
+          <p class="stamp">&gt; 4 entries, all of them fake</p>
+          <ul class="list">
+            <li><a href="#post">Demo post</a> <span>1996-00-00</span></li>
+            <li><a href="#post">Another demo post</a> <span>1996-00-00</span></li>
+            <li><a href="#post">A third demo post, with a longer title to see how a long title wraps</a> <span>1996-00-00</span></li>
+            <li><a href="#post">The demo post before that one</a> <span>1995-00-00</span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="links">
+          <h2>Links</h2>
+          <p class="stamp">&gt; placeholder links</p>
+          <ul class="list">
+            <li><a href="#links">A demo link that goes nowhere</a> <span>dead</span></li>
+            <li><a href="#links">Another demo link, also nowhere</a> <span>dead</span></li>
+            <li><a href="#links">A third demo link</a> <span>dead</span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="profile">
+          <h2>Profile</h2>
+          <p class="stamp">&gt; placeholder profile</p>
+          <p>This is a demo profile. Name: Demo Person. Location: a demo place. Likes: demo things.</p>
+        </section>
+
+        <section class="sec" id="guestbook">
+          <h2>Guest book</h2>
+          <p class="stamp">&gt; 2 demo entries</p>
+          <p><b>demo_visitor_1</b> wrote: this is a demo entry. cool site!!</p>
+          <p><b>demo_visitor_2</b> wrote: this is another demo entry.</p>
+          <p><button class="openwin" type="button">Sign the guest book</button></p>
+        </section>
+
+        <section class="sec" id="archive">
+          <h2>Archive</h2>
+          <p class="stamp">&gt; by year (demo)</p>
+          <ul class="list">
+            <li><a href="#posts">1996</a> <span>3 demo posts</span></li>
+            <li><a href="#posts">1995</a> <span>1 demo post</span></li>
+          </ul>
+        </section>
+
+        <section class="sec" id="music">
+          <h2>Music</h2>
+          <p class="stamp">&gt; no tape loaded</p>
+          <p>This is a demo section. The bay on the right wing is sized for a 275 × 116 player and a 275 × 116 playlist.</p>
+          <p class="end">&gt; end of transmission <a href="#post">[top]</a></p>
+        </section>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ============ console: ENTER, status line, LR, EXIT, 88x31 trays ============ -->
+  <footer class="console">
+    <div class="con-a">
+      <div class="s s-cl"><button class="enter" type="button" data-say="enter: read on"><span>Enter</span></button></div>
+      <div class="s s-cm"></div>
+      <div class="s s-cr">
+        <button class="lr" type="button" aria-pressed="false" data-say="LR: low road, the plain version of this page"><span class="lr-short" aria-hidden="true">LR</span><span class="lr-long">Low road: plain version</span></button>
+        <a class="exit" href="/" data-say="exit: back to the front of the site"><span>Exit</span></a>
+      </div>
+      <p class="status" aria-hidden="true"><span class="prompt">&gt;</span><span id="say">ready. demo post loaded.</span><span class="caret"></span></p>
+    </div>
+    <div class="con-b">
+      <div class="s s-bl"></div>
+      <div class="s s-bc">
+        <a class="slot t1 b-eyes" href="#links" data-say="88x31 slot 1: placeholder button"><span>BEST VIEWED<br>WITH EYES</span></a>
+        <a class="slot t2 b-cons" href="#links" data-say="88x31 slot 2: placeholder button"><span>UNDER<br>CONSTRUCTION</span></a>
+        <a class="slot t3 b-demo" href="#links" data-say="88x31 slot 3: placeholder button"><span>DEMO <b>NOW!</b></span></a>
+        <a class="slot t4 b-here" href="#links" data-say="88x31 slot 4: placeholder button"><span>YOUR 88×31<br>GOES HERE</span></a>
+      </div>
+      <div class="s s-br"></div>
+    </div>
+  </footer>
+
+  <!-- ============ right wing: counter, player bay, connection ============ -->
+  <aside class="wing wing-r" aria-label="Instruments">
+    <div class="s s-ra">
+      <p class="counter" role="img" aria-label="Visitor counter: 004096 (demo)"><span>0</span><span>0</span><span>4</span><span>0</span><span>9</span><span>6</span></p>
+    </div>
+    <div class="s s-rr1"></div>
+    <div class="s s-rm">
+      <div class="bay">
+        <div class="deck" role="group" aria-label="Player placeholder, 275 by 116">
+          <span class="tag">PLAYER 275 × 116</span>
+          <span class="time">00:00</span>
+          <span class="tape">&gt; demo track // not playing</span>
+          <span class="xport" aria-hidden="true"><i>|◄</i><i>►</i><i>||</i><i>■</i><i>►|</i></span>
+        </div>
+        <div class="deck list2" role="group" aria-label="Playlist placeholder, 275 by 116">
+          <span class="tag">PLAYLIST 275 × 116</span>
+          <ol>
+            <li>demo track one <b>0:00</b></li>
+            <li>demo track two <b>0:00</b></li>
+            <li>demo track three <b>0:00</b></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+    <div class="s s-rr2"></div>
+    <div class="s s-rb">
+      <canvas class="conn" id="conn" width="200" height="52" role="img" aria-label="Connection signal (decorative)"></canvas>
+    </div>
+  </aside>
+
+  <!-- ============ handheld (phones): status display, keypad, menu ============ -->
+  <header class="hh-top">
+    <p class="hh-lcd"><span class="l1">&gt; heaven!</span><span class="l2">demo post loaded // 004096</span></p>
+  </header>
+  <nav class="hh-pad" aria-label="Sections (handheld)">
+    <a class="hk hk1" href="#posts" aria-current="page"><span>Posts</span></a>
+    <a class="hk hk2" href="#links"><span>Links</span></a>
+    <a class="hk hk3" href="#guestbook"><span>Guest book</span></a>
+    <a class="hk hk4" href="#music"><span>Music</span></a>
+    <a class="hk hk5 hk-exit" href="/"><span>Exit</span></a>
+    <button class="hk hk6 hk-menu" type="button" aria-expanded="false" aria-controls="hh-menu"><span>Menu</span></button>
+  </nav>
+  <div class="hh-menu" id="hh-menu" hidden>
+    <p class="stamp">&gt; menu</p>
+    <a href="#profile">Profile</a>
+    <a href="#archive">Archive</a>
+    <a href="#post">Top of post</a>
+    <button class="lr2" type="button">Low road: plain version</button>
+    <button class="openwin" type="button">Urgent (1)</button>
+    <p class="stamp">&gt; visitors 004096</p>
+  </div>
+
+  <!-- ============ the sample window ============ -->
+  <section class="win" id="win" role="dialog" aria-labelledby="win-t" hidden>
+    <div class="win-bar" id="win-bar"><span class="win-ico" aria-hidden="true"></span><span id="win-t">Urgent - Demo Message</span><button class="win-x" type="button" aria-label="Close window">×</button></div>
+    <div class="win-body">
+      <span class="win-bang" aria-hidden="true">!</span>
+      <p>This is a demo window.<br>Nothing is actually urgent.</p>
+    </div>
+    <div class="win-row"><button class="win-ok" type="button">OK</button><button class="win-cancel" type="button">Cancel</button></div>
+  </section>
+</div>
+
+<script src="machine.js"></script>
+</body>
+</html>

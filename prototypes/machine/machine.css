@@ -1,0 +1,249 @@
+/* machine.css: the look and the behaviour of the live parts.
+   Geometry (slice backgrounds, grid tracks, where every control sits) is in frame.css, which
+   assets/source/back/machine/slice.py generates from layout.json.
+
+   All lengths inside .machine are "layout px" (1 layout px = 1 px of the 1312 x 788 master render).
+   machine.js picks a zoom --s and a size --m-w x --m-h in layout px, so the frame is scaled as a
+   whole and its stretch zones take up whatever is left. */
+
+@font-face{font-family:Michroma;src:url(fonts/michroma-latin-400-normal.woff2) format("woff2");font-display:swap}
+
+:root{
+  --s:1;
+  --acid:#D8F848; --blue:#1818A8; --sky:#68B8E8; --phos:#A6F255;
+  --mono:"Lucida Console",Monaco,"Courier New",monospace;
+  --label:Michroma,"Arial Narrow",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{height:100%;background:#000;color-scheme:dark}
+body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:grid;place-items:center;background:#000;color:#fff;
+  font:12px/1.5 Verdana,Geneva,sans-serif}
+#grid{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.skip{position:fixed;left:8px;top:-80px;z-index:60;background:#000;color:var(--acid);padding:6px 10px;border:1px solid var(--acid)}
+.skip:focus{top:8px}
+
+/* ------------------------------------------------------------------ the frame */
+.machine{
+  position:relative;z-index:1;display:grid;
+  grid-template-columns:var(--lw) minmax(0,1fr) var(--rw);
+  grid-template-rows:var(--ht) minmax(0,1fr) var(--hb);
+  width:var(--m-w,min(100vw,1380px));height:var(--m-h,min(100vh,960px));
+  zoom:var(--s);
+  font-family:var(--label);
+  -webkit-user-select:none;user-select:none;
+}
+.wing{grid-row:1/-1;display:grid;min-height:0;
+  grid-template-rows:var(--wing-a) minmax(0,1fr) var(--wing-m) minmax(0,1fr) var(--wing-b)}
+.wing-l{grid-column:1}
+.wing-r{grid-column:3}
+.hood{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) var(--crest) minmax(0,1fr)}
+.cell{grid-column:2;grid-row:2;position:relative;min-width:0;min-height:0}
+.console{grid-column:2;grid-row:3;display:grid;grid-template-rows:var(--con-a) var(--con-b)}
+.con-a{position:relative;display:grid;grid-template-columns:var(--con-cl) minmax(0,1fr) var(--con-cr)}
+.con-b{display:grid;grid-template-columns:minmax(0,1fr) var(--trays) minmax(0,1fr)}
+.hh-top,.hh-pad,.hh-menu{display:none}
+
+/* ------------------------------------------------------------------ physical controls */
+.key,.enter,.lr,.exit,.urgent{-webkit-tap-highlight-color:transparent;cursor:pointer;text-decoration:none;color:inherit}
+button.enter,button.lr,button.urgent{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit}
+/* the lit sprite: the same key rendered with its lamp on */
+.key::before,.enter::before,.lr::before,.exit::before{content:"";position:absolute;background-repeat:no-repeat;
+  opacity:0;transition:opacity .45s ease-out;pointer-events:none}
+:is(.key,.enter,.lr,.exit):is(:hover,:focus-visible)::before,.key[aria-current]::before{opacity:1;transition-duration:.04s}
+:is(.key,.enter,.lr,.exit):active::before{opacity:.3;transition-duration:0s}
+:is(.key .lbl,.enter span,.lr span,.exit span){position:relative;z-index:1}
+:is(.key,.enter,.lr,.exit):active :is(.lbl,span){transform:translateY(1px)}
+:is(.urgent,.plate a,.slot):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+/* keys carry a lit sprite that would cover an outline: their focus ring is drawn above it */
+:is(.key,.enter,.lr,.exit):focus-visible{outline:2px solid transparent;outline-offset:3px}
+:is(.key,.enter,.lr,.exit):focus-visible::after{content:"";position:absolute;z-index:2;inset:-4px;border-radius:inherit;
+  border:2px solid var(--acid);box-shadow:0 0 0 1px #000,0 0 8px rgba(216,248,72,.7);pointer-events:none}
+
+.key{border-radius:17px}
+.key .lbl{position:absolute;display:flex;align-items:center;padding-left:5px;white-space:nowrap;
+  font-size:max(9px,calc(8px/var(--s)));letter-spacing:.06em;text-transform:uppercase;color:#f3f6ff;
+  text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.2)}
+.key[aria-current] .lbl{color:var(--acid)}
+
+.enter,.lr,.exit{display:grid;place-items:center}
+.enter{border-radius:50%}
+.enter span{font-size:max(9px,calc(8.5px/var(--s)));letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(46,3,0,.9);text-shadow:0 1px 0 rgba(255,190,150,.45)}
+.lr{border-radius:50%}
+.lr .lr-short{font-size:max(9.5px,calc(8.5px/var(--s)));letter-spacing:.04em;color:#fff;text-shadow:0 1px 2px #000c50}
+.lr .lr-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.exit{border-radius:7px}
+.exit span{font-size:max(11.5px,calc(9.5px/var(--s)));letter-spacing:.18em;text-indent:.18em;text-transform:uppercase;
+  color:#fff;text-shadow:0 1px 0 rgba(80,0,0,.95),0 0 7px rgba(110,0,0,.8)}
+
+.plate{margin:0}
+.plate a{display:block;height:100%;border-radius:15px;overflow:hidden;white-space:nowrap;text-indent:-300%;color:transparent}
+
+.urgent{border-radius:11px;display:grid;place-items:center}
+.urgent span{font-size:max(7.5px,calc(7.5px/var(--s)));letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;
+  color:#ff5a34;text-shadow:0 0 5px rgba(255,60,20,.95),0 0 12px rgba(255,40,0,.6);animation:urgent 1.4s steps(1,end) infinite}
+.urgent:is(:hover,:focus-visible) span{animation:none;color:#ffb199}
+@keyframes urgent{0%{opacity:1}60%{opacity:.32}}
+
+.pills i{opacity:0;animation:chase 2s steps(1,end) infinite}
+.pills i:nth-child(2){animation-delay:.25s}
+.pills i:nth-child(3){animation-delay:.5s}
+.pills i:nth-child(4){animation-delay:.75s}
+@keyframes chase{0%{opacity:1}32%{opacity:0}}
+
+/* ------------------------------------------------------------------ small phosphor displays */
+.counter{margin:0;display:grid;grid-template-columns:repeat(6,1fr);font:700 19px/28px var(--mono);
+  color:var(--acid);text-align:center;text-shadow:0 0 6px rgba(200,255,60,.6)}
+.counter span{position:relative}
+.counter span::before{content:"8";position:absolute;inset:0;opacity:.09;text-shadow:none}
+.counter span+span{box-shadow:inset 1px 0 0 rgba(216,248,72,.14)}
+
+.status{margin:0;padding:0 10px;display:flex;align-items:center;gap:.7ch;overflow:hidden;white-space:nowrap;
+  font:max(11px,calc(11px/var(--s)))/1 var(--mono);color:var(--phos);text-shadow:0 0 5px rgba(140,240,60,.5)}
+.status .prompt{color:var(--acid)}
+.status #say{overflow:hidden;text-overflow:clip}
+.caret{flex:none;width:.6em;height:1.05em;background:var(--acid);animation:blink 1s steps(1,end) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.conn{display:block}
+
+.bay{display:grid;grid-template-rows:1fr 1fr;font:9px/1.3 var(--mono);color:var(--phos)}
+.deck{position:relative;margin:4px;padding:6px 8px;border:1px dashed rgba(166,242,85,.5);overflow:hidden}
+.deck+.deck{margin-top:0}
+.deck .tag{display:block;font:7px/1 var(--label);letter-spacing:.14em;color:rgba(216,248,72,.85)}
+.deck .time{position:absolute;right:9px;top:20px;font:700 30px/1 var(--mono);color:var(--acid);text-shadow:0 0 8px rgba(200,255,60,.5)}
+.deck .tape{position:absolute;left:8px;top:30px;max-width:150px}
+.deck .xport{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+.deck .xport i{font:8px/16px var(--mono);font-style:normal;min-width:32px;text-align:center;border:1px solid rgba(166,242,85,.55)}
+.deck ol{margin:9px 0 0;padding:0;list-style:none;counter-reset:t}
+.deck li{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dotted rgba(166,242,85,.35);counter-increment:t}
+.deck li::before{content:"0" counter(t) ".";margin-right:1ch;color:var(--acid)}
+.deck li b{margin-left:auto;font-weight:400}
+
+/* ------------------------------------------------------------------ 88 x 31 trays (CSS stand-ins, clearly fake) */
+.slot{display:grid;place-items:center;overflow:hidden;text-decoration:none;text-align:center;
+  font:700 8px/1.1 Verdana,Arial,sans-serif;letter-spacing:.02em}
+.slot:hover{filter:brightness(1.25) saturate(1.2)}
+.b-eyes{background:#000;color:var(--acid);border:1px solid var(--acid)}
+.b-cons{background:repeating-linear-gradient(135deg,#f2d000 0 7px,#141414 7px 14px);color:#fff}
+.b-cons span{background:#141414;padding:1px 4px}
+.b-demo{background:linear-gradient(#3158f0,#0a1470);color:#fff;border:1px solid #a8c4ff;font-style:italic;font-size:10px}
+.b-demo b{color:var(--acid)}
+.b-here{background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #555 #555 #fff}
+
+/* ------------------------------------------------------------------ the screen: live, scrolling, selectable */
+.screen{position:absolute;inset:var(--glass-inset);border-radius:var(--glass-radius);overflow:hidden auto;
+  background:var(--glass);color:#f3f5f9;
+  font:max(12px,calc(12px/var(--s)))/1.6 Verdana,Geneva,"DejaVu Sans",sans-serif;
+  -webkit-user-select:text;user-select:text;overscroll-behavior:contain;scroll-behavior:smooth}
+.screen:focus-visible{outline:2px solid var(--acid);outline-offset:-2px}
+.screen{container:screen/inline-size}
+/* 35em of 12 px Verdana holds 62 to 75 characters a line (measured by shots.mjs) */
+.page{max-width:calc(35em + 44px);margin:0 auto;padding:1.5em 22px 3.5em}
+.index{display:none}
+@container screen (min-width:56em){
+  .page{max-width:none;display:grid;grid-template-columns:13.5em minmax(0,35em);column-gap:3em;justify-content:center}
+  .index{display:block;position:sticky;top:1.5em;align-self:start;font:.9em/1.5 var(--mono);color:var(--phos);
+    padding:1em 1em .4em;border:1px dashed rgba(166,242,85,.45)}
+}
+.index ol,.index ul{margin:0 0 1.3em;padding:0;list-style:none;counter-reset:n}
+.index ol li{counter-increment:n;display:flex;gap:.8ch}
+.index ol li::before{content:"0" counter(n);color:rgba(166,242,85,.6)}
+.index ul li::before{content:"/ ";color:rgba(166,242,85,.6)}
+.index li{margin:.25em 0}
+.index a[aria-current]{color:#fff;text-decoration:none}
+.index a[aria-current]::after{content:" <"}
+.screen .stamp.dim{color:rgba(166,242,85,.55)}
+.screen h2{font:700 1.8em/1.12 Tahoma,Verdana,sans-serif;margin:0 0 .65em;color:#fff;letter-spacing:-.01em}
+.screen h3{font:700 1.15em/1.3 Tahoma,Verdana,sans-serif;margin:1.7em 0 .45em;color:#cfe4ff}
+.screen p{margin:0 0 1em}
+.screen .stamp,.screen .end{font:.92em/1.5 var(--mono);color:var(--phos);margin:0 0 .6em}
+.screen .end{margin-top:1.8em}
+.screen a{color:var(--acid);text-decoration:underline;text-underline-offset:2px}
+.screen a:visited{color:var(--sky)}
+.screen a:hover{background:var(--acid);color:#000;text-decoration:none}
+.screen a:focus-visible{outline:2px solid var(--acid);outline-offset:1px}
+.screen ul{margin:0 0 1em;padding-left:1.6em}
+.screen li{margin:.3em 0}
+.screen figure{margin:1.5em 0}
+.ph{aspect-ratio:16/9;display:grid;place-items:center;text-align:center;border:1px dashed var(--acid);color:var(--acid);
+  font:.85em/1.5 var(--mono);
+  background:
+    linear-gradient(to top right,transparent calc(50% - .5px),rgba(216,248,72,.3) 50%,transparent calc(50% + .5px)),
+    linear-gradient(to bottom right,transparent calc(50% - .5px),rgba(216,248,72,.3) 50%,transparent calc(50% + .5px)),
+    #050c06}
+.ph span{background:#050c06;padding:.3em .8em}
+.screen figcaption{font-size:.88em;color:#9fb0c8;margin-top:.5em}
+.sec{margin-top:2.6em;padding-top:1.6em;border-top:1px dashed rgba(104,184,232,.5)}
+.screen .list{list-style:none;padding:0}
+.screen .list li{display:flex;gap:1.2em;justify-content:space-between;align-items:baseline;margin:0;padding:.4em 0;border-bottom:1px dotted #2c3d55}
+.screen .list span{font:.88em var(--mono);color:#8fa3bd;white-space:nowrap}
+.openwin{font:11px Tahoma,Arial,sans-serif;color:#000;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:3px 12px;cursor:pointer}
+.openwin:active{border-color:#404040 #fff #fff #404040}
+.openwin:focus-visible{outline:1px dotted var(--acid);outline-offset:2px}
+
+.screen::-webkit-scrollbar{width:15px}
+.screen::-webkit-scrollbar-track{background:#04060a;box-shadow:inset 1px 0 0 #232a3a}
+.screen::-webkit-scrollbar-thumb{min-height:44px;border:3px solid #04060a;border-left-width:4px;border-radius:8px;
+  background:linear-gradient(90deg,#3a404c,#b7bfcc 35%,#f6f8fb 50%,#8b93a2 72%,#2b2f38)}
+.screen::-webkit-scrollbar-thumb:hover{background:linear-gradient(90deg,#4a5a2c,#d8f848 45%,#f4ffb0 52%,#8fae2c 75%,#35401c)}
+@supports not selector(::-webkit-scrollbar){.screen{scrollbar-width:thin;scrollbar-color:#b7bfcc #04060a}}
+
+/* ------------------------------------------------------------------ the sample window */
+.win{position:absolute;z-index:30;left:0;top:0;width:300px;padding:2px;background:#c0c0c0;color:#000;
+  font:11px/1.35 Tahoma,"MS Sans Serif",Arial,sans-serif;border:1px solid;border-color:#dfdfdf #000 #000 #dfdfdf;
+  box-shadow:inset 1px 1px #fff,inset -1px -1px #808080,5px 6px 0 rgba(0,0,0,.45);
+  -webkit-user-select:none;user-select:none;transform:translate(var(--wx,0px),var(--wy,0px))}
+.win[hidden]{display:none}
+.win-bar{display:flex;align-items:center;gap:4px;height:18px;padding:0 2px 0 3px;color:#fff;font-weight:700;
+  background:linear-gradient(90deg,#000080,#1084d0);cursor:move;touch-action:none}
+.win-ico{width:12px;height:12px;background:var(--acid);border:1px solid #000;box-shadow:inset 0 0 0 2px #1818A8}
+.win-bar #win-t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.win-x{width:16px;height:14px;padding:0;font:700 12px/10px Arial,sans-serif;color:#000;background:#c0c0c0;border:1px solid;
+  border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px #808080;cursor:pointer}
+.win-x:active,.win-row button:active{border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px #808080}
+.win-body{display:flex;gap:14px;align-items:center;padding:16px 14px 12px}
+.win-body p{margin:0}
+.win-bang{flex:none;width:32px;height:28px;display:grid;place-items:end center;font:900 18px/22px Arial,sans-serif;color:#000;
+  background:#ffe100;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.win-row{display:flex;justify-content:center;gap:8px;padding:0 0 10px}
+.win-row button{min-width:72px;height:22px;font:inherit;color:#000;background:#c0c0c0;border:1px solid;border-color:#fff #000 #000 #fff;
+  box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf;cursor:pointer}
+.win :is(button):focus-visible{outline:1px dotted #000;outline-offset:-4px}
+
+/* ------------------------------------------------------------------ LR: the low road. Same document, no machine. */
+html.low-road,html.low-road body{height:auto;overflow:visible}
+html.low-road body{display:block;background:#000}
+html.low-road #grid,html.low-road .s::before,html.low-road .bezel,html.low-road .pills,html.low-road .conn,html.low-road .bay,html.low-road .caret,
+html.low-road .key::before,html.low-road .enter,html.low-road .urgent,html.low-road .con-b,html.low-road .hh-top,html.low-road .hh-pad,html.low-road .hh-menu{display:none}
+html.low-road .machine{display:block;zoom:1;width:auto;height:auto;max-width:40em;margin:0 auto;padding:14px 16px 40px;
+  font:12px/1.6 Verdana,Geneva,sans-serif;-webkit-user-select:text;user-select:text}
+html.low-road .machine :is(.wing,.hood,.console,.con-a,.cell,.s){display:block;position:static}
+html.low-road .machine :is(.key,.plate,.counter,.status,.lr,.exit,.screen){position:static;width:auto;height:auto;transform:none}
+html.low-road .s-lm{display:flex;flex-wrap:wrap;gap:0 14px;margin:8px 0 14px;padding:6px 0;border:1px solid #333;border-width:1px 0}
+html.low-road .key .lbl{position:static;display:inline;padding:0;font:12px Verdana,Geneva,sans-serif;letter-spacing:0;text-transform:none;
+  color:var(--acid);text-decoration:underline;text-shadow:none}
+html.low-road .plate a{text-indent:0;color:#fff;font:700 28px/1.2 Tahoma,Verdana,sans-serif;text-decoration:none}
+html.low-road .screen{overflow:visible;background:none;font-size:13px;container-type:normal}
+html.low-road .page{max-width:none;padding:0}
+html.low-road .console{margin-top:30px;padding-top:10px;border-top:1px solid #333}
+html.low-road .s-cr{display:flex;gap:16px}
+html.low-road :is(.lr,.exit){display:inline;color:var(--acid);font:12px Verdana,Geneva,sans-serif;text-decoration:underline;cursor:pointer}
+html.low-road :is(.lr,.exit) span{font:inherit;letter-spacing:0;text-indent:0;text-transform:none;color:inherit;text-shadow:none}
+html.low-road .lr .lr-short{display:none}
+html.low-road .lr .lr-long{position:static;width:auto;height:auto;clip-path:none}
+html.low-road .lr .lr-long::after{content:" (on: switch back to the machine)"}
+html.low-road .status{display:none}
+html.low-road :is(.key,.lr,.exit)::after{content:none}
+html.low-road :is(.key,.lr,.exit):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+html.low-road .counter{display:block;margin:14px 0 0;font:11px var(--mono);color:#8fa3bd;text-align:left;text-shadow:none}
+html.low-road .counter::before{content:"visitors: "}
+html.low-road .counter span{box-shadow:none}
+html.low-road .counter span::before{content:none}
+html.low-road .win{position:fixed;left:16px;top:16px}
+
+@media (prefers-reduced-motion:reduce){
+  .urgent span,.pills i,.caret{animation:none}
+  .pills i{opacity:1}
+  .screen{scroll-behavior:auto}
+}
