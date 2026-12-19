@@ -1,0 +1,20 @@
+/* The quiet half's values. See notes/RULES.md. */
+:root {
+  --fog: #D8D8D9;
+  --fog-2: #CECFD0;
+  --tree: #838489;
+  --paper: #FFFFFF;
+  --ink: #292B2B;
+  --ink-2: #5A5C5C;
+  --rule: #C9C9C6;
+  --link: #0000EE;
+  --visited: #551A8B;
+  --serif: "STIX Two Text", "STIX fallback", Georgia, "Times New Roman", serif;
+  --sheet-w: 880px;
+  --menu-w: 188px;
+  --gutter: max(6vw, calc((100vw - 2100px) / 2));
+  --top: 56px;
+  --band: 28vh;            /* height of forest above the sheet on narrow windows */
+  --measure: 35em;
+  --after: 18vh;           /* room below the end of the sheet */
+}

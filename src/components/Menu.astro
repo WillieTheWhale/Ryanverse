@@ -1,0 +1,15 @@
+---
+// The menu. It is the same list in the same place on every page.
+import { getMenu } from '../lib/content';
+interface Props { current: string }
+const { current } = Astro.props;
+const menu = await getMenu();
+const here = (href: string) => (href === current ? 'page' : undefined);
+---
+<nav id="menu" aria-label="Pages">
+  <ul>
+    {menu.map((m) => m.kind === 'page'
+      ? <li><a href={m.href} aria-current={here(m.href)}>{m.title}</a></li>
+      : <li class="grp"><span>{m.label}</span><ul>{m.items.map((i) => <li><a href={i.href} aria-current={here(i.href)}>{i.title}</a></li>)}</ul></li>)}
+  </ul>
+</nav>

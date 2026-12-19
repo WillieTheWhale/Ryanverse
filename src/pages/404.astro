@@ -1,0 +1,17 @@
+---
+// A missing page: fog, the box, and its name. The second way in.
+import Front from '../layouts/Front.astro';
+---
+<Front title="Not found" current="lost" place="lost" door bare noindex>
+  <div class="note">
+    <h1>There is no page at this address.</h1>
+    <p><a href="/">Home</a></p>
+  </div>
+</Front>
+<style is:global>
+  html[data-place="lost"] #door { position: fixed; left: 24vw; top: 9vh; }
+  .lost { position: fixed; left: var(--gutter); bottom: 9vh; z-index: 1; }
+  .lost .note { background: var(--paper); padding: 22px 30px 14px; max-width: 22em; }
+  .lost h1 { font-size: 17px; line-height: 1.5; margin: 0 0 .4em; letter-spacing: 0; }
+  @media (max-width: 1020px) { html[data-place="lost"] #door { left: 12vw; top: 10vh; } .lost { left: 0; right: 0; bottom: 0; } .lost .note { max-width: none; } }
+</style>

@@ -1,0 +1,19 @@
+---
+// A list of roles with their dates in a column.
+import type { Role } from '../lib/content';
+import { range } from '../lib/dates';
+import { inlineEm } from '../lib/markdoc';
+interface Props { roles: Role[] }
+const { roles } = Astro.props;
+---
+<ol class="dated">
+  {roles.map((r) => (
+    <li>
+      <span class="when">{range(r.start, r.end, r.current)}</span>
+      <div>
+        <span class="t">{r.title}</span>{r.place ? `, ${r.place}` : ''}
+        {r.description && <p set:html={inlineEm(r.description)} />}
+      </div>
+    </li>
+  ))}
+</ol>

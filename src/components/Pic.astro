@@ -1,0 +1,10 @@
+---
+// A picture. If scripts/images.mjs has made smaller copies of it, the browser gets to choose one.
+import manifest from '../generated/images.json';
+interface Props { src: string | null | undefined; alt?: string | null; sizes?: string; class?: string; eager?: boolean; title?: string | null }
+const { src, alt, sizes = '(max-width: 720px) 100vw, 600px', class: cls, eager = false } = Astro.props;
+const m = src ? (manifest as Record<string, { w: number; h: number; v: [number, string][] }>)[src] : null;
+const srcset = m && m.v.length ? m.v.map(([w, url]) => `${url} ${w}w`).join(', ') : undefined;
+const best = m && m.v.length ? m.v[m.v.length - 1][1] : src;
+---
+{src && <img src={best} srcset={srcset} sizes={srcset ? sizes : undefined} width={m?.w} height={m?.h} alt={alt ?? ''} class={cls} loading={eager ? 'eager' : 'lazy'} decoding="async" />}

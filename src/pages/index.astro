@@ -1,0 +1,46 @@
+---
+import Front from '../layouts/Front.astro';
+import Markdoc from '../components/Markdoc.astro';
+import Pic from '../components/Pic.astro';
+import Pieces from '../components/Pieces.astro';
+import { getHome, getPages, getPublications, getSite } from '../lib/content';
+import { frontConfig, transform } from '../lib/markdoc';
+
+const [home, pages, pubs, site] = await Promise.all([getHome(), getPages(), getPublications(), getSite()]);
+const bio = transform(home.bio.node, frontConfig);
+const panels = (home.panels ?? []).map((slug) => pages.find((p) => p.slug === slug)).filter((p) => !!p);
+const groups = [...new Set(panels.map((p) => p!.group).filter(Boolean))];
+const panelsLabel = groups.length === 1 ? groups[0] : 'Activities';
+const writing = pages.find((p) => p.template === 'writing');
+const latest = pubs.slice(0, Math.max(0, home.writingCount ?? 2));
+---
+<Front current="/" door>
+  <h1>{site.name}</h1>
+  {home.tagline && <p class="sub">{home.tagline}</p>}
+  {home.headshot
+    ? <Pic src={home.headshot} alt={home.headshotAlt || `Portrait of ${site.name}`} class="head tone" sizes="168px" eager />
+    : <div class="head" data-slot="headshot"></div>}
+  <Markdoc node={bio} />
+
+  {panels.length > 0 && (
+    <section aria-labelledby="h-work">
+      <h2 id="h-work">{panelsLabel}</h2>
+      <ul class="panels">
+        {panels.map((p) => (
+          <li>
+            {p!.picture.image ? <Pic src={p!.picture.image} alt="" class={p!.picture.standIn ? 'tone standin' : 'tone'} sizes="150px" /> : <div class="ph" data-slot={`picture:${p!.slug}`}></div>}
+            <p><a class="t" href={p!.href}>{p!.title}</a><br />{p!.summary}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {latest.length > 0 && (
+    <section aria-labelledby="h-writing">
+      <h2 id="h-writing">{writing?.title ?? 'Writing'}</h2>
+      <Pieces items={latest} />
+      {writing && pubs.length > latest.length && <p><a href={writing.href}>All writing</a></p>}
+    </section>
+  )}
+</Front>

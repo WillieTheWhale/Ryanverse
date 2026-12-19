@@ -1,0 +1,15 @@
+---
+// Contact details. They close every page of the quiet half.
+import { getSite } from '../lib/content';
+const site = await getSite();
+const links = [
+  site.contactEmail ? { label: site.contactEmail, url: `mailto:${site.contactEmail}` } : null,
+  site.linkedin ? { label: 'LinkedIn', url: site.linkedin } : null,
+  ...(site.moreLinks ?? []).filter((l) => l.label && l.url).map((l) => ({ label: l.label, url: l.url! })),
+].filter(Boolean) as { label: string; url: string }[];
+---
+<footer class="contact" id="contact">
+  <h2>Contact</h2>
+  <ul>{links.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
+  <p class="colophon"><a href="/credits/">Credits</a></p>
+</footer>

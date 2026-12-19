@@ -1,0 +1,180 @@
+@import './tokens.css';
+
+@view-transition { navigation: auto; }
+/* The world cross-fades from one place to the next; the text simply changes. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
+#sheet { view-transition-name: sheet; }
+::view-transition-group(sheet), ::view-transition-old(sheet), ::view-transition-new(sheet) { animation: none; }
+::view-transition-old(sheet) { display: none; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--fog); color-scheme: light; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scrollbar-gutter: stable; }
+body {
+  margin: 0; color: var(--ink); font: 17px/1.5 var(--serif);
+  font-variant-numeric: oldstyle-nums; font-kerning: normal; font-optical-sizing: auto;
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+}
+a { color: var(--link); text-decoration-thickness: from-font; text-underline-offset: .14em; }
+a:visited { color: var(--visited); }
+a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+::selection { background: #0000EE; color: #fff; }
+img { max-width: 100%; height: auto; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 100; background: var(--paper); padding: 6px 10px; }
+.skip:focus { top: 8px; }
+
+/* ---- the world behind the page ---- */
+#world { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--fog); }
+#world > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+#still { object-fit: cover; object-position: 50% 0; display: block; }
+#world canvas { opacity: 0; transition: opacity .9s linear; }
+#world canvas.on { opacity: 1; }
+html.live { --after: 92vh; }      /* with the forest running, the page goes on past its end: you can keep walking */
+
+/* ---- the sheet ---- */
+#sheet {
+  position: relative; z-index: 1; background: var(--paper);
+  margin: var(--top) 0 var(--after) var(--gutter); width: min(var(--sheet-w), 100vw - var(--gutter) - 24px);
+  display: grid; grid-template-columns: var(--menu-w) minmax(0, 1fr); align-items: start;
+}
+#menu { padding: 46px 0 40px 36px; font-size: 15.5px; line-height: 1.75; position: sticky; top: 0; }
+#menu ul { list-style: none; margin: 0; padding: 0; }
+#menu a { text-decoration: none; }
+#menu a:hover { text-decoration: underline; }
+#menu [aria-current="page"] { color: var(--ink); }
+#menu .grp { margin: .85em 0; }
+#menu .grp > span { display: block; color: var(--ink-2); font-variant-caps: all-small-caps; letter-spacing: .07em; }
+main { padding: 40px 52px 44px 20px; min-width: 0; }
+main > * { max-width: var(--measure); }
+h1 { font-weight: 400; font-size: 38px; line-height: 1.1; margin: 0 0 .18em; letter-spacing: -.005em; text-wrap: balance; }
+.sub { color: var(--ink-2); margin: 0 0 1.6em; }
+h2 { font-weight: 600; font-size: 17px; line-height: 1.3; margin: 2.3em 0 .65em; font-variant-caps: all-small-caps; letter-spacing: .07em; }
+h3 { font-weight: 600; font-size: 17px; margin: 1.6em 0 .3em; }
+p { margin: 0 0 .85em; text-wrap: pretty; hanging-punctuation: first; }
+main ul, main ol { margin: 0 0 .85em; padding-left: 1.2em; }
+main blockquote { margin: 1em 0 1em 1.2em; color: var(--ink-2); }
+hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+.quiet { color: var(--ink-2); }
+.small { font-size: 15.5px; }
+
+/* picture at the top of a page */
+.lead { margin: 4px 0 1.5em; max-width: 100%; }
+.lead img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; background: #E4E4E1; }
+.lead figcaption, .credit { color: var(--ink-2); font-size: 13.5px; line-height: 1.4; margin-top: .45em; }
+.tone img, img.tone { filter: saturate(.58) contrast(.93) brightness(1.04); }
+/* a picture standing in until Ryan has his own: nearly grey, so it reads as a place and not as the subject */
+.standin img, img.standin { filter: grayscale(.9) contrast(.88) brightness(1.08); }
+
+/* Home */
+.head { float: right; width: 168px; aspect-ratio: 4 / 5; margin: 6px 0 14px 26px; background: #E6E6E4; border: 1px solid #CFCFCC; object-fit: cover; display: block; }
+.panels { list-style: none; margin: 0; padding: 0; max-width: 100%; }
+.panels li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; margin: 0 0 18px; align-items: start; }
+.panels img, .panels .ph { display: block; width: 150px; height: 100px; object-fit: cover; background: #DCDCD8; }
+.panels p { margin: 0; }
+.panels .t { font-weight: 600; }
+.pieces { list-style: none; margin: 0; padding: 0; }
+.pieces li { margin: 0 0 .8em; }
+.pieces .where { display: block; color: var(--ink-2); }
+
+/* dated lists: roles, awards, publications */
+.dated { list-style: none; margin: 0 0 .5em; padding: 0; max-width: 100%; }
+.dated li { display: grid; grid-template-columns: 9.4em minmax(0, 1fr); column-gap: 1.1em; margin: 0 0 .62em; }
+.dated .when { color: var(--ink-2); font-size: 15.5px; line-height: 1.645; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.dated .t { font-weight: 600; }
+.dated p { margin: .05em 0 0; color: var(--ink-2); }
+.dated .more { color: var(--ink-2); }
+
+/* contact, at the bottom of every page */
+.contact { margin-top: 3.2em; border-top: 1px solid var(--rule); padding-top: .9em; color: var(--ink-2); font-size: 15.5px; max-width: 100%; }
+.contact h2 { display: inline; margin: 0 .6em 0 0; font-size: 15.5px; color: var(--ink); }
+.contact ul { display: inline; list-style: none; margin: 0; padding: 0; }
+.contact li { display: inline; }
+.contact li + li::before { content: " · "; }
+.contact .colophon { margin: .5em 0 0; font-size: 14px; }
+.contact .colophon a:not(:hover) { color: var(--ink-2); }
+
+/* ---- the door: drawn like a linked picture that never loaded ---- */
+#door {
+  position: absolute; z-index: 2; top: 72px; left: calc(var(--gutter) + var(--sheet-w) + (100vw - var(--gutter) - var(--sheet-w)) * .2);
+  display: flex; align-items: center; gap: 34px; text-decoration: none; color: var(--link);
+  font: 400 34px/1 Arial, Helvetica, sans-serif; white-space: nowrap; transform-origin: 0 0;
+}
+#door:visited { color: var(--visited); }
+#door .box { display: block; flex: none; width: 148px; height: 124px; border: 3px solid currentColor; }
+#door .lbl { opacity: 0; letter-spacing: .01em; word-spacing: .5em; }
+#door:hover .lbl, #door:focus-visible .lbl, #door.say .lbl { opacity: 1; }
+#door:focus-visible { outline: 2px dotted currentColor; outline-offset: 6px; }
+#door.live { position: fixed; left: 0; top: 0; will-change: transform; }
+html.lit #door .box { background: #fff; box-shadow: 0 0 calc(var(--p) * 90px) calc(var(--p) * 60px) #fff; }
+.bloom, #light { position: fixed; inset: 0; pointer-events: none; z-index: 50; display: none; }
+html.lit .bloom, html.lit #light { display: block; }
+#light { mix-blend-mode: screen; mix-blend-mode: plus-lighter; }
+
+/* ---- a thing left in the trees, when it has a note: a button on the thing itself ---- */
+#find {
+  position: fixed; left: 0; top: 0; z-index: 0; margin: 0; padding: 0; border: 2px solid transparent; background: none;
+  font: inherit; font-size: 15.5px; line-height: 1.3; color: var(--link); cursor: pointer; will-change: transform;
+}
+#find .lbl { position: absolute; left: 50%; top: calc(100% + 7px); translate: -50% 0; white-space: nowrap; background: var(--paper); padding: 1px 7px 2px; text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: .14em; opacity: 0; }
+#find.there:hover, #find.there:focus-visible, #find.there.open { border-color: currentColor; outline: none; }
+#find.there:hover .lbl, #find:focus-visible .lbl { opacity: 1; }
+@media (hover: none) { #find.there .lbl { opacity: 1; } }
+/* until the walk reaches it, it waits out of sight; the keyboard can still get to it */
+#find:not(.there) { left: 50%; top: auto; bottom: 46px; width: 1px; height: 1px; pointer-events: none; outline: none; }
+#find:not(.there) .lbl { top: auto; bottom: 0; }
+#find[hidden], html.shoot #find, html.stays #find { display: none; }
+#find-note {
+  display: none; position: fixed; inset: auto; margin: 0; width: min(300px, 100vw - 16px); max-height: calc(100vh - 16px); overflow: auto;
+  border: 1px solid var(--rule); background: var(--paper); color: var(--ink); padding: 12px 14px 10px; font-size: 15.5px; line-height: 1.45;
+}
+#find-note:popover-open { display: block; }
+#find-note.open { display: block; z-index: 60; }
+#find-note.mid, #find-note.open { left: 50%; top: 50%; translate: -50% -50%; }
+html.stays #find-note:popover-open:not(.by) { left: 50%; top: 50%; bottom: auto; translate: -50% -50%; }
+#find-note::backdrop { background: none; }
+#find-note img { display: block; width: 100%; margin: 0 0 10px; }
+#find-note p { margin: 0; }
+#find-note .line { white-space: pre-line; }
+#find-note .what { margin-top: .5em; color: var(--ink-2); font-size: 14px; }
+.left { display: none; margin: 1.1em 0 0; color: var(--ink-2); font-size: 15.5px; }
+html.stays .left { display: block; }
+.left button { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: .14em; cursor: pointer; }
+
+/* ---- narrower windows: the forest is a band above the sheet ---- */
+@media (max-width: 1020px) {
+  #sheet { margin: var(--band) auto var(--after); width: min(100%, 720px); display: block; }
+  #menu { position: static; padding: 14px 20px 0; line-height: 1.7; }
+  #menu > ul { display: flex; flex-wrap: wrap; column-gap: 18px; }
+  #menu .grp { margin: .1em 0; flex-basis: 100%; }
+  #menu .grp ul { display: flex; flex-wrap: wrap; column-gap: 16px; }
+  #menu a { display: inline-block; padding: 2px 0; }
+  main { padding: 18px 20px 36px; }
+  #door { left: max(9vw, calc(50vw - 300px)); top: calc(var(--band) * .16); font-size: 21px; gap: 16px; }
+  #door .box { width: 86px; height: 72px; border-width: 2px; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h1 { font-size: 31px; }
+  h2 { font-size: 16px; }
+  .head { width: 112px; margin-left: 16px; }
+  .panels li { grid-template-columns: 96px minmax(0, 1fr); gap: 14px; }
+  .panels img, .panels .ph { width: 96px; height: 72px; }
+  .dated li { display: block; margin-bottom: .8em; }
+  .dated .when { display: block; font-size: 14px; line-height: 1.5; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bloom, #light { display: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
+@media print {
+  #world, #door, #menu, .skip, #find, #find-note, .left { display: none !important; }
+  html { background: #fff; }
+  #sheet { margin: 0; width: auto; display: block; }
+  main { padding: 0; }
+  a { color: inherit; text-decoration: none; }
+}
+
+/* for taking pictures of the forest alone (?bare) */
+html.bare #sheet, html.bare #door, html.bare .lost, html.bare #world picture { visibility: hidden; }
+html.bare #world canvas, html.shoot #world canvas { transition: none; }
+html.shoot #sheet, html.shoot #door, html.shoot .lost, html.shoot #world picture { visibility: hidden; }

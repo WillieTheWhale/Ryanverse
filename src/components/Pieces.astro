@@ -1,0 +1,18 @@
+---
+// A list of published pieces, each linked to where it ran.
+import { KINDS, type Publication } from '../lib/content';
+import { fullDate } from '../lib/dates';
+interface Props { items: Publication[]; full?: boolean }
+const { items, full = false } = Astro.props;
+---
+<ul class="pieces">
+  {items.map((p) => (
+    <li>
+      {p.url ? <a href={p.url}>{p.title}</a> : <span>{p.title}</span>}
+      <span class="where">
+        {p.venue}{p.venue ? ', ' : ''}{p.dateLabel || fullDate(p.date)}{full && p.details ? `. ${p.details}` : ''}{full && p.kind === 'abstract' && !p.details ? `. ${KINDS[p.kind]}` : ''}
+      </span>
+      {full && p.authors && <span class="where">{p.authors}</span>}
+    </li>
+  ))}
+</ul>

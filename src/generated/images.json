@@ -1,0 +1,130 @@
+{
+ "/images/home/headshot.jpg": {
+  "w": 800,
+  "h": 1000,
+  "v": [
+   [
+    320,
+    "/images/_small/home/headshot-320.webp"
+   ],
+   [
+    640,
+    "/images/_small/home/headshot-640.webp"
+   ],
+   [
+    800,
+    "/images/_small/home/headshot-800.webp"
+   ]
+  ]
+ },
+ "/images/pages/advocacy/picture/image.jpg": {
+  "w": 1333,
+  "h": 2000,
+  "v": [
+   [
+    320,
+    "/images/_small/pages/advocacy/picture/image-320.webp"
+   ],
+   [
+    640,
+    "/images/_small/pages/advocacy/picture/image-640.webp"
+   ],
+   [
+    1200,
+    "/images/_small/pages/advocacy/picture/image-1200.webp"
+   ],
+   [
+    1333,
+    "/images/_small/pages/advocacy/picture/image-1333.webp"
+   ]
+  ]
+ },
+ "/images/pages/medicine/picture/image.jpg": {
+  "w": 2000,
+  "h": 1332,
+  "v": [
+   [
+    320,
+    "/images/_small/pages/medicine/picture/image-320.webp"
+   ],
+   [
+    640,
+    "/images/_small/pages/medicine/picture/image-640.webp"
+   ],
+   [
+    1200,
+    "/images/_small/pages/medicine/picture/image-1200.webp"
+   ],
+   [
+    1600,
+    "/images/_small/pages/medicine/picture/image-1600.webp"
+   ]
+  ]
+ },
+ "/images/pages/research/picture/image.jpg": {
+  "w": 2000,
+  "h": 1430,
+  "v": [
+   [
+    320,
+    "/images/_small/pages/research/picture/image-320.webp"
+   ],
+   [
+    640,
+    "/images/_small/pages/research/picture/image-640.webp"
+   ],
+   [
+    1200,
+    "/images/_small/pages/research/picture/image-1200.webp"
+   ],
+   [
+    1600,
+    "/images/_small/pages/research/picture/image-1600.webp"
+   ]
+  ]
+ },
+ "/images/pages/urc/picture/image.jpg": {
+  "w": 2000,
+  "h": 1123,
+  "v": [
+   [
+    320,
+    "/images/_small/pages/urc/picture/image-320.webp"
+   ],
+   [
+    640,
+    "/images/_small/pages/urc/picture/image-640.webp"
+   ],
+   [
+    1200,
+    "/images/_small/pages/urc/picture/image-1200.webp"
+   ],
+   [
+    1600,
+    "/images/_small/pages/urc/picture/image-1600.webp"
+   ]
+  ]
+ },
+ "/images/pages/writing/picture/image.jpg": {
+  "w": 2000,
+  "h": 1333,
+  "v": [
+   [
+    320,
+    "/images/_small/pages/writing/picture/image-320.webp"
+   ],
+   [
+    640,
+    "/images/_small/pages/writing/picture/image-640.webp"
+   ],
+   [
+    1200,
+    "/images/_small/pages/writing/picture/image-1200.webp"
+   ],
+   [
+    1600,
+    "/images/_small/pages/writing/picture/image-1600.webp"
+   ]
+  ]
+ }
+}

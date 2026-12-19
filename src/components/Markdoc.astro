@@ -1,0 +1,17 @@
+---
+// Draws a text that Markdoc has parsed. Ordinary elements come out as HTML;
+// a block with a name in `components` is drawn by that component.
+import type { RenderableTreeNode } from '@markdoc/markdoc';
+interface Props { node: RenderableTreeNode | RenderableTreeNode[]; components?: Record<string, any> }
+const { node, components = {} } = Astro.props;
+const VOID = new Set(['img', 'hr', 'br']);
+const isTag = (n: any): n is { name: string; attributes: Record<string, any>; children: RenderableTreeNode[] } => !!n && typeof n === 'object' && !Array.isArray(n) && n.$$mdtype === 'Tag';
+const Comp = isTag(node) ? components[node.name] : null;
+const El = isTag(node) && !Comp ? (/^[a-z][a-z0-9]*$/.test(node.name) ? node.name : 'div') : null;
+---
+{Array.isArray(node) ? node.map((n) => <Astro.self node={n} components={components} />)
+  : node === null || node === undefined || typeof node === 'boolean' ? null
+  : !isTag(node) ? String(node)
+  : Comp ? <Comp {...node.attributes}><Astro.self node={node.children} components={components} /></Comp>
+  : VOID.has(El!) ? <El {...node.attributes} />
+  : <El {...node.attributes}><Astro.self node={node.children} components={components} /></El>}

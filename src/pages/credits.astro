@@ -1,0 +1,62 @@
+---
+// Where the pictures, models and typefaces of the quiet half came from. Made from the logs in assets/.
+// The blog keeps its own list at /heaven/credits/; this page does not link to it (the blog is hidden).
+import Front from '../layouts/Front.astro';
+import { getCredits, isBlog, firstUrl } from '../lib/credits';
+import { getPages } from '../lib/content';
+const all = getCredits().filter((c) => !isBlog(c));
+const pictures = all.filter((c) => c.file.startsWith('public/images/'));
+const forest = all.filter((c) => c.file.startsWith('public/forest/'));
+const rest = all.filter((c) => !pictures.includes(c) && !forest.includes(c));
+const made = (c: { author: string }) => c.author === 'this project';
+const pages = await getPages();
+const pageOf = (file: string) => { const slug = /pages\/([^/]+)\//.exec(file)?.[1] ?? ''; return pages.find((p) => p.slug === slug)?.title ?? slug; };
+const name = (file: string) => file.replace(/^public\/(forest\/data\/|images\/)?/, '').replace(/\.t\*\.pts/g, '').replace(/\.t[0-9]\.pts/g, '').split(', ').filter((v, i, a) => a.indexOf(v) === i).join(', ');
+---
+<Front title="Credits" description="Where the pictures, models and typefaces on this site came from." current="/credits/">
+  <h1>Credits</h1>
+  <p class="sub">What this site is made of, and who made it.</p>
+
+  <section aria-labelledby="c-pictures">
+    <h2 id="c-pictures">Photographs</h2>
+    <p>The photographs on the pages are stand-ins until Ryan's own replace them.</p>
+    <ul class="credit">
+      {pictures.map((c) => (
+        <li><span class="t">{pageOf(c.file)} page</span>: {firstUrl(c.source) ? <a href={firstUrl(c.source)}>photograph</a> : 'photograph'} by {c.author}. <span class="more">{c.license}</span></li>
+      ))}
+    </ul>
+  </section>
+
+  <section aria-labelledby="c-forest">
+    <h2 id="c-forest">The forest</h2>
+    <p>The trees are points: scanned and modelled plants, sampled and re-coloured for this site, and drawn in the browser with <a href="https://threejs.org/">three.js</a> (MIT licence).</p>
+    <ul class="credit">
+      {forest.filter((c) => !made(c)).map((c) => (
+        <li><span class="t">{c.use.split(':')[0].replace(/^./, (m) => m.toUpperCase())}</span>: {firstUrl(c.source) ? <a href={firstUrl(c.source)}>{/stanford/i.test(c.source) ? 'the scan “Lucy”' : 'model'}</a> : 'model'} by {/stanford/i.test(c.author) ? 'the' : ''} {c.author}. <span class="more">{/stanford/i.test(c.author) ? 'Used under the terms of the Stanford 3D Scanning Repository, for non-commercial use, with thanks.' : c.license}</span></li>
+      ))}
+      <li><span class="t">Everything else in the trees</span> (the trunks, the drawn wings, the foil star, the compact disc, the still pictures) was made for this site.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="c-type">
+    <h2 id="c-type">Type</h2>
+    <ul class="credit">
+      <li><span class="t">STIX Two Text</span>: <a href="https://www.stixfonts.org/">the STI Pub companies and Tiro Typeworks</a>. <span class="more">SIL Open Font License 1.1</span></li>
+    </ul>
+  </section>
+
+  {rest.length > 0 && (
+    <section aria-labelledby="c-rest">
+      <h2 id="c-rest">Everything else</h2>
+      <ul class="credit">
+        {rest.map((c) => <li><span class="t">{name(c.file)}</span>: {c.use}. {firstUrl(c.source) ? <a href={firstUrl(c.source)}>Source</a> : c.source}{c.author ? `, ${c.author}` : ''}. <span class="more">{c.license}</span></li>)}
+      </ul>
+    </section>
+  )}
+</Front>
+<style is:global>
+  .credit { list-style: none; margin: 0 0 .5em; padding: 0; max-width: 100%; font-size: 15.5px; line-height: 1.6; }
+  .credit li { margin: 0 0 .5em; }
+  .credit .t { font-weight: 600; }
+  .credit .more { color: var(--ink-2); }
+</style>

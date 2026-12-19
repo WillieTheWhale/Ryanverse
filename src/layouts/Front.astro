@@ -1,0 +1,89 @@
+---
+// Every page of the quiet half: the world behind, the sheet in front.
+import '../styles/front.css';
+import r400 from '@fontsource/stix-two-text/files/stix-two-text-latin-400-normal.woff2?url';
+import i400 from '@fontsource/stix-two-text/files/stix-two-text-latin-400-italic.woff2?url';
+import r600 from '@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff2?url';
+import Menu from '../components/Menu.astro';
+import Contact from '../components/Contact.astro';
+import Pic from '../components/Pic.astro';
+import { getSite, getFinds } from '../lib/content';
+import { placeFor, stillFor, FIND_AT, FIND_NAMES } from '../forest/places';
+interface Props { title?: string; description?: string; current: string; place?: string; door?: boolean; noindex?: boolean; bare?: boolean }
+const { title, description, current, place, door = false, noindex = false, bare = false } = Astro.props;
+const site = await getSite();
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const desc = description || site.description || '';
+const where = placeFor(place ?? current);
+const still = stillFor(where);
+// Something is left in the trees near some pages. It can be opened only once Ryan has put a line or a photo on it.
+const findKey = bare ? undefined : FIND_AT[where];
+const found = findKey ? (await getFinds()).find((f) => f.slug === findKey) : undefined;
+const findLine = (found?.line || '').trim();
+const find = findKey && found && (findLine || found.photo) ? { name: FIND_NAMES[findKey], line: findLine, photo: found.photo, alt: (found.photoAlt || '').trim() } : null;
+const real = !!Astro.site && !Astro.site.hostname.endsWith('.invalid');
+const canonical = real ? new URL(Astro.url.pathname, Astro.site).href : null;
+const person = { '@context': 'https://schema.org', '@type': 'Person', name: site.name, ...(real ? { url: Astro.site!.href } : {}), ...(site.linkedin ? { sameAs: [site.linkedin] } : {}) };
+---
+<!doctype html>
+<html lang="en" data-place={where}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {desc && <meta name="description" content={desc} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:title" content={fullTitle} />
+    {desc && <meta property="og:description" content={desc} />}
+    <meta property="og:type" content="website" />
+    {real && <meta property="og:image" content={new URL('/forest/card.jpg', Astro.site).href} />}
+    <meta name="theme-color" content="#D8D8D9" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={r400} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={`
+@font-face{font-family:"STIX Two Text";src:url(${r400}) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"STIX Two Text";src:url(${i400}) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"STIX Two Text";src:url(${r600}) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"STIX fallback";src:local("Georgia");size-adjust:93.5%;ascent-override:96%;descent-override:26%;line-gap-override:0%}`} />
+    {current === '/' && <script type="application/ld+json" set:html={JSON.stringify(person)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the text</a>
+    <div id="world" aria-hidden="true">
+      <picture>
+        <source media="(max-width: 1020px)" srcset={still.narrow} />
+        <source media="(min-width: 1921px)" srcset={still.wide} />
+        <img id="still" src={still.desk} alt="" decoding="async" fetchpriority="high" />
+      </picture>
+    </div>
+    {door && (
+      <a id="door" href="/heaven/" class:list={{ say: bare }}><span class="box" aria-hidden="true"></span><span class="lbl">&lt; heaven!</span></a>
+    )}
+    {bare ? <main id="main" class="lost"><slot /></main> : (
+      <div id="sheet">
+        <Menu current={current} />
+        <main id="main">
+          <slot />
+          <Contact />
+          {find && <p class="left">Left in the trees past this page: <button type="button" popovertarget="find-note">{find.name}</button></p>}
+        </main>
+      </div>
+    )}
+    {find && (
+      <>
+        <button id="find" type="button" popovertarget="find-note" aria-label={`Left in the trees: ${find.name}. Open the note.`} hidden><span class="lbl">{find.name}</span></button>
+        <div id="find-note" popover role="note" aria-label={`Note left at ${find.name}`}>
+          {find.photo && <Pic src={find.photo} alt={find.alt} sizes="300px" />}
+          {find.line && <p class="line">{find.line}</p>}
+          <p class="what">{find.name}</p>
+        </div>
+        <noscript><style>{'.left{display:block}'}</style></noscript>
+      </>
+    )}
+    {door && <><div id="bloomA" class="bloom" aria-hidden="true"></div><div id="bloomB" class="bloom" aria-hidden="true"></div><div id="light" aria-hidden="true"></div></>}
+    <script>
+      import '../forest/loader';
+    </script>
+  </body>
+</html>

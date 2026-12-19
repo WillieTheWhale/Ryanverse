@@ -1,0 +1,91 @@
+---
+// Every tab except Home is a file in content/pages/. Adding a file adds a tab.
+import Front from '../layouts/Front.astro';
+import Markdoc from '../components/Markdoc.astro';
+import Pic from '../components/Pic.astro';
+import Dated from '../components/Dated.astro';
+import Pieces from '../components/Pieces.astro';
+import Figure from '../figures/Figure.astro';
+import { getPages, getPublications, getAwards, rolesForPage, rolesBySection, getSite, type Page } from '../lib/content';
+import { frontConfig, transform, inlineEm } from '../lib/markdoc';
+import { monthYear } from '../lib/dates';
+
+export async function getStaticPaths() {
+  return (await getPages()).map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+interface Props { page: Page }
+const { page } = Astro.props;
+const site = await getSite();
+const body = transform(page.body.node, frontConfig);
+const hasBody = Array.isArray((body as any)?.children) && (body as any).children.length > 0;
+const roles = page.template === 'cv' ? [] : await rolesForPage(page.slug);
+const pubs = page.template === 'text' ? [] : await getPublications();
+const sections = page.template === 'cv' ? await rolesBySection() : [];
+const awards = page.template === 'cv' ? await getAwards() : [];
+const components = { Figure, Pic };
+---
+<Front title={page.title} description={page.summary} current={page.href}>
+  {page.template === 'cv' ? (
+    <>
+      <h1>{site.name}</h1>
+      <p class="sub">Curriculum vitae · <a href="/cv.pdf">PDF</a></p>
+      {hasBody && <Markdoc node={body} components={components} />}
+      {sections.map((s) => (
+        <section aria-labelledby={`cv-${s.value}`}>
+          <h2 id={`cv-${s.value}`}>{s.label}</h2>
+          <Dated roles={s.roles} />
+        </section>
+      ))}
+      {pubs.length > 0 && (
+        <section aria-labelledby="cv-publications">
+          <h2 id="cv-publications">Publications</h2>
+          <Pieces items={pubs} full />
+        </section>
+      )}
+      {awards.length > 0 && (
+        <section aria-labelledby="cv-awards">
+          <h2 id="cv-awards">Awards</h2>
+          <ol class="dated">
+            {awards.map((a) => (
+              <li>
+                <span class="when">{monthYear(a.date)}</span>
+                <div>
+                  {a.url ? <a href={a.url}>{a.title}</a> : <span>{a.title}</span>}{a.place ? `, ${a.place}` : ''}{a.description && <span class="more" set:html={' · ' + inlineEm(a.description.replace(/\.$/, ''))} />}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {site.languages && (
+        <section aria-labelledby="cv-languages">
+          <h2 id="cv-languages">Languages</h2>
+          <p>{site.languages}</p>
+        </section>
+      )}
+    </>
+  ) : (
+    <>
+      <h1>{page.title}</h1>
+      {page.picture.image && (
+        <figure class:list={['lead', 'tone', { standin: page.picture.standIn }]}>
+          <Pic src={page.picture.image} alt={page.picture.alt} eager />
+          {page.picture.credit && <figcaption>{page.picture.credit}</figcaption>}
+        </figure>
+      )}
+      <Markdoc node={body} components={components} />
+      {page.template === 'writing' && pubs.length > 0 && (
+        <section aria-labelledby="h-published">
+          <h2 id="h-published">Published</h2>
+          <Pieces items={pubs} full />
+        </section>
+      )}
+      {roles.length > 0 && (
+        <section aria-labelledby="h-roles">
+          <h2 id="h-roles">Roles</h2>
+          <Dated roles={roles} />
+        </section>
+      )}
+    </>
+  )}
+</Front>
