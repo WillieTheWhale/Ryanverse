@@ -1,0 +1,328 @@
+{
+ "image": "star.webp",
+ "width": 864,
+ "height": 576,
+ "scale": 2,
+ "cell": 144,
+ "columns": 6,
+ "rows": 4,
+ "ground": 136,
+ "stride": 120.0,
+ "flag": [
+  25.0,
+  11.0
+ ],
+ "facing": "right",
+ "palette": [
+  "#F6F0D6",
+  "#FFD214",
+  "#000000",
+  "#1818A8",
+  "#68B8E8"
+ ],
+ "note": "Sheet is drawn at 2x: show a cell at 72 CSS px. The walk is stepped by distance (stride/8 per frame); its ms is the pace at 60 CSS px a second. point-* frames point to the right: mirror for the left.",
+ "poses": {
+  "walk": {
+   "first": 0,
+   "count": 8,
+   "ms": [
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125,
+    125
+   ]
+  },
+  "stand": {
+   "first": 8,
+   "count": 2,
+   "ms": [
+    560,
+    560
+   ]
+  },
+  "blink": {
+   "first": 10,
+   "count": 1,
+   "ms": [
+    140
+   ]
+  },
+  "ready": {
+   "first": 11,
+   "count": 1,
+   "ms": [
+    140
+   ]
+  },
+  "point-side": {
+   "first": 12,
+   "count": 2,
+   "ms": [
+    620,
+    380
+   ]
+  },
+  "point-diag": {
+   "first": 14,
+   "count": 2,
+   "ms": [
+    620,
+    380
+   ]
+  },
+  "point-up": {
+   "first": 16,
+   "count": 2,
+   "ms": [
+    620,
+    380
+   ]
+  },
+  "jump": {
+   "first": 18,
+   "count": 3,
+   "ms": [
+    90,
+    300,
+    130
+   ]
+  },
+  "sit": {
+   "first": 21,
+   "count": 1,
+   "ms": [
+    260
+   ]
+  },
+  "sleep": {
+   "first": 22,
+   "count": 2,
+   "ms": [
+    1100,
+    1100
+   ]
+  }
+ },
+ "frames": [
+  {
+   "pose": "walk",
+   "index": 0,
+   "x": 0,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "walk",
+   "index": 1,
+   "x": 144,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "walk",
+   "index": 2,
+   "x": 288,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "walk",
+   "index": 3,
+   "x": 432,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "walk",
+   "index": 4,
+   "x": 576,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "walk",
+   "index": 5,
+   "x": 720,
+   "y": 0,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "walk",
+   "index": 6,
+   "x": 0,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "walk",
+   "index": 7,
+   "x": 144,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "ms": 125
+  },
+  {
+   "pose": "stand",
+   "index": 0,
+   "x": 288,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "ms": 560
+  },
+  {
+   "pose": "stand",
+   "index": 1,
+   "x": 432,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "ms": 560
+  },
+  {
+   "pose": "blink",
+   "index": 0,
+   "x": 576,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "ms": 140
+  },
+  {
+   "pose": "ready",
+   "index": 0,
+   "x": 720,
+   "y": 144,
+   "w": 144,
+   "h": 144,
+   "ms": 140
+  },
+  {
+   "pose": "point-side",
+   "index": 0,
+   "x": 0,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "ms": 620
+  },
+  {
+   "pose": "point-side",
+   "index": 1,
+   "x": 144,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "ms": 380
+  },
+  {
+   "pose": "point-diag",
+   "index": 0,
+   "x": 288,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "ms": 620
+  },
+  {
+   "pose": "point-diag",
+   "index": 1,
+   "x": 432,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "ms": 380
+  },
+  {
+   "pose": "point-up",
+   "index": 0,
+   "x": 576,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "ms": 620
+  },
+  {
+   "pose": "point-up",
+   "index": 1,
+   "x": 720,
+   "y": 288,
+   "w": 144,
+   "h": 144,
+   "ms": 380
+  },
+  {
+   "pose": "jump",
+   "index": 0,
+   "x": 0,
+   "y": 432,
+   "w": 144,
+   "h": 144,
+   "ms": 90
+  },
+  {
+   "pose": "jump",
+   "index": 1,
+   "x": 144,
+   "y": 432,
+   "w": 144,
+   "h": 144,
+   "ms": 300
+  },
+  {
+   "pose": "jump",
+   "index": 2,
+   "x": 288,
+   "y": 432,
+   "w": 144,
+   "h": 144,
+   "ms": 130
+  },
+  {
+   "pose": "sit",
+   "index": 0,
+   "x": 432,
+   "y": 432,
+   "w": 144,
+   "h": 144,
+   "ms": 260
+  },
+  {
+   "pose": "sleep",
+   "index": 0,
+   "x": 576,
+   "y": 432,
+   "w": 144,
+   "h": 144,
+   "ms": 1100
+  },
+  {
+   "pose": "sleep",
+   "index": 1,
+   "x": 720,
+   "y": 432,
+   "w": 144,
+   "h": 144,
+   "ms": 1100
+  }
+ ]
+}
