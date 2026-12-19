@@ -1,0 +1,227 @@
+/* player.css: the look of the machine's music player (Player.astro draws it, player.ts runs it).
+
+   The bay is a pane of black glass, 275 x 232 layout px. The player is two faceplates seated in it, in the
+   manner of a late-90s CD component: black face, a recessed green display, small steel keys, grey lettering.
+   Light comes only from the display and from the lamps in the keys.
+
+   Every selector starts with .rp-player and names at least one more class, so these rules win over the
+   stand-in rules for .deck in machine.css whichever file loads first. All lengths are layout px; text that
+   must stay readable when the machine is zoomed down uses max(layout size, real size / --s).
+
+   Press areas: every key, slider and playlist row is at least 24 real px each way (WCAG 2.5.8) at whatever
+   zoom the machine has. --rp-t is that size in layout px: 16 at the largest zoom (1.5), 20 at 1.2, 24 at 1.
+   Under 1 the machine marks itself data-tight: the first deck keeps four larger keys and loses its sliders,
+   the Stop key and the Winamp key (Winamp has another button under the status line).
+   What is shown in the plain version (low road, or scripting off) is in plain.css. */
+
+.rp-player{
+  --rp-acid:var(--acid,#D8F848);
+  --rp-phos:var(--phos,#A6F255);
+  --rp-mono:var(--mono,"Lucida Console",Monaco,"Courier New",monospace);
+  --rp-label:var(--label,Michroma,"Arial Narrow",Arial,sans-serif);
+  --rp-z:var(--s,1);
+  --rp-ghost:rgba(166,242,85,.1);
+  --rp-print:#a9b3c2;
+  --rp-well:linear-gradient(180deg,#081005,#0e1a09 55%,#0b1507);
+  --rp-steel:linear-gradient(180deg,#fdfefe 0,#cdd3d9 16%,#aeb6bf 50%,#88919b 53%,#b7bec6 100%);
+  --rp-t:clamp(16px,calc(24px/var(--rp-z)),24px);
+  box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.rp-player *,.rp-player ::before,.rp-player ::after{box-sizing:border-box}
+.rp-player .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ------------------------------------------------------------------ the two decks */
+.rp-player.rp-bay{grid-row:1/-1;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);width:100%;height:100%;min-height:0;
+  font:9px/1.3 var(--rp-mono);color:var(--rp-phos)}
+.rp-player .deck{position:relative;display:grid;gap:4px 6px;margin:0;padding:5px 7px 6px;border:0;overflow:hidden;min-width:0;min-height:0;
+  background:linear-gradient(180deg,#171c22 0,#0c1014 12%,#07090c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -1px 0 #000,inset 1px 0 0 rgba(255,255,255,.05),inset -1px 0 0 rgba(0,0,0,.7)}
+.rp-player .deck+.deck{margin-top:0}
+/* the display's row takes what the press areas leave: 55 layout px at the largest zoom, 44 at zoom 1 */
+.rp-player .deck:first-child{grid-template-columns:50px minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr) max(10px,calc(var(--rp-t) - 8px)) max(19px,var(--rp-t));
+  grid-template-areas:"head head head" "disc lcd lcd" "seek seek seek" "keys keys vol"}
+.rp-player .deck.list2{grid-template-rows:auto minmax(0,1fr)}
+
+.rp-player .head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:9px}
+.rp-player .list2 .head{grid-area:auto}
+.rp-player .deck .tag,.rp-player .sum,.rp-player .vol span{display:block;font:max(6.5px,calc(7px/var(--rp-z)))/1 var(--rp-label);letter-spacing:.2em;
+  text-transform:uppercase;color:var(--rp-print);white-space:nowrap}
+.rp-player .sum i{font-style:normal;opacity:.5}
+
+/* WINAMP: a small steel key with a lamp. Lit while the real thing is open. */
+.rp-player .amp{appearance:none;margin:0;padding:1.5px 6px 1.5px 13px;min-height:11px;position:relative;border:1px solid #0d1014;border-radius:99px;
+  background:var(--rp-steel);color:#161b21;font:max(6px,calc(7px/var(--rp-z)))/1 var(--rp-label);letter-spacing:.14em;text-transform:uppercase;
+  box-shadow:inset 0 1px 0 #fff,0 1px 1px rgba(0,0,0,.8);cursor:pointer}
+.rp-player .amp::before{content:"";position:absolute;left:4px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;
+  background:#3a4047;box-shadow:inset 0 1px 1px rgba(0,0,0,.7)}
+.rp-player .amp[aria-pressed="true"]::before{background:var(--rp-acid);box-shadow:0 0 4px 1px rgba(200,255,60,.9)}
+.rp-player .amp:active:not(:disabled){transform:translateY(1px)}
+/* its press area reaches up to the deck's edge and down as far as it must */
+.rp-player .amp::after{content:"";position:absolute;left:-4px;right:-4px;top:-5px;height:max(calc(100% + 9px),var(--rp-t))}
+
+/* ------------------------------------------------------------------ the disc behind its window */
+.rp-player .disc{grid-area:disc;position:relative;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;overflow:hidden;border-radius:4px;background:#020304;
+  box-shadow:inset 0 2px 6px #000,inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.1)}
+.rp-player .disc i{display:block;height:min(46px,calc(100% - 4px));aspect-ratio:1;border-radius:50%;
+  background:
+    radial-gradient(circle,#030506 0 8%,#b9c1ca 8.6% 11.5%,rgba(22,28,34,.86) 12% 27%,rgba(255,255,255,.5) 27.5% 28.5%,transparent 29%),
+    conic-gradient(from 25deg,#eef1f4,#8c959f 9%,#f7f9fb 19%,#ffcfe9 24%,#bfeaff 28%,#dcffc4 32%,#aab2bb 40%,#eef1f4 50%,
+      #8c959f 59%,#f7f9fb 69%,#fff0bd 74%,#d2c9ff 78%,#b8ffe4 82%,#aab2bb 90%,#eef1f4);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6);animation:rp-spin 2.6s linear infinite paused}
+.rp-player[data-state="playing"] .disc i{animation-play-state:running}
+.rp-player .disc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(128deg,rgba(255,255,255,.16) 0 22%,transparent 23% 62%,rgba(255,255,255,.06) 63% 70%,transparent 71%)}
+@keyframes rp-spin{to{transform:rotate(1turn)}}
+
+/* ------------------------------------------------------------------ the display */
+.rp-player .lcd{grid-area:lcd;position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+  align-items:center;gap:0 5px;min-width:0;padding:3px 6px 2px;border-radius:3px;background:var(--rp-well);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.95),inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.1)}
+
+/* what the deck is doing: a square (stopped), a triangle (playing; slow blink while the file arrives), two bars (paused) */
+.rp-player .glyph{width:8px;height:10px;background:var(--rp-acid);filter:drop-shadow(0 0 3px rgba(200,255,60,.6))}
+.rp-player[data-state="stopped"] .glyph{clip-path:inset(1px 0);opacity:.5}
+.rp-player:is([data-state="playing"],[data-state="loading"]) .glyph{clip-path:polygon(0 0,100% 50%,0 100%)}
+.rp-player[data-state="paused"] .glyph{background:linear-gradient(90deg,var(--rp-acid) 0 37%,transparent 37% 63%,var(--rp-acid) 63%)}
+.rp-player[data-state="away"] .glyph{opacity:.12}
+@keyframes rp-blink{50%{opacity:.15}}
+
+/* elapsed time in seven-segment digits; unlit segments stay faintly visible, as on a real display */
+.rp-player .deck .time{position:static;display:flex;align-items:center;gap:2px;font:inherit;color:inherit;text-shadow:none;
+  transform:skewX(-5deg);filter:drop-shadow(0 0 3px rgba(200,255,60,.5))}
+.rp-player .dg{display:block;flex:none;width:13px;height:22px;overflow:visible}
+.rp-player .dg polygon{fill:var(--rp-ghost)}
+.rp-player .dg:is([data-n="0"],[data-n="2"],[data-n="3"],[data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"],[data-n="9"]) .a,
+.rp-player .dg:is([data-n="0"],[data-n="1"],[data-n="2"],[data-n="3"],[data-n="4"],[data-n="7"],[data-n="8"],[data-n="9"]) .b,
+.rp-player .dg:is([data-n="0"],[data-n="1"],[data-n="3"],[data-n="4"],[data-n="5"],[data-n="6"],[data-n="7"],[data-n="8"],[data-n="9"]) .c,
+.rp-player .dg:is([data-n="0"],[data-n="2"],[data-n="3"],[data-n="5"],[data-n="6"],[data-n="8"],[data-n="9"]) .d,
+.rp-player .dg:is([data-n="0"],[data-n="2"],[data-n="6"],[data-n="8"]) .e,
+.rp-player .dg:is([data-n="0"],[data-n="4"],[data-n="5"],[data-n="6"],[data-n="8"],[data-n="9"]) .f,
+.rp-player .dg:is([data-n="2"],[data-n="3"],[data-n="4"],[data-n="5"],[data-n="6"],[data-n="8"],[data-n="9"],[data-n="-"]) .g{fill:var(--rp-acid)}
+.rp-player .colon{flex:none;width:4px;height:22px;
+  background:radial-gradient(circle at 50% 32%,var(--rp-acid) 0 1.3px,transparent 1.6px),radial-gradient(circle at 50% 70%,var(--rp-acid) 0 1.3px,transparent 1.6px)}
+.rp-player[data-state="away"] .colon{opacity:.12}
+
+.rp-player .trk{justify-self:end;text-align:right;white-space:nowrap;font:9px/11px var(--rp-mono);color:var(--rp-phos);text-shadow:0 0 4px rgba(140,240,60,.5)}
+.rp-player .trk i{margin-right:4px;vertical-align:1px;font:5.5px/1 var(--rp-label);font-style:normal;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(166,242,85,.62);text-shadow:none}
+.rp-player .trk b{font-weight:400;color:var(--rp-acid)}
+
+/* the tape line: number, title, artist, credit. It moves one character at a time, three a second, only while playing. */
+.rp-player .deck .tape,.rp-player.rp-compact .tape{position:static;max-width:none;grid-column:1/-1;margin:0;padding-top:2px;overflow:hidden;white-space:nowrap;
+  border-top:1px solid rgba(166,242,85,.15);font:max(9px,calc(9px/var(--rp-z)))/1.35 var(--rp-mono);text-transform:uppercase;
+  color:var(--rp-phos);text-shadow:0 0 4px rgba(140,240,60,.5)}
+.rp-player .run{display:inline-block;white-space:pre}
+.rp-player .rep{display:none}
+@keyframes rp-tape{to{transform:translateX(calc(var(--n,40)*-1ch))}}
+@media (prefers-reduced-motion:no-preference){
+  .rp-player[data-state="playing"] .run{animation:rp-tape calc(var(--n,40)*.3334s) steps(var(--n,40),end) infinite}
+  .rp-player[data-state="playing"] .rep{display:inline}
+  .rp-player[data-state="loading"] .glyph{animation:rp-blink 1s steps(1,end) infinite}
+}
+@media (prefers-reduced-motion:reduce){
+  .rp-player .disc i{animation:none}
+}
+
+/* ------------------------------------------------------------------ position and volume: real sliders */
+.rp-player input[type="range"]{-webkit-appearance:none;appearance:none;display:block;margin:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;--p:0%}
+.rp-player input[type="range"]:disabled{cursor:default}
+/* the position slider's press area takes in the gaps above and below its row, and 2px of the display above it (nothing there is pressed) */
+.rp-player input.seek{grid-area:seek;width:100%;height:calc(100% + 10px);margin:-6px 0 -4px}
+.rp-player .seek::-webkit-slider-runnable-track{height:5px;border-radius:2px;
+  background:linear-gradient(90deg,var(--rp-acid) var(--p),#1c2616 var(--p));box-shadow:inset 0 1px 2px #000,inset 0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.2)}
+.rp-player .seek::-moz-range-track{height:5px;border-radius:2px;background:#1c2616;box-shadow:inset 0 1px 2px #000,inset 0 0 0 1px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.2)}
+.rp-player .seek::-moz-range-progress{height:5px;border-radius:2px;background:var(--rp-acid)}
+.rp-player .seek::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:9px;margin-top:-2px;border:1px solid #0d1014;border-radius:2px;
+  background:var(--rp-steel);box-shadow:inset 0 1px 0 #fff,0 1px 1px #000}
+.rp-player .seek::-moz-range-thumb{width:11px;height:9px;border:1px solid #0d1014;border-radius:2px;background:var(--rp-steel);box-shadow:inset 0 1px 0 #fff,0 1px 1px #000}
+.rp-player[data-state="away"] .seek{opacity:.35}
+
+.rp-player .vol{grid-area:vol;display:flex;align-items:flex-end;gap:5px;margin:0;padding-bottom:1px}
+.rp-player .vol span{padding-bottom:1px}
+.rp-player .vol input{width:50px;height:max(17px,var(--rp-t))}
+/* a ramp of small bars, lit up to the volume */
+.rp-player .vol input::-webkit-slider-runnable-track{height:13px;
+  background:linear-gradient(90deg,var(--rp-acid) var(--p),rgba(166,242,85,.17) var(--p));
+  -webkit-mask:linear-gradient(to top left,#000 49%,transparent 51%),repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);
+  -webkit-mask-composite:source-in;mask:linear-gradient(to top left,#000 49%,transparent 51%),repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);
+  mask-composite:intersect}
+.rp-player .vol input::-moz-range-track{height:13px;background:rgba(166,242,85,.17);
+  mask:linear-gradient(to top left,#000 49%,transparent 51%),repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);mask-composite:intersect}
+.rp-player .vol input::-moz-range-progress{height:13px;background:var(--rp-acid);
+  mask:linear-gradient(to top left,#000 49%,transparent 51%),repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 5px);mask-composite:intersect}
+.rp-player .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:5px;height:15px;margin-top:-1px;border:1px solid #0d1014;border-radius:1px;
+  background:var(--rp-steel);box-shadow:0 1px 1px #000}
+.rp-player .vol input::-moz-range-thumb{width:5px;height:15px;border:1px solid #0d1014;border-radius:1px;background:var(--rp-steel);box-shadow:0 1px 1px #000}
+.rp-player[data-state="away"] .vol{opacity:.35}
+
+/* ------------------------------------------------------------------ transport keys: steel, with a lamp in Play and Pause */
+.rp-player .deck .xport{position:static;grid-area:keys;display:flex;align-items:flex-end;gap:3px}
+.rp-player .k{appearance:none;position:relative;display:grid;place-items:center;flex:none;width:29px;height:max(19px,var(--rp-t));margin:0;padding:0;
+  border:1px solid #0d1014;border-radius:2px;background:var(--rp-steel);color:#1a1f25;cursor:pointer;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.08),0 2px 2px rgba(0,0,0,.85)}
+.rp-player .k svg{display:block;width:10px;height:8px;fill:currentColor}
+.rp-player .k[aria-pressed]{padding-top:4px}
+.rp-player .k[aria-pressed]::before{content:"";position:absolute;left:50%;top:2px;width:9px;height:2px;margin-left:-4.5px;border-radius:1px;
+  background:#3a4047;box-shadow:inset 0 1px 0 rgba(0,0,0,.6)}
+.rp-player .k[aria-pressed="true"]::before{background:var(--rp-acid);box-shadow:0 0 4px 1px rgba(200,255,60,.95),inset 0 0 0 .5px rgba(60,90,0,.6)}
+.rp-player .k:hover:not(:disabled){filter:brightness(1.08)}
+.rp-player .k:active:not(:disabled){transform:translateY(1px);background:linear-gradient(180deg,#c5cbd2,#9aa2ab 50%,#79828c 53%,#a3abb4);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 1px 1px rgba(0,0,0,.85)}
+.rp-player :is(.k,.amp):disabled{cursor:default}
+.rp-player[data-state="away"] .k{filter:brightness(.6)}
+.rp-player :is(.k,.amp,input):focus-visible{outline:2px solid var(--rp-acid);outline-offset:1px}
+
+/* ------------------------------------------------------------------ the playlist: a second display, one row a track */
+.rp-player .deck ol{position:relative;margin:0;padding:1px 0;list-style:none;counter-reset:none;min-height:0;overflow:hidden auto;
+  border-radius:3px;background:var(--rp-well);box-shadow:inset 0 2px 6px rgba(0,0,0,.95),inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.1);
+  scrollbar-width:thin;scrollbar-color:rgba(166,242,85,.55) transparent;overscroll-behavior:contain}
+.rp-player .deck ol::-webkit-scrollbar{width:5px}
+.rp-player .deck ol::-webkit-scrollbar-thumb{background:rgba(166,242,85,.55);border-radius:2px}
+.rp-player .deck li{display:block;padding:0;border:0;counter-increment:none}
+.rp-player .deck li::before{content:none}
+.rp-player .deck li :is(a,button){appearance:none;display:flex;align-items:center;gap:.9ch;width:100%;min-height:var(--rp-t);margin:0;padding:0 6px;border:0;border-radius:0;
+  background:none;color:var(--rp-phos);font:max(9px,calc(9px/var(--rp-z)))/1.25 var(--rp-mono);text-align:left;text-decoration:none;white-space:nowrap;
+  text-shadow:0 0 4px rgba(140,240,60,.45);cursor:pointer}
+.rp-player .deck li .n{flex:none;color:rgba(166,242,85,.6)}
+.rp-player .deck li .t{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rp-player .deck li .a{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;color:rgba(166,242,85,.58)}
+.rp-player .deck li .d{flex:none;margin-left:auto}
+.rp-player .deck li :is(a,button):hover:not(:disabled){background:rgba(166,242,85,.14)}
+/* the track on the deck: the row is lit, as a selected line is on a character display */
+.rp-player .deck li [aria-current]{background:var(--rp-acid);color:#0b1405;text-shadow:none}
+.rp-player .deck li [aria-current] :is(.n,.a){color:rgba(11,20,5,.72)}
+.rp-player .deck li [aria-current]:hover:not(:disabled){background:#e6ff6a}
+.rp-player .deck li :is(a,button):focus-visible{outline:2px solid var(--rp-acid);outline-offset:-2px}
+.rp-player .deck li [aria-current]:focus-visible{outline-color:#0b1405}
+.rp-player .deck li button:disabled{cursor:default;opacity:.45}
+
+/* ------------------------------------------------------------------ a machine drawn smaller than life (zoom under 1)
+   Four keys at full press size; no sliders, no Stop, no Winamp key. */
+[data-tight] .rp-player{--rp-t:calc(24px/var(--rp-z))}
+[data-tight] .rp-player.rp-bay :is(.seek,.vol,.amp,.k[data-act="stop"]){display:none}
+[data-tight] .rp-player.rp-bay .deck:first-child{grid-template-rows:auto minmax(0,1fr) var(--rp-t);grid-template-areas:"head head head" "disc lcd lcd" "keys keys keys"}
+[data-tight] .rp-player.rp-bay .k{width:max(29px,var(--rp-t));height:var(--rp-t)}
+
+/* ------------------------------------------------------------------ the one-row player for the phone
+   48 layout px tall, so that its two keys are 44 px or more on a 360 px phone. */
+.rp-player.rp-compact{display:grid;grid-template-columns:48px minmax(0,1fr) auto 48px;grid-template-rows:48px;align-items:center;gap:0 8px;height:48px;padding:0;
+  background:linear-gradient(180deg,#151a20 0,#0a0d11 16%,#06080b 100%);color:var(--rp-phos);font:12px/1.3 var(--rp-mono);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -1px 0 #000}
+.rp-player.rp-compact>*{grid-row:1;position:relative}
+.rp-player.rp-compact::before{content:"";grid-row:1;grid-column:2/4;align-self:stretch;margin:8px -5px;border-radius:3px;background:var(--rp-well);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.95),inset 0 0 0 1px #000,0 1px 0 rgba(255,255,255,.1)}
+.rp-player.rp-compact .k-toggle{grid-column:1}
+.rp-player.rp-compact .k-next{grid-column:4}
+.rp-player.rp-compact .k{width:48px;height:48px;border:0;border-radius:0;background:none;box-shadow:none;color:#161b21}
+.rp-player.rp-compact .k::before{content:"";position:absolute;inset:8px 4px;border:1px solid #0d1014;border-radius:4px;background:var(--rp-steel);
+  box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(0,0,0,.3),0 2px 2px rgba(0,0,0,.85)}
+.rp-player.rp-compact .k svg{position:relative;width:14px;height:14px}
+.rp-player.rp-compact .k:active:not(:disabled){transform:none;background:none;box-shadow:none}
+.rp-player.rp-compact .k:active:not(:disabled)::before{background:linear-gradient(180deg,#c5cbd2,#9aa2ab 50%,#79828c 53%,#a3abb4);box-shadow:inset 0 1px 2px rgba(0,0,0,.5)}
+.rp-player.rp-compact .k:active:not(:disabled) svg{transform:translateY(1px)}
+.rp-player.rp-compact .k:focus-visible{outline-offset:-4px}
+.rp-player.rp-compact .g-pause,.rp-player.rp-compact:is([data-state="playing"],[data-state="loading"]) .g-play{display:none}
+.rp-player.rp-compact:is([data-state="playing"],[data-state="loading"]) .g-pause{display:block}
+.rp-player.rp-compact .tape{grid-column:2;padding:0;border:0;font:12px/1.4 var(--rp-mono)}
+.rp-player.rp-compact .time{grid-column:3;min-width:4ch;text-align:right;font:700 16px/1 var(--rp-mono);color:var(--rp-acid);text-shadow:0 0 6px rgba(200,255,60,.55)}

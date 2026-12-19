@@ -1,0 +1,32 @@
+/* plain.css: the player with no machine around it.
+   Player.astro writes these rules out twice: once with .PLAIN = html.low-road (the machine's LR key: the plain
+   version, where nothing moves) and once for browsers with scripting off. There the keys could do nothing, so
+   the top deck is left out and what remains is the playlist as links to the files.
+   Do not use url() here: this file is inlined as text. */
+.PLAIN .rp-compact{display:none}
+.PLAIN .rp-bay{display:block;width:auto;height:auto;max-width:34em;font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+.PLAIN .rp-bay .deck{display:block;margin:0 0 14px;padding:0;overflow:visible;background:none;box-shadow:none}
+.PLAIN .rp-bay :is(.disc,.glyph,.trk,.amp,.rep,.sum){display:none}
+.PLAIN .rp-bay .head{display:block;margin:0 0 4px}
+.PLAIN .rp-bay .deck .tag{font:700 11px/1.5 var(--rp-mono);letter-spacing:.08em;color:#fff}
+.PLAIN .rp-bay .lcd{display:flex;align-items:center;gap:10px;padding:0;background:none;box-shadow:none}
+.PLAIN .rp-bay .deck .time{transform:none;filter:none}
+.PLAIN .rp-bay .dg{width:9px;height:15px}
+.PLAIN .rp-bay .colon{height:15px}
+.PLAIN .rp-bay .deck .tape{flex:1;padding:0;border:0;white-space:normal;font-size:11px;text-shadow:none}
+.PLAIN .rp-bay .run{display:inline;white-space:normal;animation:none}
+.PLAIN .rp-bay .disc i{animation:none}
+.PLAIN .rp-bay .seek{height:28px;margin:4px 0}
+.PLAIN .rp-bay .deck .xport{display:inline-flex;gap:6px;vertical-align:middle}
+.PLAIN .rp-bay .k{width:44px;height:32px}
+.PLAIN .rp-bay .k svg{width:13px;height:11px}
+.PLAIN .rp-bay .vol{display:inline-flex;align-items:center;gap:8px;margin-left:12px;vertical-align:middle}
+.PLAIN .rp-bay .vol span{font:11px/1 var(--rp-mono);letter-spacing:0;text-transform:none;color:inherit}
+.PLAIN .rp-bay .vol input{width:90px;height:32px}
+.PLAIN .rp-bay .deck ol{padding:0;overflow:visible;background:none;box-shadow:none}
+.PLAIN .rp-bay .deck li :is(a,button){display:block;position:relative;padding:7px 3.4em 7px 2.4em;border-bottom:1px dotted rgba(166,242,85,.4);
+  font-size:12px;line-height:1.4;white-space:normal;text-shadow:none}
+.PLAIN .rp-bay .deck li .n{position:absolute;left:4px}
+.PLAIN .rp-bay .deck li .d{position:absolute;right:4px;top:7px}
+.PLAIN .rp-bay .deck li :is(.t,.a){overflow:visible}
+.PLAIN .rp-bay .deck li .by{position:static;width:auto;height:auto;clip-path:none;white-space:normal}

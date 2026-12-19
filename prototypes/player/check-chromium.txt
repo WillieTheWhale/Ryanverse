@@ -1,0 +1,58 @@
+pass  nothing plays before a press  (5.5 s)
+        audio element: {"paused":true,"t":0,"src":null,"ready":0,"vol":0.8,"dur":0}
+        calls that could make sound: {"play":0,"contexts":0,"starts":0}
+        audio files requested: 0
+        ui sound, skin or webamp requests: 0
+pass  keyboard: play, pause, next, seek, volume  (11 s)
+        tab order: Winamp > Position in the track > Previous track > Play > Pause > Stop > Next track > Volume > Shifting Light > Back To The Cloud Factory
+        Enter on Play: /heaven/audio/mystified-shifting-light.mp3, time 0.52 then 2.03 s
+        Space on Pause: paused true, time 2.04 then 2.04 s
+        Enter on Next: /heaven/audio/ghost-between-strings-back-to-the-cloud-factory.mp3
+        3 x ArrowRight on the position slider: 0.31 s to 16.02 s
+        Home on the position slider: 0.46 s; slider says "0 min 0 s of 4 min 0 s"
+        volume slider: 0.8, 2 x ArrowLeft 0.7, ArrowRight 0.75; slider says "75 percent"
+        one-row player: toggle and next work from the keyboard; now /heaven/audio/aleksi-eeben-rocknroll-butterfly.mp3
+pass  the next track starts when one ends  (13.3 s)
+        track 6 ended: track 7 was sounding 5.3 s after the End key (5 s before the end)
+        after the last track: state stopped, track 01 cued, audio paused true; said "player: end of the tape. stopped."
+pass  a reload keeps the place and does not play  (13.6 s)
+        before the reload: track 3 playing at 42.77 s, volume 0.5; remembered {"i":2,"t":42,"v":0.5}
+        4 s after the reload: audio paused true, source null; calls {"play":0,"contexts":0,"starts":0}; audio requests 0; display 00:42 track 03, volume slider 50, state paused
+        Play after the reload: /heaven/audio/seetyca-yeesland-simplon.mp3 from 42.01 s at volume 0.5
+        reload while it was playing: audio paused true, calls {"play":0,"contexts":0,"starts":0}, audio requests 0, state paused
+pass  winamp opens, plays and hands back  (20.8 s)
+        opened: 167 ms from the key to Winamp sounding; deck was at 21.17 s of track 2, Winamp took over at 21.2 s and was at 22.7 s 1.5 s later
+        winamp: 3 windows in <body> at z-index 95, main window at 973,27,275,116, 8 tracks, volume 0.8, focus inside true
+        skins fetched on opening: ["/heaven/skins/dark-blue-eyup.wsz"]
+        typing while Winamp is open: {"#f-text":"zxcvb rs lazy fox ","#f-area":"zxcvb rs lazy fox ","#f-edit":"zxcvb rs lazy fox "}; Winamp still PLAYING, track 2, volume 0.8, 23.2 s
+        keys with the focus in Winamp: c PAUSED, x PLAYING, b track 3, ArrowUp volume 0.82, ArrowRight 1.6 to 7.1 s
+        dragging the title bar by -60, +40: main window moved by -60, 40
+        closed with the Winamp key: Winamp was at 8.5 s of track 3; deck is paused, audio paused true, source null; said "winamp closed. paused at 0:08: press play to go on."
+        Play on the deck: /heaven/audio/seetyca-yeesland-simplon.mp3 from 8.51 s
+        opened a second time: Winamp PLAYING at 9.4 s of track 3; after its own close button the deck is paused
+        reload while Winamp played: Winamp was PLAYING at 12.6 s; after the reload: calls {"play":0,"contexts":0,"starts":0}, Webamp requests 0, deck paused with {"i":2,"t":11,"v":0.82}
+pass  no winamp under 860 px  (6.5 s)
+        800 px wide: Webamp requests 0, windows 0; said "winamp: needs a wider window. the player here has the same tape."
+        1280 px narrowed to 800 px with Winamp open: deck was away, is stopped; Winamp windows 0
+pass  six skins, all from this site  (14.3 s)
+        skins in the menu: Dark Blue, Sony 2000 SE, MatriX v1.0, Simply Clean Grey, XPAMP Silver, Mac OS X Aqua
+        skin files fetched: ["/heaven/skins/dark-blue-eyup.wsz","/heaven/skins/sony-2000.wsz","/heaven/skins/matrix-v1.wsz","/heaven/skins/clean-grey.wsz","/heaven/skins/xpamp-silver.wsz","/heaven/skins/macosx-aqua.wsz"]
+        distinct looks of the main window: 6
+pass  interface sounds  (15.9 s)
+        mapping: 15 names, set "period", 27 files mapped, 27 files in public/heaven/audio/ui
+        each of the 15 once, 450 ms apart: 15 started, 1 AudioContext, 15 files fetched
+        12 presses in a burst: 3 sounds started, at most 3 within any one second
+        switched off, then reloaded: rp-sound "off", switch reads "snd:off", 3 presses: {"play":0,"contexts":0,"starts":0}
+pass  reduced motion: nothing scrolls or spins  (4.9 s)
+        with reduce, while playing: tape animation none transform none; disc none none; one-row tape none; loading mark none
+        with motion allowed: tape rp-tape: 79 steps in 26.3386s = 3.00 steps a second; disc rp-spin one turn in 2.6s; loading mark rp-blink every 1s
+pass  names and states for assistive technology  (1.1 s)
+        bay: 16 controls, 0 without a name, groups ["Music player","Playlist"], current rows 1, pressed while playing ["Play"]
+        one-row: 2 controls (48x48, 48x48 px), 0 without a name, group ["Music player"]
+        status region: {"role":"status","text":"now playing: Shifting Light by mystified"}
+pass  with scripting off the playlist is links to the files  (0.6 s)
+        scripting off: 8 links shown, 0 keys shown, top deck shown false, one-row player shown false
+        the files: 8 of 8 answer 200 as audio/mpeg; 26945650 bytes in all
+
+requests in all: 272, to ["127.0.0.1:4321"]; to other hosts: 0
+11 of 11 checks passed in chromium

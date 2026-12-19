@@ -1,0 +1,105 @@
+---
+// The machine's music player.
+//
+//   <Player />           the two decks of the right-hand bay: player on top, playlist under it (275 x 232 layout px)
+//   <Player compact />   one row for the phone: play or pause, the title, the time, next
+//
+// Both are views of one player (player.ts): one audio element, one state. Mount it with
+//   initPlayer(document.querySelector('[data-player]'))   once for each of them.
+//
+// Without scripting this is a list of links to the files. Until player.ts has run, the keys are there but
+// disabled. Class names follow the bay stand-in of the prototype (.deck, .tag, .time, .tape, .xport, .list2),
+// and every rule in player.css starts with .rp-player so that it wins over the stand-in's.
+import './player.css';
+import plainSrc from './plain.css?raw';
+import { tracks, clock } from './tracks';
+
+interface Props {
+  /** The one-row player for the phone layout instead of the two decks. */
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const two = (n: number) => String(n).padStart(2, '0');
+const total = tracks.reduce((sum, t) => sum + t.seconds, 0);
+const first = tracks[0];
+const line = `01. ${first.title} - ${first.artist}`;
+
+// One digit of the display: seven segments on a 12 x 20 grid. player.css lights them by the digit's data-n.
+const T = 1.2;
+const flat = (y: number) => `${2.2},${y} ${2.2 + T},${y - T} ${9.8 - T},${y - T} 9.8,${y} ${9.8 - T},${y + T} ${2.2 + T},${y + T}`;
+const tall = (x: number, y: number) => `${x},${y - 3.6} ${x + T},${y - 3.6 + T} ${x + T},${y + 3.6 - T} ${x},${y + 3.6} ${x - T},${y + 3.6 - T} ${x - T},${y - 3.6 + T}`;
+const SEGMENTS: [string, string][] = [
+  ['a', flat(1.6)], ['b', tall(10.4, 5.8)], ['c', tall(10.4, 14.2)], ['d', flat(18.4)],
+  ['e', tall(1.6, 14.2)], ['f', tall(1.6, 5.8)], ['g', flat(10)],
+];
+
+// The plain version: the machine's low road, and browsers with scripting off (see plain.css).
+// (html:root weighs the same as html.low-road, so both copies beat player.css in the same way.)
+const noScript = `
+html:root .rp-bay .deck:first-child,html:root .rp-player .needs-script{display:none}
+html:root .rp-bay .deck li a{text-decoration:underline;color:var(--rp-acid)}
+html:root .rp-bay .deck li [aria-current]{background:none}
+html:root .rp-bay .deck li [aria-current] :is(.n,.a){color:inherit}`;
+// The one-row player has no plain form (the decks' playlist is the plain player), so it carries one rule only.
+const plain = compact
+  ? 'html.low-road .rp-compact{display:none}\n@media (scripting: none){html:root .rp-compact{display:none}}'
+  : `${plainSrc.replaceAll('.PLAIN', 'html.low-road')}\n@media (scripting: none){\n${plainSrc.replaceAll('.PLAIN', 'html:root')}${noScript}\n}`;
+---
+<style is:inline set:html={plain}></style>
+{compact ? (
+  <div class="rp-player rp-compact" data-player="compact" data-state="stopped" role="group" aria-label="Music player">
+    <button class="k k-toggle" type="button" data-act="toggle" aria-label="Play" data-say="play or pause" disabled>
+      <svg class="g-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 .5 9.5 5 2 9.5z"/></svg>
+      <svg class="g-pause" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1h2.6v8H1.5zM5.9 1h2.6v8H5.9z"/></svg>
+    </button>
+    <p class="tape"><span class="run"><span class="txt">{line}</span><span class="rep" aria-hidden="true"></span></span></p>
+    <span class="time" aria-hidden="true">0:00</span>
+    <button class="k k-next" type="button" data-act="next" aria-label="Next track" data-say="next track" disabled>
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5 1 6.5 5 .5 9zM7 1h2.2v8H7z"/></svg>
+    </button>
+  </div>
+) : (
+  <div class="rp-player rp-bay" data-player="bay" data-state="stopped">
+    <div class="deck" role="group" aria-label="Music player">
+      <div class="head">
+        <span class="tag">Player</span>
+        <button class="amp needs-script" type="button" data-act="winamp" aria-pressed="false" aria-label="Winamp: the real player, in its own windows" data-say="winamp: the real player, in its own windows" disabled>Winamp</button>
+      </div>
+      <div class="disc" aria-hidden="true"><i></i></div>
+      <div class="lcd">
+        <span class="glyph" aria-hidden="true"></span>
+        <span class="time" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <>
+              {i === 2 && <i class="colon"></i>}
+              <svg class="dg" viewBox="0 0 12 20" data-n="-">{SEGMENTS.map(([k, pts]) => <polygon class={k} points={pts} />)}</svg>
+            </>
+          ))}
+        </span>
+        <span class="trk" aria-hidden="true"><i>trk</i><b class="no">01</b>/{two(tracks.length)}<br /><i>len</i><b class="len">{clock(first.seconds)}</b></span>
+        <p class="tape"><span class="run"><span class="txt">{line}</span><span class="rep" aria-hidden="true"></span></span></p>
+      </div>
+      <input class="seek needs-script" type="range" min="0" max={first.seconds} step="1" value="0" aria-label="Position in the track" data-say="position: drag, or use the arrow keys" disabled />
+      <div class="xport needs-script">
+        <button class="k" type="button" data-act="prev" aria-label="Previous track" data-say="previous track" disabled><svg viewBox="0 0 10 8" aria-hidden="true"><path d="M.8 0h2v8h-2zM9.6 0v8L3.4 4z"/></svg></button>
+        <button class="k" type="button" data-act="play" aria-label="Play" aria-pressed="false" data-say="play" disabled><svg viewBox="0 0 10 8" aria-hidden="true"><path d="M2.2 0 8.8 4 2.2 8z"/></svg></button>
+        <button class="k" type="button" data-act="pause" aria-label="Pause" aria-pressed="false" data-say="pause" disabled><svg viewBox="0 0 10 8" aria-hidden="true"><path d="M1.8 0h2.4v8H1.8zM5.8 0h2.4v8H5.8z"/></svg></button>
+        <button class="k" type="button" data-act="stop" aria-label="Stop" data-say="stop" disabled><svg viewBox="0 0 10 8" aria-hidden="true"><path d="M1.5.5h7v7h-7z"/></svg></button>
+        <button class="k" type="button" data-act="next" aria-label="Next track" data-say="next track" disabled><svg viewBox="0 0 10 8" aria-hidden="true"><path d="M7.2 0h2v8h-2zM.4 0v8l6.2-4z"/></svg></button>
+      </div>
+      <label class="vol needs-script"><span>Vol</span><input type="range" min="0" max="100" step="5" value="80" aria-label="Volume" data-say="volume: drag, or use the arrow keys" disabled /></label>
+    </div>
+    <div class="deck list2" role="group" aria-label="Playlist">
+      <div class="head">
+        <span class="tag">Playlist</span>
+        <span class="sum">{tracks.length} trk<i> / </i>{clock(total)}</span>
+      </div>
+      <ol>
+        {tracks.map((t, i) => (
+          <li><a href={t.file} data-i={i} aria-current={i === 0 ? 'true' : undefined} title={`${t.title} by ${t.artist}. ${t.licence}.`}><span class="n" aria-hidden="true">{two(i + 1)}</span><span class="t">{t.title}</span><span class="vh by"> by </span><span class="a">{t.artist}</span><span class="vh">, </span><span class="d">{clock(t.seconds)}</span></a></li>
+        ))}
+      </ol>
+    </div>
+  </div>
+)}
