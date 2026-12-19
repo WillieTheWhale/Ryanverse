@@ -1,0 +1,5 @@
+# Big intermediate files (renders, .blend files, arrays) and downloads are not kept in git.
+# fetch.sh downloads everything in _dl/ again; manifest.jsonl says where each file came from.
+heavy/
+_dl/
+__pycache__/
