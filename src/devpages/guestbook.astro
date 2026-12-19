@@ -1,0 +1,56 @@
+---
+// Test page for scripts/apitest.mjs: both guest book components and the counter, with no frame around them.
+// It exists only on a dev server: astro.config.mjs adds the pages in src/devpages/ under /dev/ when the command is
+// "dev", so a production build has no /dev/ at all.
+import Guestbook from '../heaven/guestbook/Guestbook.astro';
+import Admin from '../heaven/guestbook/Admin.astro';
+
+
+const dot = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="7" fill="${fill}"/></svg>`)}`;
+const avatars = [
+  { id: 'dot-green', src: dot('#3a3'), alt: 'a green dot', w: 16, h: 16 },
+  { id: 'dot-blue', src: dot('#36c'), alt: 'a blue dot', w: 16, h: 16 },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>dev: guest book</title>
+  </head>
+  <body>
+    <h1>dev: guest book test page</h1>
+    <p>Visits: <output id="dev-count">…</output></p>
+
+    <h2>Guest book (open)</h2>
+    <div id="dev-open"><Guestbook avatars={avatars} open /></div>
+
+    <h2>Guest book (closed)</h2>
+    <div id="dev-closed"><Guestbook avatars={avatars} open={false} /></div>
+
+    <h2>Admin</h2>
+    <div id="dev-admin"><Admin avatars={avatars} /></div>
+
+    <script>
+      // What the blog's frame does: find the roots and call mount. The functions are also put on window so that the
+      // test can call them again (a second mount, a swapped page).
+      import { mount as mountGuestbook } from '../heaven/guestbook/guestbook';
+      import { mount as mountAdmin } from '../heaven/guestbook/admin';
+      import { countVisit } from '../heaven/counter';
+
+      const mountAll = () => {
+        for (const el of document.querySelectorAll<HTMLElement>('[data-mount="guestbook"]')) mountGuestbook(el);
+        for (const el of document.querySelectorAll<HTMLElement>('[data-mount="admin"]')) mountAdmin(el);
+      };
+      Object.assign(window, { __gbTest: { mountAll, mountGuestbook, mountAdmin, countVisit } });
+      mountAll();
+      void countVisit().then((n) => {
+        document.getElementById('dev-count')!.textContent = n === null ? 'no counter here' : String(n);
+        document.documentElement.dataset.counted = n === null ? 'null' : String(n);
+      });
+    </script>
+  </body>
+</html>

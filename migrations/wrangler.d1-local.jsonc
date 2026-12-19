@@ -1,0 +1,9 @@
+// Used ONLY to apply the migrations to the local database that `astro dev` and `astro preview` use.
+// The Worker itself is set up in ../cloudflare.config.ts. The local id is "<binding>-<worker name>".
+{
+  "name": "ryan-site",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ryan-site-db", "database_id": "DB-ryan-site", "migrations_dir": "." }
+  ]
+}

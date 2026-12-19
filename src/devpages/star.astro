@@ -1,0 +1,245 @@
+---
+// Test page for the walking star (dev only: the backdrop comes from prototypes/, which only the dev server serves).
+//
+//   /dev/star/                     the star walking the window edge over a screenshot of the machine, four fake new things
+//   ?new=0                         nothing is new: it just strolls
+//   ?pose=walk|stand|blink|ready|point-side|point-diag|point-up|jump|sit|sleep
+//                                  a specimen card of that pose, drawn from star.json (1x, 2x, on black and blue, four turns)
+//   ?force=point|sleep|jump|stand  drive the real star into that state (time is sped up until it gets there)
+//   ?edge=bottom|right|top|left &at=0.4 &dir=-1      where it starts
+//   ?warp=8                        run time eight times faster          ?hold=1   stop() once the forced state is reached
+//   ?reduced=1                     pretend prefers-reduced-motion       ?bg=blue|black   flat backdrop instead of the machine
+//   ?nostar=1                      no star (specimen only)              ?hud=1    show state and frame cost
+//   ?fresh=1                       forget what the star remembers first
+//   ?freeze=1200                   stop the clock once the star has run this many ms (html[data-frozen] appears): for filmstrips
+//   ?fixed=1                       every frame is exactly 1/60 s, so a run can be repeated
+//   ?press=400                     press the star once it has run this many ms (with freeze: a jump, frame by frame)
+//   ?seed={"n":{"new-posts":2}}    start with this in the star's memory (localStorage rp-star), as if from earlier visits
+// window.__star = { star, state(), cost(), warp(n), clicks } for scripts/evalpage.mjs.
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>star test</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body {
+    background-color: #000; color: #D8F848; font: 11px/1.4 Verdana, Geneva, sans-serif; overflow: hidden;
+    background-image: linear-gradient(#17420f 1px, transparent 1px), linear-gradient(90deg, #17420f 1px, transparent 1px);
+    background-size: 48px 48px; background-position: -1px -1px;
+  }
+  .back { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: fill; user-select: none; -webkit-user-drag: none; }
+  .phone { display: none !important; }
+  @media (max-width: 859px) { .desk { display: none !important; } .phone { display: block !important; } }
+  body.flat .back { display: none; }
+  body.blue { background: #1818A8; }
+  body.blue.frame { background: #2045AC; }
+
+  /* fake controls laid over the screenshot (percentages of 1440 x 900, or of 390 x 844 on the phone) */
+  .ctl { position: fixed; box-sizing: border-box; margin: 0; padding: 0; border: 1px dashed transparent; background: none; color: transparent;
+         font: inherit; cursor: pointer; display: block; text-decoration: none; }
+  .ctl:hover, .ctl:focus-visible { border-color: #D8F848; outline: none; }
+  .ctl[data-new] { border-color: rgba(216, 248, 72, .55); }
+  body.flat .ctl { color: #D8F848; border-color: #D8F848; display: grid; place-items: center; }
+  /* the lead's keypad band (.hh-pad): 187 of 390 layout px, across the bottom of the phone */
+  #band { position: fixed; left: 0; right: 0; bottom: 0; height: 47.95vw; pointer-events: none; }
+  #say { position: fixed; left: 28%; top: 85.4%; width: 29%; color: #D8F848; font: 12px/1.3 "Courier New", monospace; white-space: nowrap; overflow: hidden;
+         background: #05080a; padding: 2px 4px; }
+  @media (max-width: 859px) { #say { left: 12%; top: 13.4%; width: 54%; font-size: 11px; } }
+  #layer { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  #hud { position: fixed; left: 80px; top: 6px; z-index: 60; background: #000; color: #D8F848; border: 1px solid #D8F848; padding: 3px 6px; white-space: pre; display: none; pointer-events: none; }
+  #card { position: fixed; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 40; background: #000; border: 1px solid #D8F848; padding: 10px; display: none; }
+  #card h1 { font: bold 11px Verdana, sans-serif; margin: 0 0 8px; }
+  #card .row { display: flex; gap: 6px; margin-bottom: 6px; align-items: flex-end; }
+  #card .sw { background-repeat: no-repeat; flex: none; }
+  #card .pad { padding: 4px; }
+  #card .k { background: #000; outline: 1px solid #333; } #card .b { background: #2045AC; } #card .d { background: #1818A8; }
+</style>
+</head>
+<body>
+<img class="back desk" src="/prototypes/machine/shots/machine-1440x900.png" alt="">
+<img class="back phone" src="/prototypes/machine/shots/machine-390x844.png" alt="">
+
+<!-- desktop: things on the machine. Four are marked new. -->
+<a class="ctl desk" id="new-posts" data-new href="#posts" style="left:2.8%;top:34.5%;width:11.9%;height:4.4%">posts</a>
+<button class="ctl desk" id="key-links" style="left:2.8%;top:39.8%;width:11.9%;height:4.4%">links</button>
+<button class="ctl desk" id="key-profile" style="left:2.8%;top:45.1%;width:11.9%;height:4.4%">profile</button>
+<button class="ctl desk" id="key-guest" style="left:2.8%;top:50.5%;width:11.9%;height:4.4%">guest book</button>
+<button class="ctl desk" id="key-archive" style="left:2.8%;top:55.8%;width:11.9%;height:4.4%">archive</button>
+<button class="ctl desk" id="key-music" style="left:2.8%;top:61.1%;width:11.9%;height:4.4%">music</button>
+<a class="ctl desk" id="new-link" data-new href="#link" style="left:51.9%;top:36.1%;width:8%;height:2.4%">a link</a>
+<a class="ctl desk" id="new-button" data-new href="#button" style="left:44%;top:91.3%;width:7.7%;height:4.5%">demo now</a>
+<a class="ctl desk" id="new-track" data-new href="#track" style="left:74.3%;top:55.9%;width:21%;height:2.2%">track two</a>
+<button class="ctl desk" id="key-exit" style="left:63%;top:84%;width:7.2%;height:5.5%">exit</button>
+<button class="ctl desk" id="key-enter" style="left:18.2%;top:84%;width:7.6%;height:5.6%">enter</button>
+
+<!-- phone: the keypad band the star walks in, and one new thing up in the post -->
+<div id="band" class="phone"></div>
+<button class="ctl phone" id="pkey-posts" style="left:4.6%;top:82.4%;width:28.6%;height:5.6%">posts</button>
+<button class="ctl phone" id="pkey-links" style="left:35.6%;top:82.4%;width:28.6%;height:5.6%">links</button>
+<button class="ctl phone" id="new-guest" data-new style="left:66.6%;top:82.4%;width:28.6%;height:5.6%">guest book</button>
+<button class="ctl phone" id="pkey-music" style="left:4.6%;top:89%;width:28.6%;height:5.6%">music</button>
+<button class="ctl phone" id="pkey-exit" style="left:35.6%;top:89%;width:28.6%;height:5.6%">exit</button>
+<button class="ctl phone" id="pkey-menu" style="left:66.6%;top:89%;width:28.6%;height:5.6%">menu</button>
+<a class="ctl phone" id="new-plink" data-new href="#link" style="left:64%;top:44.2%;width:19%;height:2.6%">a link</a>
+
+<div id="say">&gt; ready.</div>
+<div id="card"></div>
+<div id="layer"></div>
+<div id="hud"></div>
+
+<script>
+  import { startStar } from '../heaven/star/star';
+
+  const q = new URLSearchParams(location.search);
+  const num = (k: string, dflt: number) => (q.has(k) ? Number(q.get(k)) : dflt);
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const phone = matchMedia('(max-width: 859px)');
+
+  if (q.has('bg')) document.body.classList.add('flat', ...(q.get('bg') == 'black' ? [] : ['blue']), ...(q.get('bg') == 'frame' ? ['frame'] : []));
+  if (q.get('new') == '0') document.querySelectorAll('[data-new]').forEach((el) => el.removeAttribute('data-new'));
+  if (q.has('fresh')) { localStorage.removeItem('rp-star'); sessionStorage.removeItem('rp-star-v'); sessionStorage.removeItem('rp-star-at'); }
+  if (q.has('seed')) localStorage.setItem('rp-star', q.get('seed')!);
+  if (q.has('edge') || q.has('at') || q.has('dir')) {
+    const e = Math.max(0, ['bottom', 'right', 'top', 'left'].indexOf(q.get('edge') || 'bottom'));
+    sessionStorage.setItem('rp-star-at', [e, num('at', 0.3), num('dir', 1)].join());
+  }
+  if (q.has('reduced')) {
+    const real = window.matchMedia.bind(window);
+    window.matchMedia = (query: string) => (/reduced-motion/.test(query)
+      ? ({ matches: true, media: query, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList) : real(query));
+  }
+
+  // ---- a clock that can run fast, and that times every frame callback -------------------------------------
+  let warp = num('warp', 1), vt = 0, lastReal = 0, ids = 0;
+  let queue: { id: number; cb: FrameRequestCallback }[] = [];
+  const realRaf = window.requestAnimationFrame.bind(window);
+  const cost = { n: 0, sum: 0, max: 0, over1: 0, samples: [] as number[] };
+  window.requestAnimationFrame = (cb) => { queue.push({ id: ++ids, cb }); return ids; };
+  window.cancelAnimationFrame = (id) => { queue = queue.filter((j) => j.id != id); };
+  const freeze = num('freeze', -1), fixed = q.has('fixed') || freeze >= 0;
+  let starT = 0, pressAt = num('press', -1);
+  const poke = () => $('#layer').firstElementChild?.firstElementChild?.firstElementChild?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  const pump = (ts: number) => {
+    realRaf(pump);
+    const dt = fixed ? 1000 / 60 : lastReal ? Math.min(50, ts - lastReal) : 16.7;
+    lastReal = ts;
+    for (let i = 0; i < warp; i++) {
+      if (freeze >= 0 && starT >= freeze) { document.documentElement.dataset.frozen = '1'; break; }
+      if (pressAt >= 0 && starT >= pressAt) { pressAt = -1; poke(); }
+      vt += dt;
+      const run = queue; queue = [];
+      if (run.length) starT += dt;
+      for (const j of run) {
+        const a = performance.now(); j.cb(vt); const ms = performance.now() - a;
+        cost.n++; cost.sum += ms; if (ms > cost.max) cost.max = ms; if (ms > 1) cost.over1++;
+        if (cost.samples.length < 20000) cost.samples.push(ms);
+      }
+    }
+    tickHud();
+  };
+  realRaf(pump);
+
+  // ---- the fake machine ----------------------------------------------------------------------------------------
+  const clicks: Record<string, number> = {};
+  document.querySelectorAll<HTMLElement>('.ctl').forEach((el) => el.addEventListener('click', (ev) => {
+    ev.preventDefault(); clicks[el.id] = (clicks[el.id] || 0) + 1; $('#say').textContent = '> ' + el.id + ' pressed.';
+  }));
+  const said: string[] = [];
+  const say = (text: string) => { said.push(text); $('#say').textContent = '> ' + text; };
+  const edge = () => (phone.matches ? $('#band').getBoundingClientRect() : new DOMRect(0, 0, innerWidth, innerHeight));
+  const targets = () => [...document.querySelectorAll<HTMLElement>('[data-new][id]')].filter((el) => getComputedStyle(el).display != 'none');
+
+  const star = q.has('nostar') ? null : startStar({ layer: $('#layer'), edge, targets, say });
+
+  // ---- reading the star's state from outside (the module has no debug hooks) -------------------------------
+  const POSE_AT: [number, string][] = [[0, 'walk'], [8, 'stand'], [10, 'blink'], [11, 'ready'], [12, 'point-side'], [14, 'point-diag'], [16, 'point-up'], [18, 'jump'], [21, 'sit'], [22, 'sleep']];
+  const state = () => {
+    const body = $('#layer').firstElementChild?.firstElementChild as HTMLElement | null;
+    if (!body) return null;
+    const bp = body.style.backgroundPosition.split(' ').map((v) => Math.round(-parseFloat(v) / 72));
+    const n = (bp[0] || 0) + (bp[1] || 0) * 6;
+    let pose = 'walk'; for (const [i, name] of POSE_AT) if (n >= i) pose = name;
+    const r = body.getBoundingClientRect(), fl = body.parentElement!.lastElementChild as HTMLElement;
+    return { frame: n, pose, x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2), transform: body.style.transform,
+             flag: fl.style.visibility == 'visible' ? fl.getBoundingClientRect().toJSON() : null,
+             hit: (body.firstElementChild as HTMLElement).style.pointerEvents, bg: body.style.backgroundImage != '' };
+  };
+  const pct = (p: number) => { const s = [...cost.samples].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(4) : 0; };
+  (window as any).__star = {
+    star, state, clicks, said,
+    warp: (n: number) => { warp = n; },
+    cost: () => ({ frames: cost.n, meanMs: +(cost.sum / Math.max(1, cost.n)).toFixed(4), p50: pct(0.5), p95: pct(0.95), p99: pct(0.99), maxMs: +cost.max.toFixed(3), over1ms: cost.over1 }),
+    resetCost: () => { cost.n = cost.sum = cost.max = cost.over1 = 0; cost.samples = []; },
+  };
+
+  // ---- forcing a state: speed time up until the real star gets there ---------------------------------------
+  const force = q.get('force');
+  let reached = !force;
+  if (force && star) {
+    const wantPose = (p: string) => (force == 'point' ? p.startsWith('point') : force == 'sleep' ? p == 'sleep' : force == 'stand' ? p == 'stand' || p == 'blink' : p == 'jump');
+    const fast = num('warp', force == 'sleep' ? 60 : 12);
+    warp = fast;
+    if (force == 'jump') { warp = 1; setInterval(poke, num('every', 1500)); }
+    const watch = () => {
+      const s = state();
+      if (s && wantPose(s.pose)) {
+        warp = 1; reached = true; document.documentElement.dataset.reached = force;
+        if (q.has('hold')) star.stop();
+        return;                                            // from here on the clock runs normally
+      }
+      setTimeout(watch, 16);
+    };
+    watch();
+  }
+  if (q.has('stop') && star) setTimeout(() => star.stop(), num('stop', 2000));
+  if (q.has('restart') && star) setTimeout(() => star.start(), num('restart', 4000));
+
+  function tickHud() {
+    if (!q.has('hud')) return;
+    const s = state(), c = (window as any).__star.cost();
+    const hud = $('#hud'); hud.style.display = 'block';
+    hud.textContent = `${s ? s.pose + ' #' + s.frame + '  ' + s.x + ',' + s.y + '  hit:' + s.hit : 'no star'}\nwarp ${warp}  frame ${c.meanMs} ms mean, ${c.maxMs} max`;
+  }
+
+  // ---- specimen card: one pose, straight from star.json ------------------------------------------------------
+  const poseName = q.get('pose');
+  if (poseName) {
+    fetch('/heaven/star/star.json').then((r) => r.json()).then((sheet) => {
+      const p = sheet.poses[poseName];
+      const card = $('#card');
+      if (!p) { card.style.display = 'block'; card.textContent = 'no pose called ' + poseName + '. poses: ' + Object.keys(sheet.poses).join(', '); return; }
+      card.style.display = 'block';
+      const cell = sheet.cell / sheet.scale, sw: { el: HTMLElement; z: number }[] = [];
+      const swatch = (cls: string, z: number, turn = 0, flip = false) => {
+        const pad = document.createElement('div'); pad.className = 'pad ' + cls;
+        const el = document.createElement('div'); el.className = 'sw';
+        el.style.cssText = `width:${cell * z}px;height:${cell * z}px;background-image:url(/heaven/star/${sheet.image});background-size:${(sheet.width / sheet.scale) * z}px ${(sheet.height / sheet.scale) * z}px;` +
+          `transform:rotate(${turn}deg) scaleX(${flip ? -1 : 1});${z > 1 ? 'image-rendering:pixelated;' : ''}`;
+        pad.append(el); sw.push({ el, z }); return pad;
+      };
+      const h = document.createElement('h1'); h.textContent = `${poseName}: ${p.count} frame${p.count > 1 ? 's' : ''}, ${p.ms.join(' / ')} ms`; card.append(h);
+      const r1 = document.createElement('div'); r1.className = 'row';
+      r1.append(swatch('k', 1), swatch('b', 1), swatch('d', 1), swatch('k', 1, 0, true), swatch('k', 2), swatch('b', 2));
+      const r2 = document.createElement('div'); r2.className = 'row';
+      for (const turn of [0, -90, 180, 90]) r2.append(swatch('k', 1, turn), swatch('b', 1, turn));
+      const r3 = document.createElement('div'); r3.className = 'row';
+      r3.append(swatch('k', 4), swatch('b', 4));
+      card.append(r1, r2, r3);
+      let i = 0;
+      const show = () => {
+        const f = sheet.frames[p.first + i];
+        for (const s of sw) s.el.style.backgroundPosition = `${(-f.x / sheet.scale) * s.z}px ${(-f.y / sheet.scale) * s.z}px`;
+        const ms = p.ms[i]; i = (i + 1) % p.count;
+        if (p.count > 1 && !q.has('frame')) setTimeout(show, ms);
+      };
+      if (q.has('frame')) i = num('frame', 0) % p.count;
+      show();
+    });
+  }
+</script>
+</body>
+</html>

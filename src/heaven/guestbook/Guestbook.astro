@@ -1,0 +1,84 @@
+---
+// The guest book: the approved entries and the form to sign it.
+//
+//   <Guestbook avatars={avatars} open={true} />
+//
+// This file is markup only: no script and no style of its own, because the blog's frame swaps pages without a page
+// load. The frame finds data-mount="guestbook" and calls mount() from ./guestbook.ts, which fills the list and sends
+// the form. Without script the form is an ordinary post to /api/guestbook/. Class names, ids and the two optional
+// slots are listed in notes/api.md.
+import type { Avatar } from './shared';
+
+interface Props {
+  /** Pictures a visitor can pick from. An entry's picture is looked up here by id; an unknown id draws nothing. */
+  avatars?: Avatar[];
+  /** false: no form, and a line saying the guest book is closed to new entries. The list still shows. */
+  open?: boolean;
+}
+
+const { avatars = [], open = true } = Astro.props;
+
+// The API accepts only ids of this shape, so a picture with another id could be chosen but never saved.
+for (const avatar of avatars) {
+  if (!/^[a-z0-9-]{1,32}$/.test(avatar.id)) throw new Error(`Guestbook: avatar id "${avatar.id}" must match ^[a-z0-9-]{1,32}$`);
+}
+---
+
+<section class="gb" data-mount="guestbook" data-avatars={JSON.stringify(avatars)}>
+  <div class="gb-book">
+    <slot name="above-list" />
+    <p class="gb-status gb-list-status" data-gb="list-status" role="status" aria-live="polite"></p>
+    <ol class="gb-entries" data-gb="entries"></ol>
+    <p class="gb-more-row"><button type="button" class="gb-more" data-gb="more" hidden>More entries</button></p>
+    <noscript><p class="gb-noscript">The entries show when JavaScript is switched on.{open && ' The form works without it.'}</p></noscript>
+  </div>
+
+  {
+    open ? (
+      <div class="gb-sign">
+        <slot name="above-form" />
+        <form class="gb-form" data-gb="form" method="post" action="/api/guestbook/" aria-label="Sign the guest book">
+          <p class="gb-field">
+            <label for="gb-name">Name</label>
+            <input id="gb-name" name="name" type="text" required maxlength="40" autocomplete="nickname" />
+          </p>
+          <p class="gb-field">
+            <label for="gb-message">Message</label>
+            <textarea id="gb-message" name="message" required maxlength="1000" rows="5"></textarea>
+          </p>
+          <p class="gb-field">
+            <label for="gb-site">Your site <span class="gb-optional">(optional)</span></label>
+            <input id="gb-site" name="site" type="url" maxlength="200" placeholder="https://" autocomplete="url" />
+          </p>
+          {avatars.length > 0 && (
+            <fieldset class="gb-avatars">
+              <legend>Picture <span class="gb-optional">(optional)</span></legend>
+              <label class="gb-choice"><input type="radio" name="avatar" value="" checked /> <span>None</span></label>
+              {avatars.map((avatar) => (
+                <label class="gb-choice">
+                  <input type="radio" name="avatar" value={avatar.id} />
+                  <img class="gb-avatar" src={avatar.src} alt={avatar.alt || avatar.id} width={avatar.w} height={avatar.h} />
+                </label>
+              ))}
+            </fieldset>
+          )}
+          {/* The trap. People never meet this field: it is not drawn, not read out and not reachable with the keyboard. Do not style .gb-trap. */}
+          <div class="gb-trap" hidden aria-hidden="true" style="display:none">
+            <label for="gb-subject">Leave this field empty</label>
+            <input id="gb-subject" name="subject" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          {/* How long the form was on screen, in milliseconds. Filled in by guestbook.ts; empty without script. */}
+          <input type="hidden" name="t" value="" />
+          <p class="gb-actions"><button type="submit" class="gb-send">Sign the guest book</button></p>
+          <p class="gb-status gb-form-status" data-gb="status" role="status" aria-live="polite"></p>
+        </form>
+        {/* For visitors without script: after a plain form post the server sends them back to #gb-signed or #gb-error.
+            Hidden until the frame's stylesheet says  .gb-note:target { display: block }.  guestbook.ts removes both. */}
+        <p class="gb-note" id="gb-signed" hidden>Your entry is waiting for approval.</p>
+        <p class="gb-note" id="gb-error" hidden>Your entry was not saved. A name of 1 to 40 characters and a message of 1 to 1000 are needed, a site has to be a full http or https address, and one address can send 3 entries an hour.</p>
+      </div>
+    ) : (
+      <p class="gb-closed">The guest book is closed to new entries.</p>
+    )
+  }
+</section>

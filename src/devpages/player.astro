@@ -1,0 +1,141 @@
+---
+// Test page for the machine's music player and interface sounds (/dev/player/). Not linked from anywhere.
+// It mounts what the machine will mount: the bay player in a 275 x 232 box that carries the machine's own
+// .bay rules (machine.css is imported for that), the one-row player at 390 wide, a WINAMP key, one key for
+// every interface sound, and a few form fields to type in while Winamp is open.
+//
+// Query flags, for screenshots and checks:
+//   ?s=1.2          zoom the bay the way the machine does (0.72 to 1.5)
+//   ?only=bay       show one part only: bay, compact, sounds
+//   ?lr             the plain version (low road)
+import '@fontsource/michroma/latin-400.css';
+import '../heaven/machine.css';
+import lowroadSrc from '../heaven/lowroad.css?raw';
+import Player from '../heaven/player/Player.astro';
+import map from '../heaven/sounds.json';
+
+const names = Object.keys(map.sounds);
+const lowroad = lowroadSrc.replaceAll('.LR', 'html.low-road');
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<title>player test page</title>
+<style is:inline set:html={lowroad}></style>
+<script is:inline>
+(function(){var q=new URLSearchParams(location.search),d=document.documentElement;
+var s=parseFloat(q.get('s'));if(s>0)d.style.setProperty('--dev-s',s);
+if(q.has('only'))d.setAttribute('data-only',q.get('only'));
+if(q.has('lr'))d.classList.add('low-road');})();
+</script>
+<style is:global>
+  html{height:auto}
+  html body{display:block;height:auto;min-height:100vh;overflow:visible;padding:20px 24px 60px;place-items:initial;
+    font:12px/1.5 Verdana,Geneva,sans-serif;color:#cfd6df}
+  h1{margin:0 0 4px;font:700 16px Tahoma,Verdana,sans-serif;color:#fff}
+  h2{margin:26px 0 8px;font:700 12px Tahoma,Verdana,sans-serif;color:var(--acid)}
+  p{margin:0 0 8px;max-width:60em}
+  .line{font:12px/1.4 var(--mono);color:var(--phos);min-height:1.4em}
+  .line::before{content:"> ";color:var(--acid)}
+  /* a piece of the right wing, so the bay sits in something like its place */
+  .wingbox{position:relative;width:337px;height:268px;zoom:var(--dev-s,1);--s:var(--dev-s,1);
+    background:linear-gradient(180deg,#2a3fd0,#1818a8 40%,#12127e);border-radius:6px}
+  .wingbox::before{content:"";position:absolute;left:25px;top:12px;width:287px;height:244px;border-radius:7px;
+    background:linear-gradient(180deg,#f4f6f8,#8d96a0 30%,#d9dee3 55%,#6f7882);box-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .wingbox::after{content:"";position:absolute;left:29px;top:16px;width:279px;height:236px;border-radius:4px;background:#0b0e11}
+  .wingbox .bay{position:absolute;z-index:1;left:31px;top:18px;width:275px;height:232px}
+  /* the plain version takes the bay out of the frame, as lowroad.css does inside the machine */
+  html.low-road .wingbox{width:auto;height:auto;background:none;zoom:1}
+  html.low-road .wingbox::before,html.low-road .wingbox::after{content:none}
+  html.low-road .wingbox .bay{position:static;display:block;width:auto;height:auto;font:11px/1.5 var(--mono)}
+  @media (scripting:none){
+    .wingbox{width:auto;height:auto;background:none;zoom:1}
+    .wingbox::before,.wingbox::after{content:none}
+    .wingbox .bay{position:static;display:block;width:auto;height:auto;font:11px/1.5 var(--mono)}
+  }
+  .phone{width:390px;max-width:100%;--s:1}
+  .keys{display:flex;flex-wrap:wrap;gap:6px;max-width:64em}
+  .keys button,.dev-btn{appearance:none;padding:5px 9px;border:1px solid #5d6672;border-radius:3px;background:#1b2027;color:#e8edf3;
+    font:11px/1.2 var(--mono);cursor:pointer}
+  .keys button:hover,.dev-btn:hover{border-color:var(--acid)}
+  .keys button:focus-visible,.dev-btn:focus-visible{outline:2px solid var(--acid);outline-offset:1px}
+  .fields{display:grid;gap:8px;max-width:30em}
+  .fields :is(input,textarea,[contenteditable]){padding:5px 7px;border:1px solid #5d6672;background:#0d1014;color:#fff;font:12px/1.4 var(--mono)}
+  html[data-only="bay"] body>:not(.part-bay),html[data-only="compact"] body>:not(.part-compact),html[data-only="sounds"] body>:not(.part-sounds){display:none}
+  html[data-only] body{padding:16px}
+</style>
+</head>
+<body>
+<h1>player test page</h1>
+<p>What the machine mounts, on its own. Nothing here loads from another host and nothing sounds until a key is pressed.</p>
+<p class="line" id="say" aria-hidden="true">ready.</p>
+
+<h2>bay player, 275 x 232</h2>
+<div class="part-bay">
+  <div class="wingbox"><div class="bay"><Player /></div></div>
+</div>
+
+<h2>compact player, 390 wide</h2>
+<div class="part-compact">
+  <div class="phone"><Player compact /></div>
+</div>
+
+<h2>winamp</h2>
+<p>
+  <button class="dev-btn" type="button" id="amp-open">WINAMP</button>
+  <button class="dev-btn" type="button" id="amp-close">close winamp</button>
+</p>
+<!-- winamp.ts centres its windows on this when it is on the page; in the machine they open beside the bay -->
+<div data-winamp-here style="position:fixed;right:170px;top:200px;width:1px;height:1px"></div>
+
+<h2>interface sounds</h2>
+<div class="part-sounds">
+  <p><button class="dev-btn" type="button" id="snd" aria-pressed="true">snd:<span>on</span></button> set in use: <b>{map.set}</b></p>
+  <div class="keys">{names.map((n) => <button type="button" data-sound={n}>{n}</button>)}</div>
+</div>
+
+<h2>form fields (typing here must stay typing while winamp is open)</h2>
+<div class="fields">
+  <input id="f-text" type="text" aria-label="Text field" placeholder="text field">
+  <textarea id="f-area" rows="2" aria-label="Text area" placeholder="text area"></textarea>
+  <div id="f-edit" contenteditable="true" role="textbox" aria-label="Editable text"></div>
+</div>
+
+<script>
+  import { initPlayer } from '../heaven/player/player';
+  import { sound, setSoundOn, isSoundOn } from '../heaven/sounds';
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-player]')) initPlayer(el);
+
+  // the machine shows these on its status line
+  const line = document.getElementById('say')!;
+  const said: string[] = [];
+  document.addEventListener('rp:say', (e) => {
+    const text = String((e as CustomEvent).detail ?? '');
+    said.push(text);
+    line.textContent = text;
+  });
+  document.addEventListener('focusin', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('[data-say]');
+    if (t) line.textContent = t.dataset.say!;
+  });
+
+  const winamp = () => import('../heaven/player/winamp');
+  document.getElementById('amp-open')!.addEventListener('click', () => { void winamp().then((m) => m.launchWinamp()); });
+  document.getElementById('amp-close')!.addEventListener('click', () => { void winamp().then((m) => m.closeWinamp()); });
+
+  const snd = document.getElementById('snd')!;
+  const showSound = () => { snd.setAttribute('aria-pressed', String(isSoundOn())); snd.querySelector('span')!.textContent = isSoundOn() ? 'on' : 'off'; };
+  snd.addEventListener('click', () => { setSoundOn(!isSoundOn()); showSound(); });
+  showSound();
+  for (const b of document.querySelectorAll<HTMLElement>('[data-sound]')) b.addEventListener('click', () => sound(b.dataset.sound!));
+
+  // for the check scripts in prototypes/player/tools
+  Object.assign(window, { __said: said, __winamp: winamp });
+</script>
+</body>
+</html>
