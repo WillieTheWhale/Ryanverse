@@ -1,0 +1,37 @@
+---
+// Fig. 2. The whole drawing is made here, when the site is built. See model/eeg.ts.
+import { bands, raw, viewBox, CUT, SECONDS } from './model/eeg';
+const cutAt = ((CUT / 100) * SECONDS).toFixed(2);
+const ticks = Array.from({ length: SECONDS * 10 + 1 }, (_, i) => i);
+const pct = (i: number) => `${(i / (SECONDS * 10)) * 100}%`;
+---
+<figure class="fig fig-eeg" data-fig="eeg">
+  <p class="fig-tag">Illustration. Generated signal, not a recording.</p>
+  <div class="fig-eeg-body" style={`--p:${CUT}`} data-cut={CUT} data-seconds={SECONDS}>
+    <ol class="fig-eeg-keys" aria-label="The five bands, slowest first">
+      {bands.map((b) => <li><i>{b.sym}</i> {b.id}<span>{b.range}</span></li>)}
+    </ol>
+    <div class="fig-eeg-plot">
+      <span class="fig-eeg-h fig-eeg-h1" aria-hidden="true">By band</span>
+      <span class="fig-eeg-h fig-eeg-h2" aria-hidden="true">Raw trace</span>
+      <div class="fig-eeg-a">
+        <svg viewBox={viewBox} preserveAspectRatio="none" role="img" aria-label="A wavy trace two seconds long. To the left of a vertical divider it is drawn as five stacked traces, one for each frequency band, from slow delta waves at the top to fast gamma waves at the bottom. To the right of the divider it is drawn as one raw trace.">
+          {bands.map((b) => <path class="fig-l" d={b.d} />)}
+        </svg>
+      </div>
+      <div class="fig-eeg-b" aria-hidden="true">
+        <svg viewBox={viewBox} preserveAspectRatio="none"><path class="fig-l" d={raw} /></svg>
+      </div>
+      <i class="fig-eeg-cut" aria-hidden="true"></i>
+      <i class="fig-knob" aria-hidden="true"></i>
+    </div>
+    <svg class="fig-eeg-axis" aria-hidden="true">
+      <line class="fig-x" x1="0" x2="100%" y1="0.5" y2="0.5" />
+      {ticks.map((i) => <line class="fig-x" x1={pct(i)} x2={pct(i)} y1="0" y2={i % 5 ? 3.5 : 7} />)}
+      {ticks.filter((i) => i % 5 === 0).map((i) => <text x={pct(i)} y="21" text-anchor="middle">{i / 10}</text>)}
+      <text x="100%" y="21" dx="9">s</text>
+    </svg>
+  </div>
+  <p class="fig-say" aria-live="polite">Separated into bands up to {cutAt}&nbsp;s. Raw&nbsp;from&nbsp;there&nbsp;to&nbsp;{SECONDS}&nbsp;s.</p>
+  <figcaption><b>Fig. 2.</b> A brain-wave trace and the five frequency bands it is conventionally divided into. The trace is generated: it is the sum of the five bands and a little noise, all drawn at one vertical scale. Band limits follow clinical convention and differ slightly between authors.</figcaption>
+</figure>

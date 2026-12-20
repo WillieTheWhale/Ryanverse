@@ -1,0 +1,88 @@
+---
+// Fig. 1. The plate is drawn by hand below, at its real size (280 × 412 px), so lines stay one pixel wide.
+// The six stops are real radio buttons, so stepping works by keyboard and (through CSS) before any script arrives.
+import { stages, nerve, onward, route, PLATE } from './model/gut';
+
+const BASE = 276, APEX = 332;                                   // the gut lining: its tissue face and its lumen face
+const walls = [22, 48, 74, 100, 180, 206, 232, 258];              // cell walls; the L cell sits between 126 and 154
+const tips = [22, 48, 74, 100, 132, 148, 180, 206, 232, 258];     // where the walls meet the lumen
+const wallPath = walls.map((x) => `M${x} ${BASE}V${APEX}`).join('');
+const apex = `M9 ${APEX + 2}q7 2 13 -2` + tips.slice(1).map((x, i) => { const w = x - tips[i]; return `q${w / 2} ${w > 20 ? 5 : 3} ${w} 0`; }).join('') + 'q6 4 13 2';
+const nuclei = [35, 61, 87, 113.5, 166.5, 193, 219, 245];
+const granules = [[133, 281], [138.5, 279.5], [144.5, 281], [148.5, 284.5], [135.5, 285.5], [141.5, 285], [131.5, 286.5], [146, 287.5], [138, 289]];
+const glp1 = [[131, 269], [139, 264.5], [146.5, 270], [153.5, 264], [160, 269.5]];
+// A bacterium: a slightly curved rod with a tuft of flagella near one end (Duncan et al. 2002).
+const rod = 'M-10 1.5Q0 -4 10 1.5';
+const flagella = 'M-9.4 4.4c-3 1-2 4-5 5s-2 4-5 5s-2 4-5 5M-11.8 2.4c-3.6 0-3.6 3.4-7.2 3.4s-3.6 3.4-7.2 3.4M-6.2 5.2c-1 2.5 2 4 0 7s2 4 0 7';
+// Butyrate as a chemist draws it: a chain of four carbons, the last one a carboxyl group.
+const butyrate = 'M-8.5 2l4.4 -3.4 4.4 3.4 4.4 -3.4 4.2 3M4.7 -1.4v-5';
+const bugs = [[58, 376, 10], [236, 368, -14]];
+// In the legend, "GLP-1" must not break at its hyphen, nor "L cells" at its space.
+const tidy = (html: string) => html.replaceAll('GLP-1', '<span class="fig-nb">GLP-1</span>').replaceAll('L cells', 'L&nbsp;cells');
+const drops = [[85, 363.5, -24], [123, 343.5, -28], [228, 347, 12]];
+---
+<figure class="fig fig-gb" data-fig="gut-brain">
+  <p class="fig-tag">Illustration, not data. Not to scale.</p>
+  <div class="fig-gb-body" role="radiogroup" aria-label="Stops along the route" style={stages.map((s, i) => `--gb${i + 1}:${s.at[0]}px,${s.at[1]}px`).join(';')}>
+    {stages.map((s, i) => <input class="fig-gb-r" type="radio" name="fig-gb" id={`fig-gb-${i + 1}`} checked={i === 0} aria-label={`Stop ${i + 1} of ${stages.length}: ${s.title.toLowerCase()}`} />)}
+    <div class="fig-gb-plate">
+      <svg width={PLATE.w} height={PLATE.h} viewBox={`0 0 ${PLATE.w} ${PLATE.h}`} data-stops={JSON.stringify(stages.map((s) => s.at))} role="img" aria-label="A route drawn from the gut to the brain in six numbered stops. At the bottom, bacteria inside the colon release butyrate. Butyrate reaches an L cell in the gut lining. The L cell releases GLP-1 towards the endings of the vagus nerve. The nerve runs up to the brainstem. From there a dashed line leads on into the brain, to the words pain and mood followed by a question mark.">
+        <!-- the brain, seen from the left: brainstem, cerebellum, then the hemisphere over them -->
+        <g class="fig-l" transform="translate(60 8)">
+          <path class="fig-w" d="M80 104C77 111 79 120 86 125C91 129 93 137 93 147M102 103C103 112 103 120 102 126C101 134 102 140 102 147" />
+          <path class="fig-w" d="M101 101C106 93 124 88 136 91C147 94 150 106 141 113C130 120 110 118 103 110C100 107 99 104 101 101Z" />
+          <path d="M108 101C117 96 130 95 141 99M105 106C116 102 132 102 143 106M106 112C117 109 130 109 140 113" />
+          <path class="fig-w" d="M6 64C4 46 12 28 30 17C46 7 66 3 86 4C108 5 128 14 140 32C147 42 151 54 149 65C147 75 141 82 132 87C120 93 106 99 92 102C76 105 58 105 46 100C38 96 37 88 43 83C45 81 47 80 50 78C42 81 32 82 24 80C14 78 7 73 6 64Z" />
+          <path d="M50 78C60 74 72 71 84 67C93 64 100 60 105 54M62 92C76 90 90 85 103 79M88 4.5C85 11 87 18 83 25M60 7.5C58 13 61 18 58 23M114 10C110 15 113 21 109 26" />
+        </g>
+        <!-- the open question -->
+        <path class="fig-l fig-gb-open" d={onward} />
+        <text class="fig-i" x="138" y="46" text-anchor="middle">pain and mood?</text>
+        <text x="136" y="131" text-anchor="end">brainstem</text>
+        <!-- the vagus nerve, with a break: the distance is not drawn to scale -->
+        <path class="fig-l fig-h" d={nerve} />
+        <path class="fig-gb-cut" d="M135.7 192L133.4 185.4" />
+        <path class="fig-l" d="M129.6 194.6L141.6 190.2M127.4 187.6L139.4 183.2" />
+        <path class="fig-l" d="M148 244L139.5 258M148 244V260.5M148 244L156.5 257.5" />
+        <path class="fig-gb-dot" d="M139.5 258h.01M148 260.5h.01M156.5 257.5h.01" />
+        <text x="151" y="193">vagus nerve</text>
+        <text x="176" y="254">GLP-1 receptor</text>
+        <line class="fig-l fig-g" x1="173" y1="251" x2="159.5" y2="256.5" />
+        <!-- GLP-1, released from the base of the L cell -->
+        {glp1.map(([x, y]) => <circle class="fig-l" cx={x} cy={y} r="1.8" />)}
+        <text x="112" y="266" text-anchor="end">GLP-1</text>
+        <line class="fig-l fig-g" x1="115" y1="263" x2="127.5" y2="268" />
+        <!-- the gut lining: a row of cells, one of them an L cell -->
+        <path class="fig-l" d={`M9 ${BASE}H271${wallPath}`} />
+        <path class="fig-l" d={apex} />
+        <path class="fig-gb-brush" d={apex} transform="translate(0 3.2)" />
+        {nuclei.map((x) => <ellipse class="fig-l" cx={x} cy={BASE + 17} rx="5.5" ry="8" />)}
+        <path class="fig-l fig-h" d={`M126 ${BASE}L132 ${APEX}q8 3 16 0L154 ${BASE}Z`} />
+        <path class="fig-gb-dot" d={granules.map(([x, y]) => `M${x} ${y}h.01`).join('')} />
+        <ellipse class="fig-l" cx="140" cy={APEX - 10.5} rx="4.5" ry="5.5" />
+        <text class="fig-sc" x="271" y={BASE - 7} text-anchor="end">gut lining</text>
+        <!-- inside the colon: bacteria, and the butyrate they release -->
+        {bugs.map(([x, y, turn]) => <g transform={`translate(${x} ${y}) rotate(${turn})`}><path class="fig-l fig-g" d={flagella} /><path class="fig-gb-rod" d={rod} /><path class="fig-gb-rod fig-gb-rod2" d={rod} /></g>)}
+        {drops.map(([x, y, turn]) => <path class="fig-l" d={butyrate} transform={`translate(${x} ${y}) rotate(${turn})`} />)}
+        <text class="fig-i" x="12" y="407">R. intestinalis</text>
+        <text x="98" y="381">butyrate</text>
+        <text x="172" y="356">L cell</text>
+        <line class="fig-l fig-g" x1="169" y1="350" x2="143.5" y2="328" />
+        <text class="fig-sc" x="271" y="406" text-anchor="end">inside the colon</text>
+        <!-- the six stops -->
+        {stages.map((s, i) => <g class="fig-gb-stop">{i > 0 && <circle cx={s.at[0]} cy={s.at[1]} r="2.6" />}<text x={s.num[0]} y={s.num[1]} text-anchor="middle">{i + 1}</text></g>)}
+        <!-- the handle: where the visitor is on the route -->
+        <path class="fig-gb-route" d={route} />
+        <g class="fig-gb-ring"><circle class="fig-gb-hit" r="22" /><circle class="fig-gb-f" r="13" /><circle class="fig-gb-o" r="9" /></g>
+      </svg>
+    </div>
+    <div class="fig-gb-steps" aria-hidden="true">
+      {stages.map((_, i) => <label for={`fig-gb-${i + 1}`}>{i + 1}</label>)}
+    </div>
+    <ol class="fig-gb-notes">
+      {stages.map((s, i) => <li><label for={`fig-gb-${i + 1}`}><span class="fig-gb-n">{i + 1}</span><span class="fig-gb-t"><b>{s.title}.</b> <Fragment set:html={tidy(s.html)} /></span></label></li>)}
+    </ol>
+    <p class="fig-say fig-vh" aria-live="polite"></p>
+  </div>
+  <figcaption><b>Fig. 1.</b> One proposed route by which a gut bacterium might signal to the brain. Stops 1 to 5 follow steps reported in published studies. The dashed line to stop 6 is an open question.</figcaption>
+</figure>

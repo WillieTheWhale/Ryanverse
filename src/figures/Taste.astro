@@ -1,0 +1,103 @@
+---
+// Fig. 3. The receptor is drawn by hand below; the response trace comes from model/taste.ts.
+import { START, FREE, PW, PH, FULL, ON, OFF, remains, loose, trace, arrow, words } from './model/taste';
+
+const k = remains(START);
+const shown = loose(START);
+
+// The seven membrane-spanning helices of each half, as x positions. T1R3 leaves a gap: lactisole's pocket.
+const TOP = 133, BOTTOM = 175;
+const t1r2 = [124.5, 115.5, 106.5, 97.5, 88.5, 79.5, 70.5];
+const t1r3 = [151.5, 160.5, 169.5, 189.5, 198.5, 207.5, 216.5];
+/** Loops joining neighbouring helices: below, above, below… starting from the first helix. */
+const loops = (xs: number[]) => xs.slice(0, -1).map((x, i) => {
+  const dx = xs[i + 1] - x, below = i % 2 === 0, r = Math.abs(dx) / 2;
+  const sweep = (dx > 0) === below ? 0 : 1;
+  return `M${x} ${below ? BOTTOM : TOP}a${r} ${Math.min(r, 6)} 0 0 ${sweep} ${dx} 0`;
+}).join('');
+
+// One lobe pair ("Venus flytrap") opening to the left; T1R3's is its mirror image.
+const flytrap = 'M122 69C108 67 92 66 79 61C70 56 72 38 92 33C112 28 136 38 138 56C139 63 136 67 136 70C136 76 139 80 138 88C136 102 116 106 100 104C86 102 78 92 82 80C94 76 110 73 122 69Z';
+// Small skeletal glyphs. Lactisole: a ring with a short chain. The sweet molecule: two joined rings, as in a sugar.
+const ring = (cx: number, cy: number, r: number, n: number, turn = 0) =>
+  'M' + Array.from({ length: n }, (_, i) => { const a = turn + (i / n) * 2 * Math.PI; return `${+(cx + r * Math.sin(a)).toFixed(2)} ${+(cy - r * Math.cos(a)).toFixed(2)}`; }).join('L') + 'Z';
+const lactisole = ring(0, -3.5, 4.2, 6) + 'M0 -7.7V-10.4L2.3 -11.8M0 .7V3.2L2.4 4.7V7.6M2.4 4.7L4.9 3.4';
+const sugar = ring(-5.4, 0, 4.7, 6, Math.PI / 6) + ring(5.9, 0.3, 4, 5, -Math.PI / 2) + 'M-.7 0H1.9';
+// Where loose lactisole molecules appear, nearest the pocket first: x, y, turn in degrees.
+const free = [[188, 117, 24], [224, 118, -28], [214, 92, 62], [254, 121, 74], [243, 96, -8], [228, 68, 118], [266, 98, 38], [258, 72, -52]].slice(0, FREE);
+const ticks = [0, 25, 50, 75, 100];
+---
+<figure class="fig fig-taste" data-fig="taste">
+  <p class="fig-tag">Illustration. Generated response, illustrative units.</p>
+  <div class="fig-taste-body">
+    <svg class="fig-taste-draw" width="280" height="218" viewBox="0 0 280 218" role="img" aria-label="The sweet-taste receptor drawn in a cell membrane. It has two halves, T1R2 and T1R3. Each has a two-lobed Venus flytrap domain outside the cell, joined by a stalk to seven helices that cross the membrane. A sweet molecule sits between the lobes of T1R2. Lactisole sits in a pocket among the helices of T1R3. An arrow below the membrane stands for the signal passed into the cell.">
+      <text x="106" y="14" text-anchor="middle">T1R2</text>
+      <text x="170" y="14" text-anchor="middle">T1R3</text>
+      <!-- membrane -->
+      <line class="fig-x" x1="4" x2="276" y1="136.5" y2="136.5" />
+      <line class="fig-x" x1="4" x2="276" y1="172.5" y2="172.5" />
+      <text class="fig-sc" x="4" y="129">outside</text>
+      <text class="fig-sc" x="4" y="158">membrane</text>
+      <text class="fig-sc" x="4" y="187">inside</text>
+      <!-- stalks, then the lobes over them -->
+      <rect class="fig-l fig-w" x="121" y="98" width="7" height="36" rx="3.5" />
+      <rect class="fig-l fig-w" x="148" y="98" width="7" height="36" rx="3.5" />
+      <path class="fig-l fig-w" d={flytrap} />
+      <path class="fig-l fig-w" d={flytrap} transform="matrix(-1 0 0 1 276 0)" />
+      <!-- helices and the loops between them -->
+      <path class="fig-l" d={loops(t1r2) + loops(t1r3) + `M70.5 ${BOTTOM}c0 5-3 6-3 10M216.5 ${BOTTOM}c0 5 3 6 3 10`} />
+      {[...t1r2, ...t1r3].map((x) => <rect class="fig-l fig-w" x={x - 3} y={TOP} width="6" height={BOTTOM - TOP} rx="3" />)}
+      <!-- the sweet molecule, held between the lobes of T1R2 -->
+      <path class="fig-l" d={sugar} transform="translate(92.5 71)" />
+      <text x="62" y="60" text-anchor="end">sweet</text>
+      <text x="62" y="74" text-anchor="end">molecule</text>
+      <line class="fig-l fig-g" x1="66" y1="68" x2="78.5" y2="70.5" />
+      <text x="207.5" y="34">Venus flytrap</text>
+      <text x="207.5" y="48">domain</text>
+      <line class="fig-l fig-g" x1="203.5" y1="38" x2="193" y2="43.5" />
+      <!-- lactisole: one in its pocket, the rest loose -->
+      <g class="fig-taste-bound" visibility={START > 0 ? 'visible' : 'hidden'}><path class="fig-l fig-h" d={lactisole} transform="translate(179.5 156)" /></g>
+      {free.map(([x, y, turn], i) => <g class="fig-taste-free" visibility={i < shown ? 'visible' : 'hidden'}><path class="fig-l" d={lactisole} transform={`translate(${x} ${y}) rotate(${turn})`} /></g>)}
+      <text x="190" y="208" text-anchor="middle">lactisole site</text>
+      <line class="fig-l fig-g" x1="183" y1="196" x2="180" y2="169" />
+      <!-- the signal passed into the cell: an arrow whose length follows the response -->
+      <line class="fig-l fig-h fig-taste-shaft" x1="138" x2="138" y1="182" y2={182 + arrow(k)} />
+      <g transform="translate(138 182)"><path class="fig-l fig-h fig-taste-head" d="M-3.6 -4.6L0 0L3.6 -4.6" transform={`translate(0 ${arrow(k)})`} /></g>
+      <text class="fig-i" x="129" y="200" text-anchor="end">signal</text>
+    </svg>
+
+    <div class="fig-taste-dose" style={`--v:${START}`}>
+      <span class="fig-taste-cap">Lactisole, × the halving amount</span>
+      <div class="fig-taste-track">
+        <svg aria-hidden="true">
+          <line class="fig-x" x1="0" x2="100%" y1="13.5" y2="13.5" />
+          {ticks.map((t) => <line class="fig-x" x1={`${t}%`} x2={`${t}%`} y1="13" y2="20" />)}
+          <svg class="fig-taste-gap" x="12.5%" width="1" height="1"><rect x="-5" y="10" width="10" height="7" /><path class="fig-l" d="M-6 18L-2 9M2 18L6 9" /></svg>
+        </svg>
+        <i class="fig-knob" aria-hidden="true"></i>
+      </div>
+      <div class="fig-taste-nums" aria-hidden="true">
+        <span style="left:0">none</span><span style="left:25%">0.1</span><span style="left:50%">1</span><span style="left:75%">10</span><span style="left:100%">100</span>
+      </div>
+    </div>
+
+    <div class="fig-taste-plot">
+      <span class="fig-taste-cap">Response</span>
+      <div class="fig-taste-area" style={`--full:${(1 - FULL / PH) * 100}%`}>
+        <svg viewBox={`0 0 ${PW} ${PH}`} preserveAspectRatio="none" role="img" aria-label="Response over time. A dashed curve shows the response with no lactisole: it rises when the sweet stimulus starts, holds, and falls when the stimulus stops. A solid curve of the same shape shows the smaller response with lactisole present.">
+          <path class="fig-l fig-g fig-taste-full" d={trace(1)} />
+          <path class="fig-l fig-h fig-taste-now" d={trace(k)} />
+        </svg>
+        <i class="fig-taste-y" aria-hidden="true"></i>
+        <span class="fig-taste-y1" aria-hidden="true">1</span><span class="fig-taste-y0" aria-hidden="true">0</span>
+        <span class="fig-taste-note" style={`left:${((ON + OFF) / 2) * 100}%`} aria-hidden="true">without lactisole</span>
+        <i class="fig-taste-stim" style={`left:${ON * 100}%;width:${(OFF - ON) * 100}%`} aria-hidden="true"></i>
+        <span class="fig-taste-on" style={`left:${ON * 100}%`} aria-hidden="true">sweet stimulus</span>
+        <span class="fig-taste-time" aria-hidden="true">time</span>
+      </div>
+    </div>
+
+    <p class="fig-say" aria-live="polite">{words(START)}</p>
+  </div>
+  <figcaption><b>Fig. 3.</b> The human sweet-taste receptor is a pair of proteins, T1R2 and T1R3. Many sweet molecules bind between the lobes of T1R2. Lactisole lodges among the membrane-spanning helices of T1R3 and makes the receptor respond less. Lactisole is counted in multiples of the amount that halves the response; the curve is a textbook one, not a measurement.</figcaption>
+</figure>
