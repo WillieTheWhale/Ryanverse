@@ -26,24 +26,28 @@ export async function boot() {
   let forest: any;
   try { forest = new Forest(canvas, opts); } catch { canvas.remove(); return false; }
   let dead = false;
-  const giveUp = () => { if (dead) return; dead = true; canvas.classList.remove('on'); root.classList.remove('live'); root.classList.add('stays'); shared.forest = null; setTimeout(() => { canvas.remove(); try { forest.dispose(); } catch {} }, 950); };
+  const giveUp = () => { if (dead) return; dead = true; canvas.classList.remove('on'); root.classList.remove('live'); root.classList.add('stays'); shared.forest = null; for (const f of shared.onGone) f(); setTimeout(() => { canvas.remove(); try { forest.dispose(); } catch {} }, 950); };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); giveUp(); });
 
   // ---- where the picture sits: in the middle of the part of the window the page leaves free
   const sheet = document.getElementById('sheet');
-  function layout() {
+  function layout(atTop = false) {
     const W = innerWidth, H = innerHeight;
     if (!sheet || root.classList.contains('bare')) return forest.setView(0.5, 0.5, 0);
+    // atTop: the view as it is when the page is scrolled to its top, wherever the page is scrolled to now
+    const r = sheet.getBoundingClientRect(), sy = atTop ? scrollY : 0, top = r.top + sy, bottom = r.bottom + sy;
     if (narrow()) {
       // On a phone the forest shows in the band above the sheet, so the horizon sits up there.
       // Once the sheet has covered the window the view is free to move, and it comes down to meet the end of the sheet.
-      const r = sheet.getBoundingClientRect(), band = sheet.offsetTop / H;
-      return forest.setView(0.5, r.top > 0 ? Math.min(band * 0.62, 0.5) : Math.min(Math.max(r.bottom / H + 0.1, 0.5), 0.86), 0);
+      // It glides there over the next stretch of scrolling: a window wider than the sheet still shows forest at the sides.
+      const band = sheet.offsetTop / H, above = Math.min(band * 0.62, 0.5), free = Math.min(Math.max(bottom / H + 0.1, 0.5), 0.86);
+      const u = Math.min(Math.max(-top / (H * 0.6), 0), 1), k = u * u * (3 - 2 * u);
+      return forest.setView(0.5, above + (free - above) * k, 0);
     }
     // Beside the sheet the forest has a tall, narrow part of the window, and a wide lens to fit the same trees into it.
     // When the sheet has been scrolled away, the forest has the whole window: the view comes to the middle and the lens narrows.
-    const r = sheet.getBoundingClientRect(), from = Math.min(sheet.offsetTop + sheet.offsetHeight, H * 0.9), to = H * 0.2;
-    const u = Math.min(Math.max((from - r.bottom) / Math.max(from - to, 1), 0), 1), k = u * u * (3 - 2 * u);
+    const from = Math.min(sheet.offsetTop + sheet.offsetHeight, H * 0.9), to = H * 0.2;
+    const u = Math.min(Math.max((from - bottom) / Math.max(from - to, 1), 0), 1), k = u * u * (3 - 2 * u);
     forest.setView((r.right + W) / 2 / W * (1 - k) + 0.5 * k, 0.5, (W - r.right) / H * (1 - k) + (W / H) * k);
   }
   // ---- scrolling moves the camera along this page's rail
@@ -51,7 +55,7 @@ export async function boot() {
   const span = () => Math.max(document.documentElement.scrollHeight - innerHeight, 1);
   const target = () => (q.has('t') ? +q.get('t')! : Math.min(scrollY / Math.max(span(), path.length / (st.pace ?? 0.022)), 1));
   let t = target(), last = 0, stale = false, seenY = -1;
-  shared.cameraAtTop = () => { cameraAt(forest, place, 0); stale = true; };
+  shared.cameraAtTop = () => { layout(true); cameraAt(forest, place, 0); stale = true; seenY = -1; };      // the next frame puts both back
 
   await forest.load();
   if (dead) return false;
@@ -81,7 +85,7 @@ export async function boot() {
     if (forest.render()) for (const f of shared.afterFrame) f();
     requestAnimationFrame(frame);
   }
-  addEventListener('resize', () => { forest.resize(); layout(); });
+  addEventListener('resize', () => { forest.resize(); layout(); seenY = scrollY; });
   requestAnimationFrame((n) => { last = n; frame(n); });
 
   // the live picture takes over once it has enough detail to match the still

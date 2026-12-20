@@ -97,6 +97,25 @@ const gone = (p) => async () => new URL(p.url()).pathname === root + '/heaven/';
 { const ctx = await b.newContext(); const p = await ctx.newPage(); await p.goto(base + '/heaven/', { waitUntil: 'load' });
   note('a direct link to /heaven/ opens it plainly', !(await state(p)).fromDoor);
   await ctx.close(); }
+// 8. scrolling: the box keeps its place. On a phone it is part of the page and scrolls away with the band of forest;
+//    beside the sheet it hangs among the trees. Either way a change of the window's height while the page is scrolled
+//    (on a phone: the address bar hiding) must not move it.
+if (asked === '/') { const { ctx, p } = await open({ live: true });
+  const at = () => p.evaluate(() => { const d = document.getElementById('door'), r = d.querySelector('.box').getBoundingClientRect(), s = document.getElementById('sheet').getBoundingClientRect();
+    return { y: scrollY, left: r.left, top: r.top, bottom: r.bottom, sheetTop: s.top, pinned: getComputedStyle(d).position === 'fixed' }; });
+  const scrollTo = async (y) => { await p.evaluate((to) => window.scrollTo(0, to), y); await p.waitForTimeout(500); };
+  const a0 = await at();
+  if (mobile) {
+    await scrollTo(120); const a1 = await at();
+    note('on a phone the box scrolls with the page, moved by the browser', !a1.pinned && Math.abs(a0.top - a1.top - a1.y) < 1.5 && Math.abs(a1.left - a0.left) < 1.5, `moved ${Math.round(a0.top - a1.top)} px up for ${Math.round(a1.y)} px of scrolling`);
+    note('…and does not lie over the sheet', a1.bottom <= a1.sheetTop + 1, `the box ends at ${Math.round(a1.bottom)}, the sheet starts at ${Math.round(a1.sheetTop)}`);
+  }
+  await scrollTo(700); const vp = p.viewportSize();
+  await p.setViewportSize({ width: vp.width, height: vp.height + 56 }); await p.waitForTimeout(350);
+  await p.setViewportSize(vp); await p.waitForTimeout(350);
+  await scrollTo(0); await p.waitForTimeout(900); const a2 = await at();
+  note('after the window changed height while scrolled, the box is back in its place at the top', Math.abs(a2.left - a0.left) < 2 && Math.abs(a2.top - a0.top) < 2, `off by ${Math.round(a2.left - a0.left)},${Math.round(a2.top - a0.top)} px`);
+  await ctx.close(); }
 await b.close();
 const bad = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - bad} of ${results.length} passed`);

@@ -17,6 +17,13 @@ were not kept in the repository). This page lists what was fixed afterwards and 
 - **Press areas in the player** (playlist rows, the position slider, the sound switch) were under 24 px. They pass
   at four window sizes. The sound switch also has its visible text in its name.
 - **The phone's blinking cursor ignored the reduced-motion setting.** It respects it now.
+- **On phones the door's box was glitchy.** Script moved it every frame to follow a place among the trees, so it
+  slid sideways across the page while scrolling, and it lost its place whenever the address bar hid or came back
+  (it could end up off the screen). In a narrow window the box is now part of the page: the browser scrolls it away
+  with the band of forest. Beside the sheet, on wide windows, it still hangs among the trees, and it now keeps its
+  place when the window is resized while scrolled. If the live forest gives up, the box is released.
+- **On tablet-sized windows the forest jumped** (about 700 px in one frame) when the sheet reached the top of the
+  window. It glides now.
 
 ## Open: needs Ryan
 

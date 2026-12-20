@@ -10,21 +10,30 @@ export function setupDoor() {
   const hangs = root.dataset.place !== 'lost' && !root.classList.contains('bare') && !root.classList.contains('shoot');        // on Home the box hangs at a fixed place among the trees
   const q = new URLSearchParams(location.search);
 
-  // ---- the box hangs at a place in the world, so it moves with the trees as the camera moves
+  // ---- beside the sheet, the box hangs at a place in the world, so it moves with the trees as the camera moves.
+  // In a narrow window (a phone) the forest is a band at the top of the page that scrolls away. There the box is part
+  // of the page and the browser scrolls it with the band: a box that script moved each frame slid across the text,
+  // and lost its place whenever the address bar came or went.
+  const narrow = matchMedia('(max-width: 1020px)');
   let anchor: any = null, lightAt: any = null;
   const home = { x: 0, y: 0, d: 24 };
+  /** back to the place the style sheet gives it */
+  function unhang() { anchor = null; door!.classList.remove('live'); door!.style.transform = ''; door!.style.visibility = ''; }
+  /** the light starts at the middle of the box, where it stands on the screen now */
+  function aim() { const f = shared.forest; if (!f) return; const b = box.getBoundingClientRect(); lightAt = f.rayPoint(b.left + b.width / 2, b.top + b.height / 2, home.d); }
   function hang() {
     const f = shared.forest; if (!f) return;
-    door!.classList.remove('live'); door!.style.transform = ''; door!.style.visibility = '';
-    const r = door!.getBoundingClientRect(), b = box.getBoundingClientRect();
-    const oy = hangs ? scrollY : 0;
+    unhang();
+    if (!hangs || narrow.matches) return aim();
+    const r = door!.getBoundingClientRect(), b = box.getBoundingClientRect(), oy = scrollY;
     home.x = r.left; home.y = r.top + oy;
-    if (hangs) shared.cameraAtTop?.();
+    shared.cameraAtTop?.();                 // measured as the page stands at its top, wherever it is scrolled to now
     lightAt = f.rayPoint(b.left + b.width / 2, b.top + oy + b.height / 2, home.d);
-    if (!hangs) return;
     anchor = f.rayPoint(home.x, home.y, home.d);
     door!.classList.add('live'); f.dirty = true;
+    if (oy < 1) follow(); else door!.style.visibility = 'hidden';       // never drawn unplaced: the next frame places it
   }
+  shared.onGone.push(unhang);              // the forest gave up: the box must not stay pinned to the window
   function follow() {
     const f = shared.forest; if (!f || !anchor) return;
     const s = f.project(anchor), d = f.camera.position.distanceTo(anchor), k = Math.min(Math.max(home.d / d, 0.5), 2.2);
@@ -61,6 +70,7 @@ export function setupDoor() {
   const go = () => { try { sessionStorage.setItem('rp-door', String(Date.now())); } catch {} document.head.append(plain); location.href = door.href; };
   function open() {
     if (run) { cancelAnimationFrame(run.id); run = null; setLight(1); go(); return; }        // a second press skips to the end
+    if (!anchor) aim();
     const t0 = performance.now(), from = P, dur = +(q.get('dur') || 1500);
     const step = (now: number) => { const x = Math.min((now - t0) / dur, 1); setLight(from + (1 - from) * ease(x)); if (x < 1) run!.id = requestAnimationFrame(step); else { run = null; go(); } };
     run = { id: requestAnimationFrame(step) };
