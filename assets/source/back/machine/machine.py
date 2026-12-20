@@ -298,20 +298,16 @@ def build(ss=2, pressed=False):
             cv.cut(Op(cap, hood_clip, 'and'), Z_PANEL - 2.2, material=M.BLACK, wall=3.0, lip=0.8,
                    bbox=(max(cap.bbox()[0], XC0), gy_ - 3, min(cap.bbox()[2], XC1), gy_ + 3))
 
-    # ------------------------------------------------------------------ console strip A: ENTER, status display, LR, EXIT
+    # ------------------------------------------------------------------ console strip A: ENTER, status display, EXIT
     ry = H - HB + 2 + 45
     zs = P.surface_at(cv, XC0 + 62, ry)
     ent = [XC0 + 16, ry - 24, XC0 + 108, ry + 24]
     P.oval_key(cv, XC0 + 62, ry, 46, 24, zs, pressed=pressed)
     info['enter'] = ent
-    sg = [XC0 + 130, ry - 14, XC1 - 160, ry + 14]
+    # the display runs up to EXIT, with the same gap as after ENTER (a round LR key stood between them until 19 Dec 2026)
+    sg = [XC0 + 130, ry - 14, XC1 - 110, ry + 14]
     P.window(cv, *sg, P.surface_at(cv, cxm, ry), bezel=5.0, r=4.0)
     info['status'] = sg
-    lr = [XC1 - 144, ry - 18, XC1 - 104, ry + 18]
-    P.oval_key(cv, XC1 - 124, ry, 20, 18, P.surface_at(cv, XC1 - 124, ry), lens=M.BLUE_LENS, pressed=pressed, rim=5.0,
-               core=M.BLUE_CORE)
-    info['lr'] = lr
-    P.print_text(cv, 'LOW ROAD', XC1 - 124, ry + 27, 4.6, 'cm')
     ex = [XC1 - 94, ry - 22, XC1 - 8, ry + 22]
     hk = P.hazard_key(cv, *ex, P.surface_at(cv, XC1 - 51, ry), pressed=pressed, stripe=6.0, frame=6.0)
     info['exit'] = ex

@@ -185,24 +185,32 @@ section('the Notepad window on the frame');
   await phone.ctx.close();
 }
 
-/* ------------------------------------------------------------------ switches: plain version, sound */
+/* ------------------------------------------------------------------ switches: sound. No key switches to a plain version */
 section('switches');
 {
   const { ctx, page } = await open('/heaven/');
-  await page.click('.lr'); await settle(page);
-  ok(await page.evaluate(() => document.documentElement.classList.contains('low-road') && localStorage.getItem('rp-low-road') === '1'), 'LR switches to the plain version and remembers');
-  ok(await page.evaluate(() => getComputedStyle(document.getElementById('grid')).display === 'none' && getComputedStyle(document.querySelector('.gif .anim')).display === 'none' && getComputedStyle(document.querySelector('.gif .still')).display !== 'none'), 'nothing moves there: no grid, GIFs stand still');
-  ok(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight), 'the plain version is an ordinary scrolling page');
+  ok(await page.evaluate(() => !document.querySelector('.lr, .lr2') && ![...document.querySelectorAll('#machine button, #machine a')].some((e) => /low road|plain version/i.test(e.textContent + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.dataset.say || '')))), 'no key and no menu entry switches to a plain version');
+  // a browser that pressed the LR key the machine once had still holds its mark: it must not change anything now
+  await page.evaluate(() => localStorage.setItem('rp-low-road', '1'));
   await page.reload({ waitUntil: 'load' }); await settle(page);
-  ok(await page.evaluate(() => document.documentElement.classList.contains('low-road')), 'still plain after a reload');
-  await page.click('.key[data-key="links"]'); await page.waitForFunction(() => document.getElementById('machine').dataset.section === 'links');
-  ok(await page.evaluate(() => document.documentElement.classList.contains('low-road')), 'and on the next page');
-  await page.click('.lr'); await settle(page);
-  ok(await page.evaluate(() => !document.documentElement.classList.contains('low-road') && localStorage.getItem('rp-low-road') === null), 'LR switches back');
+  ok(await page.evaluate(() => !document.documentElement.classList.contains('low-road') && getComputedStyle(document.getElementById('grid')).display !== 'none'), 'a mark left by the old LR key no longer changes the page');
   await page.click('.snd'); await settle(page, 100);
   ok(await page.evaluate(() => document.querySelector('.snd').getAttribute('aria-pressed') === 'false' && document.querySelector('.snd span').textContent === 'off'), 'the sound switch turns off');
   await page.click('.snd'); await settle(page, 100);
   ok(await page.evaluate(() => document.querySelector('.snd').getAttribute('aria-pressed') === 'true'), 'and on again');
+  await ctx.close();
+}
+
+/* ------------------------------------------------------------------ the plain version, as scripting off gets it (?lr) */
+section('the plain version (?lr)');
+{
+  const { ctx, page } = await open('/heaven/?lr');
+  await settle(page);
+  ok(await page.evaluate(() => document.documentElement.classList.contains('low-road') && getComputedStyle(document.getElementById('grid')).display === 'none' && getComputedStyle(document.querySelector('.gif .anim')).display === 'none' && getComputedStyle(document.querySelector('.gif .still')).display !== 'none'), 'nothing moves there: no grid, GIFs stand still');
+  ok(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight), 'it is an ordinary scrolling page');
+  ok(await page.evaluate(() => localStorage.getItem('rp-low-road') === null), 'nothing is stored');
+  await page.goto(base + '/heaven/', { waitUntil: 'load' }); await settle(page);
+  ok(await page.evaluate(() => !document.documentElement.classList.contains('low-road') && getComputedStyle(document.getElementById('grid')).display !== 'none'), 'and the next visit is the machine again');
   await ctx.close();
 }
 

@@ -5,6 +5,14 @@ repo root). Plain HTML, CSS and JS: no build step, no external requests. All con
 
 Query flags, for screenshots: `?lr` low road on, `?win` sample window open, `?menu` handheld menu open.
 
+## 19 December 2026: no LR key
+
+The machine had a round blue key marked LR ("low road") between the status line and EXIT, which switched the
+page to its plain version. The owner asked for it to be removed. It is gone from the model (`machine.py`: the
+key and its LOW ROAD legend; the status display now runs up to 16 px before EXIT), from `slice.py`, from both
+pages here and from `machine.js`. The plain version itself stays, for browsers with scripting off and behind
+`?lr`. The rest of this page was written while the key existed; its rows have been taken out of the tables.
+
 ## Frozen files and `polish.css`
 
 `index.html`, `machine.css`, `handheld.css` and `machine.js` are frozen (they are being ported) and were not
@@ -25,8 +33,8 @@ handheld key under the mouse or the keyboard focus, and one fix for the low road
 
 For the port (`src/heaven/frame/`, which held the old `frame.css`, the old 28 images and an empty
 `polish.css` when this was written), three things drop in together: `frame.css`, `polish.css` and
-`img/*.webp`. There are 34 images now; the six new names are `nav_down`, `enter_down`, `lr_down`,
-`exit_down`, `hh-keys_lit` and `hh-keys_down`, and the new `frame.css` asks for them.
+`img/*.webp`. There are 32 images now (34 while there was an LR key); the new names from the pass are
+`nav_down`, `enter_down`, `exit_down`, `hh-keys_lit` and `hh-keys_down`, and the new `frame.css` asks for them.
 
 Every machine rule in `polish.css` is written `:where(html:not(.low-road)) ...`, so it weighs no more than
 the rule of `machine.css` or `handheld.css` it replaces and wins only by coming later. A low-road rule that
@@ -56,7 +64,7 @@ Everything lives in `assets/source/back/machine/`; full-size results are in `ren
 
 - `layout.json` (written by `machine.py`): the master is 1312 x 788 layout px. It lists the cut lines and the
   rectangle of every screen and control (screen glass, six nav keys, counter, bay, connection display,
-  nameplate, URGENT, ENTER, status line, LR, EXIT, four 88 x 31 trays).
+  nameplate, URGENT, ENTER, status line, EXIT, four 88 x 31 trays).
 - `hh-layout.json` (written by `handheld.py`): the same for the phone device (390 px wide).
 - `frame.css` is **generated** from those two files by `slice.py`. It holds the slice backgrounds, the grid
   tracks, the position of every live element and the lit and pressed sprites. Do not edit it; hand-written
@@ -118,10 +126,9 @@ a lamp, idle and lit (1 = white):
 | section key jewel | 0.145, 0.282 | 0.042, 0.266 |
 | ENTER | 0.188, 0.272 | 0.039, 0.253 |
 | EXIT | 0.196, 0.262 | 0.067, 0.247 |
-| LR | 0.067, 0.130 | 0.028, 0.079 |
 
-EXIT idles a little brighter than the rest on purpose (it is the way out), and LR is lit less than the red
-lamps so that its white label keeps its contrast. The factors are `IDLE` and `LIT` at the top of `slice.py`.
+EXIT idles a little brighter than the rest on purpose (it is the way out). The factors are `IDLE` and `LIT`
+at the top of `slice.py`.
 
 Sprites, all rendered: a lit sprite is the control with only its own lamp on; a pressed sprite (`_down`) is
 the control held down with its lamp on. Both fade to transparent at the edge of their box.
@@ -129,7 +136,7 @@ the control held down with its lamp on. Both fade to transparent at the edge of 
 | file | what |
 |---|---|
 | `nav_lit`, `nav_down` | the six section keys (lit on hover, keyboard focus and for the current section) |
-| `enter_lit`, `enter_down`, `lr_lit`, `lr_down`, `exit_lit`, `exit_down` | ENTER, LR, EXIT |
+| `enter_lit`, `enter_down`, `exit_lit`, `exit_down` | ENTER, EXIT |
 | `pills_lit` | the four pill lights of the hood |
 | `hh-keys_lit`, `hh-keys_down` | the six handheld keys (they replace the CSS glow) |
 
@@ -149,7 +156,6 @@ the pixels under the text and prints the table (mean, and the worst 5 % of those
 |---|---|---|---|
 | six section keys, ink | 8.2 to 9.6 (worst 6.3) | the same | the same |
 | ENTER | white 10.5 (9.7) | ink 6.6 (5.6) | ink 6.6 (5.6) |
-| LR | white 14.9 (12.6) | white 7.7 (4.6) | white 7.7 (4.6) |
 | EXIT | white 8.1 (7.1) | ink 6.0 (5.3) | ink 6.0 (5.3) |
 | handheld keys, ink | 8.6 to 9.1 (worst 7.2) | the same | the same |
 | handheld EXIT | white 8.1 (7.0) | ink 6.0 (5.1) | ink 6.0 (5.1) |
@@ -191,7 +197,8 @@ No page scrollbars and no cropped control at the sizes without a note, nor at 12
 (44 px tall on a 360 px phone). Checked in Chromium and, by eye, in WebKit (a section key, EXIT and a
 handheld key held down, 900 x 400 scrolled, 390 x 844). Not checked in Firefox or on a real phone.
 
-Weight. All frame images in `img/`: **34 WebP files, 298.9 kB (291.9 KiB)**; before the pass 28 files,
+Weight. All frame images in `img/`: **34 WebP files, 298.9 kB (291.9 KiB)** (32 files and 291.6 kB
+since the LR key was removed; the figures after this one were not measured again); before the pass 28 files,
 248.5 kB. Over the wire, without compression: a laptop downloads 36 files, 292 kB in all, of which the frame
 is 29 WebP files, 218 kB (before: 31 files, 272 kB; frame 203 kB). A phone downloads 12 files, 156 kB (the
 device is 5 WebP files, 81 kB; before: 3 files, 46 kB, the rest is its two key sprites) and none of the
@@ -218,7 +225,6 @@ shows as a faint weave on the blue.
 
 - The ring of light is a look, not physics: it reaches metal pixels only, so the blue gloss and the glass do
   not reflect it.
-- LR: the white label on the lit blue lens is 4.6 : 1 on its worst pixels, just over the limit of 4.5.
 - The lit sprite of a section key or handheld key covers the jewel and fades out along the cap, so the far
   end of the cap does not pick up the glow (it keeps the sprite sheets small).
 - Pressed handheld keys on an iPhone: Safari has long shown `:active` only when the page listens for touches,
@@ -230,9 +236,9 @@ shows as a faint weave on the blue.
   (CSS `zoom` needs Firefox 126 or newer).
 - Low road is a class on `<html>` and is not remembered between visits. The grid does not react to touch.
 - Found in the frozen CSS and fixed in `polish.css` for `html.low-road`: on the low road, pointing at EXIT
-  or at the low-road link drew its lamp sprite over the section links at the top of the page. A low road
-  switched on another way needs the same rule under its own selector; in the port's `lowroad.css` that is
-  one line, `.LR :is(.lr,.exit)::before{content:none}`.
+  drew its lamp sprite over the section links at the top of the page. A low road switched on another way
+  needs the same rule under its own selector; in the port's `lowroad.css` that is part of one line,
+  `.LR :is(.key,.exit)::before{content:none}`.
 
 ## How to re-render
 
@@ -252,7 +258,9 @@ python3 -I slice.py                        # 53 s: writes render/*, ../../../../
 ```
 
 These nine commands were run in this order from an empty `heavy/` (Apple M4 Max, Blender 5.2.1; 157 s in
-all) to make the shipped images, and gave the 34 files and 298.9 kB above. The two layout files came out
+all) to make the shipped images, and gave the 34 files and 298.9 kB above. (When the LR key was removed,
+only the two cockpit models, their two renders and `slice.py` were run again: 120 s, 32 files, 291.6 kB. The
+other cockpit slices came out within render noise of the old ones, not byte-identical.) The two layout files came out
 byte-identical to the ones from before the pass, and a second run of `slice.py` gave byte-identical images.
 `heavy/` is git-ignored and holds about 530 MB after a full run. It keeps the render passes (`*_light.npy`,
 `*_ring.npy`, `*_emit.npy`, `*_metal.npy`), so `slice.py` can be run again on its own. Without the pressed

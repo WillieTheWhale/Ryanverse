@@ -37,7 +37,7 @@ const KEYS: { key: Section; label: string; href: string; say: string }[] = [
   { key: 'music', label: 'Music', href: '/heaven/music/', say: 'music: the tape list for the player' },
 ];
 const doors = ['/heaven/', '/heaven/links/', '/heaven/profile/', '/heaven/guestbook/', '/heaven/archive/', '/heaven/music/', '/heaven/credits/', ...posts.map((p) => p.href)];
-// the plain version, written out for the LR key and for browsers with scripting off (see lowroad.css)
+// the plain version, written out for browsers with scripting off and for the ?lr flag the tests use (see lowroad.css)
 const lowroad = lowroadSrc.replaceAll('.LR', 'html.low-road') + `\n@media (scripting: none){\n${lowroadSrc.replaceAll('.LR', 'html:not(.js)')}\n}`;
 ---
 <!doctype html>
@@ -54,9 +54,10 @@ const lowroad = lowroadSrc.replaceAll('.LR', 'html.low-road') + `\n@media (scrip
 <link rel="stylesheet" href="/heaven/ui/w98.css">
 <style is:inline set:html={lowroad}></style>
 <script is:inline>
-// before anything is drawn: the plain version if it was chosen earlier, and the white of the door if we came through it
+// before anything is drawn: the white of the door if we came through it. ?lr in the address shows the plain version
+// that a browser with scripting off is given: it is there for tests and pictures, and nothing remembers it.
 (function(){var d=document.documentElement;try{
-if(localStorage.getItem('rp-low-road')==='1')d.classList.add('low-road');
+if(/[?&]lr(=|&|$)/.test(location.search))d.classList.add('low-road');
 var t=+sessionStorage.getItem('rp-door');sessionStorage.removeItem('rp-door');
 if(t&&Date.now()-t<5000&&!d.classList.contains('low-road')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('from-door');
 }catch(e){}})();
@@ -134,13 +135,12 @@ window.__fit()})();
     </div>
   </main>
 
-  <!-- console: ENTER, status line, sound switch, LR, EXIT, 88x31 trays -->
+  <!-- console: ENTER, status line, sound switch, EXIT, 88x31 trays -->
   <footer class="console">
     <div class="con-a">
       <div class="s s-cl"><button class="enter" type="button" data-say="enter: read on, then the one before"><span>Enter</span></button></div>
       <div class="s s-cm"></div>
       <div class="s s-cr">
-        <button class="lr" type="button" aria-pressed="false" data-say="LR: low road. the plain version."><span class="lr-short" aria-hidden="true">LR</span><span class="lr-long">Low road: plain version</span></button>
         <a class="exit" href="/" data-say="exit: back to the front of the site"><span>Exit</span></a>
       </div>
       <p class="status" aria-hidden="true"><span class="prompt">&gt;</span><span id="say">{idle}</span><span class="caret"></span></p>
@@ -192,7 +192,6 @@ window.__fit()})();
     <a href="/heaven/archive/">Archive</a>
     <a href="/heaven/credits/">Credits</a>
     <button class="snd2" type="button" aria-pressed="true">Machine sounds: <span>on</span></button>
-    <button class="lr2" type="button">Low road: plain version</button>
     <button type="button" data-strange="urgent">Urgent (1)</button>
     <p class="stamp">&gt; visitors <span class="cnt2">------</span></p>
   </div>

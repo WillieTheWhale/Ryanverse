@@ -52,12 +52,13 @@ const PAGES = onePage ? [onePage] : [...FRONT, ...BLOG];
 const isBlog = (p) => p.startsWith('/heaven');
 
 const noReadme = () => { try { sessionStorage.setItem('rp-readme', '1'); } catch {} };
-const plainOn = () => { try { sessionStorage.setItem('rp-readme', '1'); localStorage.setItem('rp-low-road', '1'); } catch {} };
-async function open(size, path, { init, ...extra } = {}) {
+// the blog's plain version is what a browser with scripting off is given; ?lr shows it with scripting on, which the tools need
+const plainOn = { init: noReadme, plain: true };
+async function open(size, path, { init, plain, ...extra } = {}) {
   const ctx = await browser.newContext({ ...SIZES[size], ...extra });
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage();
-  await page.goto(base + path, { waitUntil: 'load' });
+  await page.goto(base + path + (plain ? '?lr' : ''), { waitUntil: 'load' });
   await page.waitForTimeout(1500);
   return { ctx, page };
 }
@@ -82,7 +83,7 @@ if (only.includes('axe')) {
     for (const size of ['small laptop', 'smallest desk']) for (const path of ['/', '/heaven/', '/heaven/music/']) await run(size, path, `${size} ${path}`, isBlog(path) ? { init: noReadme } : {});
     // the blog's other states (the scripting-off version has the same markup and rules as the plain version; axe itself needs scripting)
     for (const size of ['laptop', 'phone']) {
-      for (const path of BLOG) await run(size, path, `${size} ${path} in the plain version`, { init: plainOn });
+      for (const path of BLOG) await run(size, path, `${size} ${path} in the plain version`, plainOn);
       await run(size, '/heaven/', `${size} /heaven/ with its window open`);                 // the Notepad window that opens on arrival
     }
   }
@@ -134,8 +135,8 @@ if (only.includes('keys')) {
   if (!onePage) {
     await walk('small laptop', '/heaven/', 'small laptop /heaven/', { init: noReadme });
     await walk('laptop', '/heaven/', 'laptop /heaven/ with its window open');
-    await walk('laptop', '/heaven/', 'laptop /heaven/ in the plain version', { init: plainOn });
-    await walk('laptop', '/heaven/guestbook/', 'laptop /heaven/guestbook/ in the plain version', { init: plainOn });
+    await walk('laptop', '/heaven/', 'laptop /heaven/ in the plain version', plainOn);
+    await walk('laptop', '/heaven/guestbook/', 'laptop /heaven/guestbook/ in the plain version', plainOn);
   }
 }
 
@@ -209,7 +210,7 @@ if (only.includes('targets')) {
   if (!onePage) {
     for (const size of ['phone', 'laptop']) {
       await check(size, '/heaven/', `${size} /heaven/ with its window open`);
-      for (const path of BLOG) await check(size, path, `${size} ${path} in the plain version`, { init: plainOn });
+      for (const path of BLOG) await check(size, path, `${size} ${path} in the plain version`, plainOn);
     }
   }
 }

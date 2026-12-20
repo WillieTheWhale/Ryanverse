@@ -1,6 +1,6 @@
 // machine.ts: runs the live parts of the blog's frame. No framework and no dependencies.
 // The frame is fitted to the window by a few lines in Machine.astro that run before first paint (window.__fit).
-// Query flags for screenshots:  ?lr  plain version,  ?win  the Urgent window open,  ?menu  handheld menu open,
+// Query flags for screenshots:  ?lr  plain version (Machine.astro reads it),  ?win  the Urgent window open,  ?menu  handheld menu open,
 //                               ?px=..&py=..  a fixed pointer position for the grid.
 import { initNav, go } from './nav';
 import { initBlocks } from './blocks';
@@ -173,20 +173,7 @@ $('.enter')?.addEventListener('click', () => {
   say('enter: reading on');
 });
 
-// LR: the low road, remembered between visits
-const lrBtn = $('.lr');
-let star: { stop(): void; start(): void } | null = null;
-function lowRoad(on: boolean) {
-  root.classList.toggle('low-road', on);
-  lrBtn?.setAttribute('aria-pressed', String(on));
-  try { if (on) localStorage.setItem('rp-low-road', '1'); else localStorage.removeItem('rp-low-road'); } catch { /* private mode */ }
-  window.__fit(); queueGrid();
-  if (on) { star?.stop(); scrollTo(0, 0); } else star?.start();
-  announce(on ? 'Plain version on. Nothing on this page moves.' : 'Machine version on.');
-}
-lrBtn?.setAttribute('aria-pressed', String(lowRoadOn()));
-lrBtn?.addEventListener('click', () => { sound('key-press'); lowRoad(!lowRoadOn()); });
-$('.lr2')?.addEventListener('click', () => { menu(false); lowRoad(true); });
+let star: { stop(): void } | null = null;
 
 // sound switch
 const sndBtns = $$('.snd, .snd2');
@@ -277,7 +264,7 @@ if (dock) {
 function extras() {
   warmSound();
   void loadXp();
-  if (!lowRoadOn() && !q.has('lr')) readme();
+  if (!lowRoadOn()) readme();
   void import('./player/player').then((m) => { player = m; bindPlayers(); }).catch(() => {});
   const layer = $('#star-layer');
   if (layer) {
@@ -300,7 +287,6 @@ function extras() {
 /* ---------------------------------------------------------------- go */
 initNav(() => { initScreen(); announce(document.title); type(idle); });
 initScreen();
-if (q.has('lr')) lowRoad(true);
 drawGrid();
 type(idle);
 root.classList.add('js');

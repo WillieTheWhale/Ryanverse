@@ -6,7 +6,7 @@
   --hood-ramp:180px; --crest:420px;
   --con-a:79px; --con-b:57px; --con-cl:146px; --con-cr:176px; --trays:400px;
   --bz-y:30px; --bz-x:44px; --glass-inset:23px; --glass-radius:6px; --glass:#0b0e11;
-  --status-l:130px; --status-r:160px;
+  --status-l:130px; --status-r:110px;
 }
 .s{position:relative;min-width:0;min-height:0}
 .s::before{content:"";position:absolute;z-index:0;inset:0 -1px -1px 0;background:no-repeat 0 0/100% 100%;pointer-events:none}
@@ -60,10 +60,6 @@
 .enter::before{left:-8px;top:-8px;width:108px;height:64px}
 .enter::before{background-image:url(img/enter_lit.webp),url(img/enter_down.webp);background-size:108px 64px,0 0}
 .machine .enter:active::before{opacity:1;background-size:0 0,108px 64px}
-.lr{position:absolute;left:32px;top:29px;width:40px;height:36px;}
-.lr::before{left:-8px;top:-8px;width:56px;height:52px}
-.lr::before{background-image:url(img/lr_lit.webp),url(img/lr_down.webp);background-size:56px 52px,0 0}
-.machine .lr:active::before{opacity:1;background-size:0 0,56px 52px}
 .exit{position:absolute;left:82px;top:25px;width:86px;height:44px;}
 .exit::before{left:-6px;top:-6px;width:98px;height:56px}
 .exit::before{background-image:url(img/exit_lit.webp),url(img/exit_down.webp);background-size:98px 56px,0 0}

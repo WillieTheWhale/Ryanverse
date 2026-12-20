@@ -17,7 +17,7 @@
    The key caps are silver now, so their legends are printed in dark ink, whatever the state: the lamp
    shows the current section, not the colour of the label.
    ENTER and EXIT are dark glass while idle (white label) and bright red while lit or held down (dark
-   label). LR keeps its white label: lit blue is still dark enough for it.
+   label).
    The contrast of every label in every state is measured by slice.py and listed in the README. */
 :where(html:not(.low-road)) .key .lbl,
 :where(html:not(.low-road)) .key[aria-current] .lbl{color:#0b0e14;text-shadow:0 1px 0 rgba(255,255,255,.5)}
@@ -58,11 +58,11 @@
 }
 
 /* ------------------------------------------------------------------ low road: a stray lamp
-   machine.css hides the lit sprite of the section keys on the low road but not the ones of LR and EXIT:
-   pointing at (or tabbing to) either link at the foot of the page drew its lamp sprite over the section
+   machine.css hides the lit sprite of the section keys on the low road but not the one of EXIT:
+   pointing at (or tabbing to) that link at the foot of the page drew its lamp sprite over the section
    links at the top of it. A low road that is switched on some other way (scripting off, say) needs the
    same rule under its own selector. */
-html.low-road :is(.lr,.exit)::before{content:none}
+html.low-road .exit::before{content:none}
 
 /* ------------------------------------------------------------------ small windows
    machine.js never zooms the frame below 0.72. In a window too short for that the frame used to squeeze

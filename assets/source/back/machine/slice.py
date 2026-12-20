@@ -77,8 +77,8 @@ BZ_Y, BZ_X = 30, 44                     # 9-slice border of the bezel: corners h
 RING = 0.95          # brightness of the zenith ring on the metal parts (render.py, post_lib.load_light)
 GLOW_LIT = 1.5       # bloom of a lamp that is on
 # Lamps that belong to a control: dark glass while idle, full when the pointer or the keyboard is on it.
-IDLE = dict(nav=0.06, enter=0.14, lr=0.14, exit=0.30, pills=0.06, hk=0.06, hkexit=0.30, hkmenu=0.14)
-LIT = dict(nav=1.45, enter=1.40, lr=0.90, exit=1.35, pills=1.25, hk=1.45, hkexit=1.35, hkmenu=1.50)
+IDLE = dict(nav=0.06, enter=0.14, exit=0.30, pills=0.06, hk=0.06, hkexit=0.30, hkmenu=0.14)
+LIT = dict(nav=1.45, enter=1.40, exit=1.35, pills=1.25, hk=1.45, hkexit=1.35, hkmenu=1.50)
 PP = PREFIX + 'p'    # the pressed machine
 
 
@@ -159,7 +159,6 @@ for i, k in enumerate(nav):
                     soft=1.5, feather=(6, 3), sheet='nav', keep=(64, 80)))
 CTL.append(dict(name='enter', group='enter', win=grow(lay['enter'], 8), lamp=grow(lay['enter'], 3), soft=2.0,
                 feather=(6, 6), sheet='enter'))
-CTL.append(dict(name='lr', group='lr', win=grow(lay['lr'], 8), lamp=grow(lay['lr'], 3), soft=2.0, feather=(6, 6), sheet='lr'))
 CTL.append(dict(name='exit', group='exit', win=grow(lay['exit'], 6), lamp=grow(lay['exit'], 2), soft=1.5,
                 feather=(5, 5), sheet='exit'))
 for i, (pxc, pyc) in enumerate(lay['pills']):
@@ -197,7 +196,6 @@ kw = nav[0]['well']
 SPR = dict(
     nav=(kw[0] - 8, nav[0]['well'][1] - 3, kw[2] + 8, nav[-1]['well'][3] + 3),
     enter=grow(lay['enter'], 8),
-    lr=grow(lay['lr'], 8),
     exit=grow(lay['exit'], 6),
     pills=(lay['pills'][0][0] - 14, lay['pills'][0][1] - 10, lay['pills'][-1][0] + 14, lay['pills'][0][1] + 10),
 )
@@ -345,8 +343,6 @@ A('.pills i{position:absolute;top:0;width:23px;height:20px;background-image:url(
   'background-size:%s %s}' % (px(SPR['pills'][2] - SPR['pills'][0]), px(SPR['pills'][3] - SPR['pills'][1])))
 place('.enter', lay['enter'], o_cl)
 sprite('.enter', 'enter', lay['enter'])
-place('.lr', lay['lr'], o_cr)
-sprite('.lr', 'lr', lay['lr'])
 place('.exit', lay['exit'], o_cr)
 sprite('.exit', 'exit', lay['exit'])
 A('.status{position:absolute;left:var(--status-l);right:var(--status-r);top:%s;height:%s}'
@@ -476,10 +472,6 @@ cx, cy = (lay['enter'][0] + lay['enter'][2]) / 2, (lay['enter'][1] + lay['enter'
 check('ENTER', WHITE, base, (cx - 22, cy - 6, cx + 22, cy + 6), 'idle')
 check('ENTER', RED_INK, lit, (cx - 22, cy - 6, cx + 22, cy + 6), 'lit')
 check('ENTER', RED_INK, press_all, (cx - 22, cy - 6, cx + 22, cy + 6), 'down')
-cx, cy = (lay['lr'][0] + lay['lr'][2]) / 2, (lay['lr'][1] + lay['lr'][3]) / 2
-check('LR', WHITE, base, (cx - 9, cy - 6, cx + 9, cy + 6), 'idle')
-check('LR', WHITE, lit, (cx - 9, cy - 6, cx + 9, cy + 6), 'lit')
-check('LR', WHITE, press_all, (cx - 9, cy - 6, cx + 9, cy + 6), 'down')
 cx, cy = (lay['exit'][0] + lay['exit'][2]) / 2, (lay['exit'][1] + lay['exit'][3]) / 2
 check('EXIT', WHITE, base, (cx - 26, cy - 7, cx + 26, cy + 7), 'idle')
 check('EXIT', RED_INK, lit, (cx - 26, cy - 7, cx + 26, cy + 7), 'lit')

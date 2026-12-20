@@ -24,6 +24,11 @@ were not kept in the repository). This page lists what was fixed afterwards and 
   place when the window is resized while scrolled. If the live forest gives up, the box is released.
 - **On tablet-sized windows the forest jumped** (about 700 px in one frame) when the sheet reached the top of the
   window. It glides now.
+- **The blog's LR key is gone.** It switched the blog to a plain version and remembered the choice, and the only
+  way back was one small link at the foot of a long page. The owner asked for it to be removed. The key, its
+  entry in the phone's menu and the stored choice are gone, and the frame was rendered again without the key (the
+  status display now runs up to EXIT). A choice stored by the old key is ignored. The plain version is still what a
+  browser with scripting off is given.
 
 ## Open: needs Ryan
 
@@ -44,8 +49,8 @@ were not kept in the repository). This page lists what was fixed afterwards and 
 
 ## Open: design and behaviour
 
-- **The blog's plain version is hard to leave.** The LR key switches to it, and the switch back is one small link
-  at the very foot of a long page. The text there is also smaller (13 px) than on the machine.
+- The blog's plain version, which browsers with scripting off are given, sets its text smaller (13 px) than the
+  machine does.
 - The pop-up window opens on top of the button beside the one that opened it.
 - The walking star passes over the title and the bottom buttons.
 - The status line cuts the first letter of long messages.
@@ -65,10 +70,9 @@ were not kept in the repository). This page lists what was fixed afterwards and 
 - The door's label is cut off on windows between about 1021 and 1400 px wide.
 - "URGENT" falls to 1.59:1 contrast in the dim half of its blink.
 - Fig. 3's slider and the sentence under it can disagree.
-- The LR switch's name does not contain its visible text.
 - WebKit shows the phone's Menu button to assistive technology at desktop size.
 - At phone size the blog has no `h1`.
-- In the blog's plain version a focusable region ("Screen") is off screen.
+- In the blog's plain version (scripting off) a focusable region ("Screen") is off screen.
 - With reduced motion, two animated smileys in guest book entries still play.
 - `scripts/a11y.mjs` reports the Research figures' sliders as showing no focus mark. This may be a limit of the
   script (the mark is drawn on the slider's thumb), and nobody checked by eye.

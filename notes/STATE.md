@@ -59,7 +59,9 @@
 - Period pictures on the shelf: `scripts/heaven/shelf.py` (GIFs, icons, buttons, avatars -> public/heaven/, gifs.json, buttons.json, avatars.json).
   Every GIF and button gets a still frame (.png) for when nothing may move, and is slowed if it would flash over 3 times a second.
 - 98.css / XP.css scoped to `.w98` / `.wxp`: `scripts/heaven/periodcss.mjs` -> public/heaven/ui/.
-- Plain version ("low road"): `src/heaven/lowroad.css`, written out for `html.low-road` and for scripting off.
+- Plain version ("low road"): `src/heaven/lowroad.css`. Browsers with scripting off get it; `?lr` in the address shows it
+  for tests. The LR key that switched to it was removed on 19 Dec 2026 at the owner's request, from the page, the phone's
+  menu and the rendered frame, and nothing is stored about it any more.
 - Tests (README.md has the table): `scripts/accept.mjs`, `scripts/a11y.mjs`, `scripts/heaven/blogtest.mjs [--webkit]`, `scripts/doortest.mjs`
   against the preview on 4330; `scripts/editortest.mjs` against 4321; `scripts/apitest.mjs` against a Cloudflare-mode dev server on 4320.
   `scripts/heaven/probe.mjs <url>` lists failed requests.

@@ -59,7 +59,6 @@ export function readme() {
   text.textContent = [
     'six keys. one screen.',
     'ENTER reads on.',
-    'LR is the plain version.',
     'snd stops the clicks.',
     'EXIT is the way out. always.',
     'the rest is decoration.',

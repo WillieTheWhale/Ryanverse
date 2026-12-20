@@ -2,7 +2,7 @@
    Geometry (slice backgrounds, grid tracks, where every control sits) is in frame/frame.css, which
    assets/source/back/machine/slice.py generates from layout.json; scripts/heaven/sync-frame.mjs copies it here.
    What is inside the screen is in screen.css and blocks.css; the small windows are in windows.css;
-   the plain version (LR) is in lowroad.css.
+   the plain version is in lowroad.css.
 
    All lengths inside .machine are "layout px" (1 layout px = 1 px of the 1312 x 788 master render).
    machine.js picks a zoom --s and a size --m-w x --m-h in layout px, so the frame is scaled as a
@@ -44,19 +44,19 @@ body{margin:0;height:100vh;height:100dvh;overflow:hidden;display:grid;place-item
 .hh-top,.hh-pad,.hh-menu,.hh-player{display:none}
 
 /* ------------------------------------------------------------------ physical controls */
-.key,.enter,.lr,.exit,.urgent{-webkit-tap-highlight-color:transparent;cursor:pointer;text-decoration:none;color:inherit}
-button.enter,button.lr,button.urgent{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit}
+.key,.enter,.exit,.urgent{-webkit-tap-highlight-color:transparent;cursor:pointer;text-decoration:none;color:inherit}
+button.enter,button.urgent{appearance:none;border:0;background:none;padding:0;margin:0;font:inherit}
 /* the lit sprite: the same key rendered with its lamp on */
-.key::before,.enter::before,.lr::before,.exit::before{content:"";position:absolute;background-repeat:no-repeat;
+.key::before,.enter::before,.exit::before{content:"";position:absolute;background-repeat:no-repeat;
   opacity:0;transition:opacity .45s ease-out;pointer-events:none}
-:is(.key,.enter,.lr,.exit):is(:hover,:focus-visible)::before,.key[aria-current]::before{opacity:1;transition-duration:.04s}
-:is(.key,.enter,.lr,.exit):active::before{opacity:.3;transition-duration:0s}
-:is(.key .lbl,.enter span,.lr span,.exit span){position:relative;z-index:1}
-:is(.key,.enter,.lr,.exit):active :is(.lbl,span){transform:translateY(1px)}
+:is(.key,.enter,.exit):is(:hover,:focus-visible)::before,.key[aria-current]::before{opacity:1;transition-duration:.04s}
+:is(.key,.enter,.exit):active::before{opacity:.3;transition-duration:0s}
+:is(.key .lbl,.enter span,.exit span){position:relative;z-index:1}
+:is(.key,.enter,.exit):active :is(.lbl,span){transform:translateY(1px)}
 :is(.urgent,.plate a,.slot):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
 /* keys carry a lit sprite that would cover an outline: their focus ring is drawn above it */
-:is(.key,.enter,.lr,.exit):focus-visible{outline:2px solid transparent;outline-offset:3px}
-:is(.key,.enter,.lr,.exit):focus-visible::after{content:"";position:absolute;z-index:2;inset:-4px;border-radius:inherit;
+:is(.key,.enter,.exit):focus-visible{outline:2px solid transparent;outline-offset:3px}
+:is(.key,.enter,.exit):focus-visible::after{content:"";position:absolute;z-index:2;inset:-4px;border-radius:inherit;
   border:2px solid var(--acid);box-shadow:0 0 0 1px #000,0 0 8px rgba(216,248,72,.7);pointer-events:none}
 
 .key{border-radius:17px}
@@ -65,13 +65,10 @@ button.enter,button.lr,button.urgent{appearance:none;border:0;background:none;pa
   text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.2)}
 .key[aria-current] .lbl{color:var(--acid)}
 
-.enter,.lr,.exit{display:grid;place-items:center}
+.enter,.exit{display:grid;place-items:center}
 .enter{border-radius:50%}
 .enter span{font-size:max(9px,calc(8.5px/var(--s)));letter-spacing:.14em;text-transform:uppercase;
   color:rgba(46,3,0,.9);text-shadow:0 1px 0 rgba(255,190,150,.45)}
-.lr{border-radius:50%}
-.lr .lr-short{font-size:max(9.5px,calc(8.5px/var(--s)));letter-spacing:.04em;color:#fff;text-shadow:0 1px 2px #000c50}
-.lr .lr-long{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .exit{border-radius:7px}
 .exit span{font-size:max(11.5px,calc(9.5px/var(--s)));letter-spacing:.18em;text-indent:.18em;text-transform:uppercase;
   color:#fff;text-shadow:0 1px 0 rgba(80,0,0,.95),0 0 7px rgba(110,0,0,.8)}

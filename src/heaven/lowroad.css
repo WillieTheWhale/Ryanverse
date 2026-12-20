@@ -1,7 +1,7 @@
-/* LR, the low road: the same document with no machine around it and nothing that moves.
-   Every selector starts with .LR. The layout writes these rules out twice: once with .LR = html.low-road
-   (the LR key, remembered between visits) and once for browsers with scripting off, where the frame
-   could not be fitted to the window. Do not use url() here: this file is inlined as text. */
+/* The low road: the same document with no machine around it and nothing that moves.
+   Every selector starts with .LR. The layout writes these rules out twice: once for browsers with scripting
+   off, where the frame could not be fitted to the window, and once with .LR = html.low-road, which only ?lr
+   in the address sets (for tests and pictures; no key on the machine switches to it). Do not use url() here: this file is inlined as text. */
 .LR, .LR body{height:auto;overflow:visible}
 /* place-items: the machine's page centres its one child; left on, it would size this block to its contents */
 .LR body{display:block;place-items:normal;background:#000}
@@ -10,7 +10,7 @@
 .LR .machine{display:block;zoom:1;width:auto;height:auto;max-width:40em;margin:0 auto;padding:14px 16px 40px;animation:none;
   font:13px/1.55 Verdana,Geneva,sans-serif;-webkit-user-select:text;user-select:text}
 .LR .machine :is(.wing,.hood,.console,.con-a,.cell,.s){display:block;position:static}
-.LR .machine :is(.key,.plate,.counter,.lr,.exit,.screen,.bay){position:static;width:auto;height:auto;transform:none}
+.LR .machine :is(.key,.plate,.counter,.exit,.screen,.bay){position:static;width:auto;height:auto;transform:none}
 .LR .machine .s-lm{display:flex;flex-wrap:wrap;gap:0 14px;margin:8px 0 14px;padding:6px 0;border:1px solid #333;border-width:1px 0}
 .LR .key .lbl{position:static;display:inline;padding:0;font:13px Verdana,Geneva,sans-serif;letter-spacing:0;text-transform:none;
   color:var(--acid);text-decoration:underline;text-shadow:none}
@@ -23,14 +23,10 @@
 .LR .cell::before{content:none}
 .LR .console{margin-top:30px;padding-top:10px;border-top:1px solid #333}
 .LR .machine .s-cr{display:flex;flex-wrap:wrap;gap:6px 16px}
-.LR :is(.lr,.exit){display:inline;color:var(--acid);font:13px Verdana,Geneva,sans-serif;text-decoration:underline;cursor:pointer}
-.LR :is(.lr,.exit) span{font:inherit;letter-spacing:0;text-indent:0;text-transform:none;color:inherit;text-shadow:none}
-.LR .lr .lr-short{display:none}
-.LR .lr{text-align:left}
-.LR .lr .lr-long{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
-.LR .lr[aria-pressed="true"] .lr-long::after{content:" (on: switch back to the machine)"}
-.LR :is(.key,.lr,.exit)::after,.LR :is(.key,.lr,.exit)::before{content:none}
-.LR :is(.key,.lr,.exit):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
+.LR .exit{display:inline;color:var(--acid);font:13px Verdana,Geneva,sans-serif;text-decoration:underline;cursor:pointer}
+.LR .exit span{font:inherit;letter-spacing:0;text-indent:0;text-transform:none;color:inherit;text-shadow:none}
+.LR :is(.key,.exit)::after,.LR :is(.key,.exit)::before{content:none}
+.LR :is(.key,.exit):focus-visible{outline:2px solid var(--acid);outline-offset:2px}
 .LR .counter{display:block;margin:14px 0 0;font:11px var(--mono);color:#8fa3bd;text-align:left;text-shadow:none}
 .LR .counter::before{content:"visitors: "}
 .LR .counter span{box-shadow:none}

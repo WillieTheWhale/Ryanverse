@@ -54,7 +54,7 @@ def pill_light(cv, cx, cy, length, R, zs, lens=None, angle=0.0, collar=True, cor
 
 
 def oval_key(cv, cx, cy, a, b, zs, lens=None, pressed=False, rim=6.5, core=M.RED_CORE):
-    """Oval lit key in a fat chrome ring (ENTER, LR)."""
+    """Oval lit key in a fat chrome ring (ENTER)."""
     lens = M.RED_LENS if lens is None else lens
     outer, inner = Ellipse(cx, cy, a, b), Ellipse(cx, cy, a - rim, b - rim)
     cv.cut(Ellipse(cx, cy, a + 1.5, b + 1.5), zs - 1.5, material=M.RUBBER, wall=8, lip=1.0)

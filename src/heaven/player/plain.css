@@ -1,6 +1,6 @@
 /* plain.css: the player with no machine around it.
-   Player.astro writes these rules out twice: once with .PLAIN = html.low-road (the machine's LR key: the plain
-   version, where nothing moves) and once for browsers with scripting off. There the keys could do nothing, so
+   Player.astro writes these rules out twice: once with .PLAIN = html.low-road (the plain version, where nothing
+   moves: ?lr in the address shows it, for tests) and once for browsers with scripting off. There the keys could do nothing, so
    the top deck is left out and what remains is the playlist as links to the files.
    Do not use url() here: this file is inlined as text. */
 .PLAIN .rp-compact{display:none}

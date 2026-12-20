@@ -111,16 +111,12 @@
     type('enter: next page of the demo post');
   });
 
-  /* LR: the low road */
-  const lrBtn = $('.lr');
+  /* the low road (the plain version): by ?lr only. The machine has no key for it. */
   function lowRoad(on) {
     root.classList.toggle('low-road', on);
-    lrBtn?.setAttribute('aria-pressed', String(on));
     fit(); queueGrid();
     if (on) scrollTo(0, 0);
   }
-  lrBtn?.addEventListener('click', () => lowRoad(!root.classList.contains('low-road')));
-  $('.lr2')?.addEventListener('click', () => { menu(false); lowRoad(true); });
 
   /* ---------------------------------------------------------------- visitor counter (fake) and connection trace */
   const digits = $$('.counter span');
