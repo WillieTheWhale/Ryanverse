@@ -3,6 +3,7 @@
 // Query flags for screenshots:  ?lr  plain version (Machine.astro reads it),  ?win  the Urgent window open,  ?menu  handheld menu open,
 //                               ?px=..&py=..  a fixed pointer position for the grid.
 import { initNav, go } from './nav';
+import { seen } from '../lib/seen';
 import { initBlocks } from './blocks';
 import { loadXp } from './windows';
 import { sound, warmSound, isSoundOn, setSoundOn } from './sfx';
@@ -285,7 +286,8 @@ function extras() {
 }
 
 /* ---------------------------------------------------------------- go */
-initNav(() => { initScreen(); announce(document.title); type(idle); });
+initNav(() => { initScreen(); announce(document.title); type(idle); seen(); });
+seen(document.referrer);
 initScreen();
 drawGrid();
 type(idle);

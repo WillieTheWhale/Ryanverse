@@ -1,14 +1,14 @@
 # Questions for Ryan
 
-Nobody was contacted while this site was built. Everything below is waiting for Ryan.
+Everything below is waiting for Ryan. He can put each answer in himself at his desk (`/edit/`).
 
 The site states only what the plan said about him. Where a fact was missing, the site leaves it out and the
-entry carries a note that starts with "(ask)". Ryan sees those notes in the editor (`/keystatic`), in the
+entry carries a note that starts with "(ask)". Ryan sees those notes when he opens the entry from his desk, in the
 "Private note" field of each entry. Nothing in a note is shown on the site.
 
 Each question says where the answer goes. "Site settings", "Home page", "Blog profile", "Pages (tabs)", "Roles",
-"Awards", "Publications", "Blog posts", "Blog links" and "Finds in the forest" are the names in the editor's
-left column.
+"Awards", "Publications", "Blog posts", "Blog links" and "Finds in the forest" are the names in the forms
+behind the Edit links on his desk.
 
 ## 1. Where a public page says something different
 
@@ -77,8 +77,8 @@ Each of these is a blank or a short entry on the CV today.
 - **A headshot you choose** (Home page > Headshot) with a sentence describing it. The home page now shows your
   LinkedIn profile photo, put there on 2026-12-19. Nobody asked you first, so keep it, swap it, or clear the
   field (the page then shows an empty frame).
-- **The bio and every page's text.** They were written by the builder from the plan's facts and are marked
-  "still a draft" in the editor. Rewrite them in your own voice.
+- **The bio and every page's text.** They were written by the builder from the plan's facts. Rewrite them in
+  your own voice.
 - **One line for each of the five finds in the forest** (Finds in the forest). Each object has a small note that opens when
   a visitor reaches it. The notes are empty, so today a visitor finds the object and nothing more. The objects:
   a disc on a thread (Research), a foil star (Medicine), a stone angel (Advocacy), a tape player (Writing),
@@ -143,8 +143,8 @@ Say if any should change.
 
 - **Sound** on the blog is on by default, and plays only after a visitor presses something. The "snd" switch
   on the machine turns it off.
-- **The guest book** is open. Entries wait for your approval at `/heaven/admin/` and nothing shows before you
-  approve it. "Guest book accepts new entries" in Site settings closes it.
+- **The guest book** is open. Entries wait on your desk under Message board and nothing shows before you
+  say so. "Guest book accepts new entries" in Site settings closes it.
 - **The visitor counter** is real and starts at zero.
 - **The blog is kept out of search engines** and out of the site map. The front pages are in both.
 - **A post is marked "new" for thirty days** after its date.

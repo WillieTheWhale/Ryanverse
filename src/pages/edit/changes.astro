@@ -1,0 +1,20 @@
+---
+import Desk from '../../desk/Desk.astro';
+import { saves } from '../../server/files';
+const list = await saves();
+const q = Astro.url.searchParams, no = q.get('no');
+const when = (at: number) => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(new Date(at * 1000));
+---
+<Desk title="Undo" at="/edit/changes/">
+  <h1>Undo</h1>
+  <p class="dim">Every save, newest first. "Put it back" makes that one thing what it was just before that save. Putting something back can be undone too.</p>
+  {q.get('did') === 'back' && <p class="say" role="status">Done. The site shows it the way it was.</p>}
+  {no && <p class="say bad" role="alert">{no === 'server' ? 'The server did not answer. Wait a moment and try again.' : no}</p>}
+  {list.length === 0 && <p>You have not changed anything yet.</p>}
+  <ul class="rows">
+    {list.map((s) => (
+      <li><span class="t">{s.label}<br /><small>{when(s.at)}, by {s.person}{s.later > 0 && <>. Changed again later: putting this back also takes back {s.later === 1 ? 'the later change' : `the ${s.later} later changes`} to it.</>}</small></span>
+        <form method="post" action="/api/edit/undo"><input type="hidden" name="id" value={s.id} /><button class="btn light">Put it back</button></form></li>
+    ))}
+  </ul>
+</Desk>

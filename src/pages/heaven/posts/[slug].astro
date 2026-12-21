@@ -2,14 +2,12 @@
 // One post at its own address.
 import Machine from '../../../heaven/Machine.astro';
 import Post from '../../../heaven/Post.astro';
-import { getPosts, type Post as PostEntry } from '../../../lib/content';
-
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((post, i) => ({ params: { slug: post.slug }, props: { post, newer: posts[i - 1] ?? null, older: posts[i + 1] ?? null } }));
-}
-interface Props { post: PostEntry; newer: PostEntry | null; older: PostEntry | null }
-const { post, newer, older } = Astro.props;
+import { getPosts } from '../../../lib/content';
+const posts = await getPosts();
+const i = posts.findIndex((p) => p.slug === Astro.params.slug);
+const post = posts[i];
+if (!post) return Astro.rewrite('/404');
+const newer = posts[i - 1] ?? null, older = posts[i + 1] ?? null;
 ---
 <Machine title={post.title} section="posts" current={post.href} idle={`ready. post loaded: ${post.date}`}>
   <Post post={post} older={older} newer={newer} />

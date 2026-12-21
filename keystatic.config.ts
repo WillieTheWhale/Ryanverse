@@ -3,14 +3,14 @@ import { block, wrapper } from '@keystatic/core/content-components';
 import gifShelf from './src/heaven/gifs.json';
 import stickerShelf from './src/heaven/stickers.json';
 import buttonShelf from './src/heaven/buttons.json';
+import { BLOG_WORDS, FRONT_WORDS } from './src/lib/words';
 
-// Where the editor saves. While building, and on Ryan's own computer, it writes straight to the files in content/.
-// Online it commits to a private GitHub repository instead (see README.md, "Editing online").
-// This file also runs in the browser, so it can only read PUBLIC_ variables.
-const storage =
-  import.meta.env.PUBLIC_KEYSTATIC_STORAGE === 'github'
-    ? ({ kind: 'github', repo: (import.meta.env.PUBLIC_KEYSTATIC_REPO || 'owner/repository') as `${string}/${string}` } as const)
-    : ({ kind: 'local' } as const);
+/** A form made from one of the word tables in src/lib/words.ts: one box per word, grouped, already filled in. */
+const wordForm = (groups: Record<string, { label: string; words: Record<string, readonly [string, string, string?, string?]> }>) =>
+  Object.fromEntries(Object.entries(groups).map(([key, group]) => [key, fields.object(
+    Object.fromEntries(Object.entries(group.words).map(([word, [label, usual, size, hint]]) => [word, fields.text({ label, defaultValue: usual, multiline: size === 'long', description: hint })])),
+    { label: group.label },
+  )]));
 
 const when = (label: string, description?: string) =>
   fields.text({
@@ -34,25 +34,27 @@ export const GIFS = Object.keys(gifShelf);
 /** A shelf as choices for the editor: "None" first, then every name with its dashes as spaces. */
 const fromShelf = (names: string[], none: string) => [{ label: none, value: 'none' }, ...names.map((n) => ({ label: n.replace(/-/g, ' '), value: n }))];
 
+// The editor talks to this site's own server (src/pages/api/keystatic), which keeps every change in the database.
+// 'local' is the editor's name for "no GitHub"; see src/server/files.ts for where things really go.
 export default config({
-  storage,
+  storage: { kind: 'local' },
   ui: {
     brand: { name: "Ryan's site" },
     navigation: {
-      'The front': ['home', 'pages', 'roles', 'awards', 'publications'],
-      'The blog': ['posts', 'links', 'profile'],
-      'Small things': ['finds', 'site'],
+      'The blog': ['posts', 'links', 'profile', 'machine'],
+      'The main pages': ['home', 'pages', 'roles', 'awards', 'publications', 'words'],
+      'Settings': ['site', 'finds'],
     },
   },
   singletons: {
     site: singleton({
-      label: 'Site settings',
+      label: 'Name, contact and settings',
       path: 'content/site',
       format: { data: 'yaml' },
       schema: {
         name: fields.text({ label: 'Name', validation: { isRequired: true } }),
         description: fields.text({ label: 'One sentence about the site', description: 'Search engines show this under the site name.', multiline: true }),
-        contactEmail: fields.text({ label: 'Contact email (CONTACT_EMAIL)', description: 'Shown at the bottom of every page. Leave empty to show no email.' }),
+        contactEmail: fields.text({ label: 'Contact email', description: 'Shown at the bottom of every page. Leave empty to show no email.' }),
         linkedin: fields.url({ label: 'LinkedIn address' }),
         moreLinks: fields.array(
           fields.object({ label: fields.text({ label: 'Label' }), url: fields.url({ label: 'Address' }) }),
@@ -70,17 +72,28 @@ export default config({
       format: { contentField: 'bio' },
       schema: {
         tagline: fields.text({ label: 'Line under the name' }),
+        bio: fields.markdoc({ label: 'Bio', options: { image: false, table: false, heading: false, codeBlock: false, divider: false } }),
         headshot: fields.image({ label: 'Headshot', directory: 'public/images/home', publicPath: '/images/home/' }),
         headshotAlt: fields.text({ label: 'Headshot, described in words', description: 'For people who cannot see the picture.' }),
-        bioIsDraft: fields.checkbox({ label: 'The bio is still a draft', description: 'Only a reminder. Nothing on the site changes.', defaultValue: false }),
         panels: fields.array(fields.relationship({ label: 'Page', collection: 'pages' }), {
-          label: 'Activity panels',
-          description: 'The pages shown with a picture on Home, in this order. Four is the intended number.',
+          label: 'Pages shown with a picture',
+          description: 'In this order. Four fit best.',
           itemLabel: (p) => p.value || 'Choose a page',
         }),
         writingCount: fields.integer({ label: 'How many latest pieces of writing to show', defaultValue: 2 }),
-        bio: fields.markdoc({ label: 'Bio', options: { image: false, table: false, heading: false, codeBlock: false, divider: false } }),
       },
+    }),
+    words: singleton({
+      label: 'Headings and small words (front)',
+      path: 'content/words',
+      format: { data: 'yaml' },
+      schema: wordForm(FRONT_WORDS),
+    }),
+    machine: singleton({
+      label: 'Headings and small words (blog)',
+      path: 'content/machine',
+      format: { data: 'yaml' },
+      schema: wordForm(BLOG_WORDS),
     }),
     profile: singleton({
       label: 'Blog profile',
@@ -116,7 +129,7 @@ export default config({
             image: fields.image({ label: 'Picture', directory: 'public/images/pages', publicPath: '/images/pages/' }),
             alt: fields.text({ label: 'The picture, described in words' }),
             credit: fields.text({ label: 'Credit', description: 'Who took it, and the license if it is not yours. Shown small under the picture.' }),
-            standIn: fields.checkbox({ label: 'This is a stand-in until Ryan has his own picture', defaultValue: false }),
+            standIn: fields.checkbox({ label: 'This is a stand-in until I have my own picture', defaultValue: false }),
           },
           { label: 'Picture' },
         ),
@@ -130,7 +143,6 @@ export default config({
           ],
           defaultValue: 'text',
         }),
-        isDraft: fields.checkbox({ label: 'The text is still a draft', description: 'Only a reminder. Nothing on the site changes.', defaultValue: false }),
         body: fields.markdoc({
           label: 'Text',
           options: { table: false, codeBlock: false, image: { directory: 'public/images/pages', publicPath: '/images/pages/' } },
@@ -227,7 +239,7 @@ export default config({
         date: fields.date({ label: 'Date', description: 'Starts as today. A post is marked "new" for thirty days.', defaultValue: { kind: 'today' }, validation: { isRequired: true } }),
         mood: fields.text({ label: 'Mood' }),
         song: fields.text({ label: 'Song', description: 'What is playing.' }),
-        isDemo: fields.checkbox({ label: 'This is a demo post', description: 'Demo posts carry a "demo" label.', defaultValue: false }),
+        isDemo: fields.ignored(),                              // only the demo post that came with the site has it
         hidden: fields.checkbox({ label: 'Hide this post', defaultValue: false }),
         body: fields.markdoc({
           label: 'Post',

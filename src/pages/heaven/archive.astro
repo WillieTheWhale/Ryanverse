@@ -2,13 +2,14 @@
 // Every post, by year.
 import Machine from '../../heaven/Machine.astro';
 import Gif from '../../heaven/blocks/Gif.astro';
-import { getPosts } from '../../lib/content';
+import { getBlogWords, getPosts } from '../../lib/content';
+const w = await getBlogWords();
 const posts = await getPosts();
 const years = [...new Set(posts.map((p) => (p.date ?? '').slice(0, 4)))];
 ---
 <Machine title="archive" section="archive" idle={`ready. archive: ${posts.length} ${posts.length === 1 ? 'post' : 'posts'}.`}>
-  <h2>Archive</h2>
-  {posts.length === 0 && <p class="none">&gt; no posts on this tape yet.</p>}
+  <h2>{w.archive}</h2>
+  {posts.length === 0 && <p class="none">&gt; {w.noPosts}</p>}
   {years.map((y) => (
     <section aria-labelledby={`y${y}`}>
       <h3 id={`y${y}`}>{y}</h3>
@@ -19,5 +20,5 @@ const years = [...new Set(posts.map((p) => (p.date ?? '').slice(0, 4)))];
       </ul>
     </section>
   ))}
-  <p class="end">&gt; end of archive</p>
+  <p class="end">&gt; {w.endArchive}</p>
 </Machine>

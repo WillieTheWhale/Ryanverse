@@ -27,6 +27,7 @@ const REFUSALS = new Map<string, string>([
   ['avatar', 'That picture is not on the list.'],
   ['spam', 'The form was filled in a way that looks automated. Reload the page and try again.'],
   ['too_fast', 'That was sent too quickly. Wait a few seconds and send it again.'],
+  ['closed', 'The guest book is closed to new entries.'],
   ['rate_limited', 'Too many entries from this address. Try again in an hour.'],
   ['full', 'The guest book is not taking new entries right now. Try again another day.'],
   ['origin', 'The entry has to be sent from this page.'],
@@ -196,14 +197,6 @@ export function mount(root: HTMLElement): void {
     } catch {
       /* the address stays as it is */
     }
-  }
-
-  // A copy on a host with no server code (GitHub Pages; scripts/pages.mjs marks it <html data-static>) has no guest
-  // book to ask: say so at once, without a request that can only fail.
-  if (document.documentElement.hasAttribute('data-static')) {
-    if (list) list.textContent = '';
-    switchOff(listStatus);
-    return;
   }
 
   void loadPage(true);

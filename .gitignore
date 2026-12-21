@@ -1,8 +1,15 @@
 node_modules/
 dist/
 .astro/
+# left over from the Cloudflare trial in prototypes/hosting-check
 .wrangler/
+.cloudflare/
 .dev.vars
+# the local database, and links that let somebody in
+.data/
+private/
+.vercel/
+.env*
 .DS_Store
 *.log
 # heavy originals are fetched by scripts/fetch-*.sh, not committed
@@ -11,7 +18,6 @@ prototypes/*/node_modules/
 prototypes/*/dist/
 tmp/
 
-.cloudflare/
 prototypes/forest-splat/raw/
 prototypes/forest-splat/data/
 prototypes/forest-splat/shots/explore/
@@ -31,7 +37,7 @@ scripts/_*.mjs
 # the pictures' downloads (environment maps, one model): assets/source/back/pictures/fetch.sh gets them again
 assets/source/back/pictures/_dl/
 
-# the GitHub Pages copy is made by `npm run pages` and pushed to the gh-pages branch, not kept on main
+# the GitHub Pages redirect is made by `npm run pages` and pushed to the gh-pages branch, not kept on main
 pages-dist/
 # reviewers' working files (screenshots, page copies, their own scripts): only their written reports are kept
 notes/review/*/*

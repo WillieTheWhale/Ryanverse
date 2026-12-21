@@ -4,11 +4,13 @@
 // arrived each title is a button that plays it there, and the row on the deck is marked. Before that, and with
 // scripting off, each title is a link to the file.
 import Machine from '../../heaven/Machine.astro';
+import { getBlogWords } from '../../lib/content';
 import { tracks, clock } from '../../heaven/player/tracks';
+const w = await getBlogWords();
 const total = tracks.reduce((n, t) => n + t.seconds, 0);
 ---
 <Machine title="music" section="music" idle={`ready. ${tracks.length} tracks, ${clock(total)}.`}>
-  <h2>Music</h2>
+  <h2>{w.music}</h2>
   <p class="stamp">&gt; {tracks.length} tracks // {clock(total)} // nothing plays until you press play</p>
   <div class="tapelist" data-player="list" data-state="stopped">
     <table class="list2">
@@ -26,7 +28,7 @@ const total = tracks.reduce((n, t) => n + t.seconds, 0);
   </div>
   <p class="winamp desk-only"><button class="pbtn" type="button" data-strange="winamp" data-say="winamp: the real thing, in windows">Open in Winamp</button></p>
   <section class="sec" aria-labelledby="tracks-credits">
-    <h2 id="tracks-credits">Who made these</h2>
+    <h2 id="tracks-credits">{w.whoMade}</h2>
     <dl class="credits">
       {tracks.map((t) => (
         <Fragment>
@@ -37,5 +39,5 @@ const total = tracks.reduce((n, t) => n + t.seconds, 0);
       ))}
     </dl>
   </section>
-  <p class="end">&gt; end of tape list. <a href="/heaven/credits/">every other credit</a></p>
+  <p class="end">&gt; {w.endMusic} <a href="/heaven/credits/">every other credit</a></p>
 </Machine>

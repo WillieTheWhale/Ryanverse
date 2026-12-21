@@ -1,0 +1,80 @@
+---
+// How to use the desk, for somebody who has never edited a site. The pictures are made by scripts/helpshots.mjs.
+import Desk from '../../desk/Desk.astro';
+import desk from '../../desk/help/desk.webp';
+import text from '../../desk/help/text.webp';
+import plus from '../../desk/help/plus.webp';
+import photo from '../../desk/help/photo.webp';
+import create from '../../desk/help/create.webp';
+import board from '../../desk/help/board.webp';
+const here = Astro.url.host;
+---
+<Desk title="How to" at="/edit/help/">
+  <h1>How to</h1>
+  <p class="dim">Everything happens at <b>{here}/edit</b>, on a computer or a phone. Nothing you do here can break the site: every save can be undone.</p>
+  <ul class="also" style="columns:1">
+    <li><a href="#text">Change the words on a page</a></li>
+    <li><a href="#post">Write a blog post</a></li>
+    <li><a href="#lists">Add or change a job, an award or a published piece</a></li>
+    <li><a href="#board">Read the message board</a></li>
+    <li><a href="#visitors">See who visited</a></li>
+    <li><a href="#undo">Undo something</a></li>
+    <li><a href="#good">Good to know</a></li>
+  </ul>
+
+  <h2 id="text">Change the words on a page</h2>
+  <ol class="steps">
+    <li>Go to <b>{here}/edit</b> and sign in. This is your desk.</li>
+    <li>Under <b>The main pages</b>, find the page and press <b>Edit</b> or <b>Edit the text</b>.
+      <img src={desk.src} width={desk.width} height={desk.height} alt="The desk. The word Edit, at the end of the row called Home, has a ring around it." loading="lazy" /></li>
+    <li>Click into the text and type, like in a Google Doc. For bold or italics, select the words and press <b>B</b> or <b>I</b>. For a link, select the words and press the chain.</li>
+    <li>Press <b>Save</b>, at the top right. The site shows it at once.
+      <img src={text.src} width={text.width} height={text.height} alt="The form for the home page, with boxes for the line under the name and the bio. The Save button at the top right has a ring around it." loading="lazy" /></li>
+    <li>To look at it, press <b>Back to your desk</b>, then <b>See it</b>. If the page was already open, reload it.</li>
+  </ol>
+  <p>Can't find a word in the page's own text? Headings, captions and labels are under <a href="/keystatic/singleton/words">Headings and small words</a>. The ones on the blog have <a href="/keystatic/singleton/machine">their own list</a>.</p>
+
+  <h2 id="post">Write a blog post</h2>
+  <ol class="steps">
+    <li>On your desk, press <b>Write a new post</b>.</li>
+    <li>Type a <b>Title</b>. The address and the date fill themselves in. Mood and song are optional.</li>
+    <li>Write in the big empty space.</li>
+    <li>To add a photo, click where it should go, press the <b>+</b> button and choose <b>Photo</b>.
+      <img src={plus.src} width={plus.width} height={plus.height} alt="A new blog post. The plus button at the end of the toolbar has a ring around it, and its menu is open: dialog, GIF, photo, pop-up window, rainbow text, scrolling text, web button, sticker." loading="lazy" /></li>
+    <li>Press <b>Choose file</b>, pick the photo, write a caption if you like, and press <b>Done</b>.
+      <img src={photo.src} width={photo.width} height={photo.height} alt="The photo window, with a photo chosen, a caption written, and a ring around the Done button." loading="lazy" /></li>
+    <li>Press <b>Create</b>, at the top right. The post is on the blog.
+      <img src={create.src} width={create.width} height={create.height} alt="The finished post with a ring around the Create button at the top right." loading="lazy" /></li>
+  </ol>
+  <p><b>Not finished yet?</b> Tick <b>Hide this post</b> before you press Create. Nobody sees it. When it is ready, open it from your desk, untick the box and press Save.</p>
+  <p><b>To change a post</b>, press Edit next to it on your desk. <b>To delete it</b>, open it and press the bin at the top.</p>
+  <p>The same <b>+</b> button has the fun things: stickers, old web GIFs, scrolling text, rainbow text, pop-up windows and error boxes that talk back. The post called "Demo" shows all of them. Delete it whenever you like.</p>
+
+  <h2 id="lists">Add or change a job, an award or a published piece</h2>
+  <ol class="steps">
+    <li>On your desk, find <b>CV</b> and press <b>Everything listed on the CV</b>. It opens a list.</li>
+    <li>Press the one you want to change. To add one, go to the end of the list and press <b>A role</b>, <b>A publication</b> or <b>An award</b>.</li>
+    <li>Fill in the boxes and press <b>Save</b> or <b>Create</b>. It goes to the CV page, the PDF of the CV, and any page you choose under "Also list on this page".</li>
+  </ol>
+
+  <h2 id="board">Read the message board</h2>
+  <ol class="steps">
+    <li>When somebody writes in the guest book on your blog, a number appears next to <b>Message board</b> at the top of your desk. Press it.</li>
+    <li>Press <b>Show it on the blog</b>, <b>Hide it</b> or <b>Delete it for good</b>. Until you choose, only you can see the message.
+      <img src={board.src} width={board.width} height={board.height} alt="The message board with one message waiting and three buttons under it: Show it on the blog, Hide it, Delete it for good." loading="lazy" /></li>
+  </ol>
+
+  <h2 id="visitors">See who visited</h2>
+  <p>Press <b>Visitors</b> at the top. It shows how many people came each day, which pages they opened, which sites sent them and which countries they were in. It never shows who somebody was. Your own visits are left out while you are signed in.</p>
+
+  <h2 id="undo">Undo something</h2>
+  <p>Press <b>Undo</b> at the top. Every save is listed, newest first. Press <b>Put it back</b> next to the one you want to take back.</p>
+
+  <h2 id="good">Good to know</h2>
+  <ul class="steps">
+    <li><b>Always press Save or Create.</b> Leaving the page without it loses what you typed.</li>
+    <li><b>Photos:</b> straight from your phone is fine. They are made smaller, and the hidden note about where they were taken is removed. A photo file ending in .heic (from a Mac) does not work: open it in Preview, choose File, Export, and save it as JPEG.</li>
+    <li><b>Forgot your password?</b> Ask the person who sent you your link for a new link.</li>
+    <li><b>Only the words, pictures and pages can be changed here.</b> The colors, the forest and the blog's machine cannot, and a few tiny words the machine types by itself ("ready.") cannot either.</li>
+  </ul>
+</Desk>

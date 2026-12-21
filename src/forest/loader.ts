@@ -1,5 +1,6 @@
 // Runs on every page of the quiet half, after the text is on screen. It is all the script a page needs.
 // The forest itself (and the door's light) are fetched only when the browser is idle and able.
+import { seen } from '../lib/seen';
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saving = (navigator as any).connection?.saveData === true;
 const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 250));
@@ -36,5 +37,5 @@ addEventListener('pageswap', (e: any) => {
   let to = ''; try { to = new URL(e.activation.entry.url).pathname; } catch {}
   if (to.startsWith('/heaven')) v.skipTransition();
 });
-if (document.readyState === 'complete') idle(start);
-else addEventListener('load', () => idle(start), { once: true });
+if (document.readyState === 'complete') { idle(start); seen(document.referrer); }
+else addEventListener('load', () => { idle(start); seen(document.referrer); }, { once: true });

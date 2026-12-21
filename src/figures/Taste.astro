@@ -26,9 +26,12 @@ const sugar = ring(-5.4, 0, 4.7, 6, Math.PI / 6) + ring(5.9, 0.3, 4, 5, -Math.PI
 // Where loose lactisole molecules appear, nearest the pocket first: x, y, turn in degrees.
 const free = [[188, 117, 24], [224, 118, -28], [214, 92, 62], [254, 121, 74], [243, 96, -8], [228, 68, 118], [266, 98, 38], [258, 72, -52]].slice(0, FREE);
 const ticks = [0, 25, 50, 75, 100];
+import { getWords } from '../lib/content';
+import { inlineEm } from '../lib/markdoc';
+const w = await getWords();
 ---
 <figure class="fig fig-taste" data-fig="taste">
-  <p class="fig-tag">Illustration. Generated response, illustrative units.</p>
+  <p class="fig-tag">{w.fig3Tag}</p>
   <div class="fig-taste-body">
     <svg class="fig-taste-draw" width="280" height="218" viewBox="0 0 280 218" role="img" aria-label="The sweet-taste receptor drawn in a cell membrane. It has two halves, T1R2 and T1R3. Each has a two-lobed Venus flytrap domain outside the cell, joined by a stalk to seven helices that cross the membrane. A sweet molecule sits between the lobes of T1R2. Lactisole sits in a pocket among the helices of T1R3. An arrow below the membrane stands for the signal passed into the cell.">
       <text x="106" y="14" text-anchor="middle">T1R2</text>
@@ -99,5 +102,5 @@ const ticks = [0, 25, 50, 75, 100];
 
     <p class="fig-say" aria-live="polite">{words(START)}</p>
   </div>
-  <figcaption><b>Fig. 3.</b> The human sweet-taste receptor is a pair of proteins, T1R2 and T1R3. Many sweet molecules bind between the lobes of T1R2. Lactisole lodges among the membrane-spanning helices of T1R3 and makes the receptor respond less. Lactisole is counted in multiples of the amount that halves the response; the curve is a textbook one, not a measurement.</figcaption>
+  <figcaption><b>Fig. 3.</b> <Fragment set:html={inlineEm(w.fig3Caption)} /></figcaption>
 </figure>

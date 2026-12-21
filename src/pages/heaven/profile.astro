@@ -1,19 +1,20 @@
 ---
 // The blog's profile: a short table of facts. Lines with nothing in them are not shown.
 import Machine from '../../heaven/Machine.astro';
-import { getProfile } from '../../lib/content';
-import { size } from '../../heaven/pics';
+import { getBlogWords, getProfile } from '../../lib/content';
+import { picture } from '../../heaven/pics';
 const profile = await getProfile();
-const dim = await size(profile.picture);
+const pic = picture(profile.picture);
+const w = await getBlogWords();
 ---
 <Machine title="profile" section="profile" idle="ready. profile loaded.">
-  <h2>Profile</h2>
-  {profile.picture
-    ? <img class="portrait" src={profile.picture} alt={profile.pictureAlt} width={dim?.width} height={dim?.height} />
+  <h2>{w.profile}</h2>
+  {pic
+    ? <img class="portrait" {...pic} alt={profile.pictureAlt} />
     : <span class="nopic" role="img" aria-label="No picture yet"></span>}
   <dl class="card">
     {profile.rows.map((r) => <Fragment><dt>{r.label}</dt><dd>{r.value}</dd></Fragment>)}
   </dl>
   {profile.about && profile.about.split(/\n{2,}/).map((p) => <p>{p}</p>)}
-  <p class="end">&gt; end of profile. <a href="/">the long version is at the front</a></p>
+  <p class="end">&gt; {w.endProfile} <a href="/">{w.endProfileLink}</a></p>
 </Machine>

@@ -1,10 +1,13 @@
 ---
-// A picture. If scripts/images.mjs has made smaller copies of it, the browser gets to choose one.
+// A picture. If scripts/images.mjs has made smaller copies of it, the browser gets to choose one. A picture from the
+// editor was already made smaller when it was added.
 import manifest from '../generated/images.json';
+import { findPicture } from '../server/files';
 interface Props { src: string | null | undefined; alt?: string | null; sizes?: string; class?: string; eager?: boolean; title?: string | null }
 const { src, alt, sizes = '(max-width: 720px) 100vw, 600px', class: cls, eager = false } = Astro.props;
-const m = src ? (manifest as Record<string, { w: number; h: number; v: [number, string][] }>)[src] : null;
+const p = src ? findPicture(src) : null;
+const m = src && !p?.own ? (manifest as unknown as Record<string, { w: number; h: number; v: [number, string][] }>)[src] : null;
 const srcset = m && m.v.length ? m.v.map(([w, url]) => `${url} ${w}w`).join(', ') : undefined;
-const best = m && m.v.length ? m.v[m.v.length - 1][1] : src;
+const best = m && m.v.length ? m.v[m.v.length - 1]![1] : (p?.src ?? src);
 ---
-{src && <img src={best} srcset={srcset} sizes={srcset ? sizes : undefined} width={m?.w} height={m?.h} alt={alt ?? ''} class={cls} loading={eager ? 'eager' : 'lazy'} decoding="async" />}
+{src && <img src={best} srcset={srcset} sizes={srcset ? sizes : undefined} width={m?.w ?? p?.w ?? undefined} height={m?.h ?? p?.h ?? undefined} alt={alt ?? ''} class={cls} loading={eager ? 'eager' : 'lazy'} decoding="async" />}

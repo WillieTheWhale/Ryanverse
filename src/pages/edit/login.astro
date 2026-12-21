@@ -1,0 +1,25 @@
+---
+import Desk from '../../desk/Desk.astro';
+if (Astro.locals.person) return Astro.redirect('/edit/', 303);
+const no = Astro.url.searchParams.get('no') ?? '';
+const next = Astro.url.searchParams.get('next') ?? '';
+const SAY: Record<string, string> = {
+  wrong: 'That name and password do not go together. Try again.',
+  wait: 'Too many tries. Wait 15 minutes, then try again.',
+  server: 'The server did not answer. Wait a moment and try again.',
+  bye: 'You are signed out.',
+};
+---
+<Desk title="Sign in" small>
+  <h1>Sign in</h1>
+  <p class="dim">For changing this site.</p>
+  {SAY[no] && <p class:list={['say', { bad: no !== 'bye' }]} role="status">{SAY[no]}</p>}
+  <form method="post" action="/api/edit/login">
+    <input type="hidden" name="next" value={next} />
+    <label for="name">Name</label>
+    <input id="name" name="name" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus />
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required />
+    <button class="btn">Sign in</button>
+  </form>
+</Desk>

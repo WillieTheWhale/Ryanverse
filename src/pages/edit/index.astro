@@ -1,0 +1,66 @@
+---
+// Ryan's desk: everything he can change, in the order the site shows it.
+import Desk from '../../desk/Desk.astro';
+import { getAwards, getFinds, getLinks, getPages, getPosts, getPublications, getRoles, getSite, rolesBySection } from '../../lib/content';
+import { content, saves } from '../../server/files';
+import { counts } from '../../server/messages';
+import { numbers } from '../../server/seen';
+const [pages, roles, sections, pubs, awards, posts, links, site, waiting, n, last] = await Promise.all([getPages(), getRoles(), rolesBySection(), getPublications(), getAwards(), getPosts(), getLinks(), getSite(), counts(), numbers(), saves(3)]);
+const hidden = (await (await content()).reader.collections.posts.all()).filter((p) => p.entry.hidden);
+const one = (key: string) => `/keystatic/singleton/${key}`;
+const item = (kind: string, slug: string) => `/keystatic/collection/${kind}/item/${encodeURIComponent(slug)}`;
+const add = (kind: string) => `/keystatic/collection/${kind}/create`;
+const finds = await getFinds();
+const first = Astro.url.searchParams.has('hello');
+const role = (r: (typeof roles)[number]) => `${r.title}${r.place ? `, ${r.place}` : ''}`;
+---
+<Desk title="Your desk" at="/edit/">
+  <h1>{first ? 'You are in' : `Hello, ${Astro.locals.person!.shown}`}</h1>
+  {first
+    ? <p class="say">Your password is saved. From now on, come to <b>{Astro.url.host}/edit</b> and sign in as <b>{Astro.locals.person!.name}</b>. New here? Start with <a href="/edit/help/">How to</a>.</p>
+    : <p class="dim">Pick what you want to change. Press Save when you are done, and it is on the site.</p>}
+
+  <div class="two">
+    <section><h2>Message board</h2>
+      <p>{waiting.pending === 0 ? 'No new messages.' : <b>{waiting.pending === 1 ? '1 new message is waiting for you.' : `${waiting.pending} new messages are waiting for you.`}</b>} <a href="/edit/messages/">{waiting.pending ? 'Read them' : 'See all'}</a></p></section>
+    <section><h2>Visitors</h2>
+      <p>{n.sums[0]!.people} today, {n.sums[1]!.people} in the last 7 days. <a href="/edit/visitors/">See more</a></p></section>
+  </div>
+
+  <h2>Your blog</h2>
+  <p><a class="btn" href={add('posts')}>Write a new post</a></p>
+  <ul class="rows">
+    {posts.slice(0, 6).map((p) => <li><span class="t">{p.title} <small>{p.date}</small></span><a href={item('posts', p.slug)}>Edit</a><a href={p.href} target="_blank">See it</a></li>)}
+    {hidden.map((p) => <li><span class="t">{p.entry.title} <small>hidden</small></span><a href={item('posts', p.slug)}>Edit</a></li>)}
+    {posts.length > 6 && <li><a href="/keystatic/collection/posts">All {posts.length} posts</a></li>}
+    <li><span class="t">Profile <small>your picture and the lines about you</small></span><a href={one('profile')}>Edit</a><a href="/heaven/profile/" target="_blank">See it</a></li>
+    <li><span class="t">Links <small>{links.length} so far</small></span><a href={add('links')}>Add one</a><a href="/keystatic/collection/links">Edit</a><a href="/heaven/links/" target="_blank">See it</a></li>
+    <li><span class="t">Headings and small words <small>on the machine and its little windows</small></span><a href={one('machine')}>Edit</a><a href="/heaven/" target="_blank">See it</a></li>
+  </ul>
+
+  <h2>The main pages</h2>
+  <ul class="rows">
+    <li><span class="t">Home <small>the line under your name, your photo, your bio</small></span><a href={one('home')}>Edit</a><a href="/" target="_blank">See it</a></li>
+    {pages.map((p) => {
+      const mine = roles.filter((r) => r.page === p.slug);
+      return (
+        <li><span class="t">{p.title}</span><a href={item('pages', p.slug)}>Edit the text</a><a href={p.href} target="_blank">See it</a>
+          {p.template === 'text' && <details><summary>The list of roles at the bottom ({mine.length})</summary><ul class="also">{mine.map((r) => <li><a href={item('roles', r.slug)}>{role(r)}</a></li>)}<li><a href={add('roles')}>Add a role</a></li></ul></details>}
+          {p.template === 'writing' && <details><summary>The list of published pieces ({pubs.length})</summary><ul class="also">{pubs.map((x) => <li><a href={item('publications', x.slug)}>{x.title}</a></li>)}<li><a href={add('publications')}>Add a piece</a></li></ul></details>}
+          {p.template === 'cv' && <details><summary>Everything listed on the CV</summary>
+            {sections.map((s) => <><h3>{s.label}</h3><ul class="also">{s.roles.map((r) => <li><a href={item('roles', r.slug)}>{role(r)}</a></li>)}</ul></>)}
+            <h3>Publications</h3><ul class="also">{pubs.map((x) => <li><a href={item('publications', x.slug)}>{x.title}</a></li>)}</ul>
+            <h3>Awards</h3><ul class="also">{awards.map((x) => <li><a href={item('awards', x.slug)}>{x.title}</a></li>)}</ul>
+            <h3>Add something</h3><ul class="also"><li><a href={add('roles')}>A role</a></li><li><a href={add('publications')}>A publication</a></li><li><a href={add('awards')}>An award</a></li></ul>
+          </details>}
+        </li>
+      );
+    })}
+    <li><span class="t">Your name, email and LinkedIn <small>{site.contactEmail ? '' : 'no email is shown yet'}</small></span><a href={one('site')}>Edit</a></li>
+    <li><span class="t">Headings and small words <small>every heading, caption and label that is not in a page's own text</small></span><a href={one('words')}>Edit</a></li>
+    <li><span class="t">Things left in the forest <small>a line or a photo for each of the {finds.length} things in the trees</small></span><a href="/keystatic/collection/finds">Edit</a></li>
+    <li><span class="t">A whole new page</span><a href={add('pages')}>Add one</a></li>
+  </ul>
+
+  {last.length > 0 && <><h2>Last changes</h2><ul class="rows">{last.map((s) => <li><span class="t" style="font-weight:400">{s.label}</span></li>)}</ul><p style="margin-top:12px"><a href="/edit/changes/">Undo something</a></p></>}
+</Desk>

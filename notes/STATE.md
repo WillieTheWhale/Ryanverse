@@ -2,7 +2,7 @@
 
 ## Rules in force
 - Never contact Ryan or anyone. Questions go in QUESTIONS.md.
-- Never publish, buy a domain, or create accounts. No `wrangler login`, no deploy.
+- Do not buy a domain. Deploy only to the owner's Vercel project; accounts and terms are the owner's to accept.
 - Never invent facts about Ryan. Missing facts are marked slots. No posts or lines in his voice.
 - The old site is not used in any way.
 - Node: `source scripts/env.sh` first (Node 24 via nvm; the machine default stays as it was). Blender: `$BLENDER`.
@@ -21,8 +21,8 @@
       Winamp (5 skins), sounds, counter and guest book (D1), walking star, shelves, demo post with its three photos.
       All agents have handed back; their notes are notes/api.md, notes/player.md, prototypes/machine/README.md, src/figures/SOURCES.md.
 - [x] Research figures (src/figures/): on /research/, checked by keyboard at laptop and phone size
-- [x] Editor test: `node scripts/editortest.mjs http://127.0.0.1:4321` (29/29)
-- [x] Production build: `npm run prod` (4330). Default build has no /keystatic and no /dev/ (test pages live in src/devpages/,
+- [x] Editor test (now part of scripts/ryantest.mjs)
+- [x] Production build: `npm run prod` (4330). A build has no /dev/ (test pages live in src/devpages/,
       added under /dev/ on dev servers only). GitHub-mode build checked to the sign-in redirect.
 - [x] Acceptance script `scripts/accept.mjs`, accessibility script `scripts/a11y.mjs`, screenshot script `scripts/screens.mjs`
 - [x] Fresh-agent reviews (notes/review/<name>/REPORT.md): visitor, design, accessibility, fact check. The quick fixes
@@ -30,13 +30,17 @@
 - [x] Ryan's LinkedIn profile photo on the home page (content/home.mdoc; original under assets/source/shipped/front/headshot/)
 - [x] Pushed to https://github.com/WillieTheWhale/Ryanverse (public). The history there is 20 commits, one per part of
       the work. The first, shorter history is kept only on the build machine (branch `local-history`).
-- [x] GitHub Pages preview: https://williethewhale.github.io/Ryanverse/ from the gh-pages branch
-      (`npm run build && npm run pages && sh scripts/pages-publish.sh`). No counter or guest book there; noindex.
-- [ ] Not done: Cloudflare deploy, a domain, a full screenshot set (screenshots/pages/), tests on a real phone and in Firefox.
+- [x] GitHub Pages preview: https://williethewhale.github.io/Ryanverse/ from the gh-pages branch, noindex. To become a redirect.
+- [x] 21 Dec 2026: the blue box on the home page is harder to spot (`--door` in tokens.css, src/forest/door.ts).
+- [x] 21 Dec 2026: backend for Vercel: login, desk at /edit/, editor for every text, undo, message board, visitor numbers
+      (src/server/, src/desk/, src/pages/edit/; notes/api.md). Replaces the Cloudflare Worker, D1 and the token page.
+- [x] 21 Dec 2026: live at https://ryan-parsaee.vercel.app (Vercel project `ryan-parsaee`, Turso database `ryan-parsaee`, both on
+      free plans). The whole of ryantest ran against it once, then the database was emptied. Do not run it there again:
+      it writes into the site.
+- [ ] Not done: a domain, tests on a real phone and in Firefox.
 
 ## Things learned the hard way
 - `trailingSlash: 'ignore'`: the editor's own requests (/api/keystatic/...) have no slash. Site links still end in one.
-- `scripts/content-watch.mjs` makes the dev server notice a page or post the editor has just added or removed.
 - The editor keeps a picture chosen in a post block in `<folder>/<post-slug>/<file>`, and on save it drops any picture value
   that is not there. That is why stickers and buttons are chosen from a shelf by name (`shelf="..."`, lists in
   src/heaven/stickers.json and buttons.json) and why a post's photos live in public/heaven/photos/<post-slug>/.
@@ -48,7 +52,12 @@
 - `body{display:grid;place-items:center}` centres the machine. In the plain version the body becomes a block, and
   `place-items` must be reset too, or Chromium sizes the page to its contents (it was 448 px wide on a 390 px phone).
 - `astro preview` binds to whatever "localhost" resolves to; the script pins it to 127.0.0.1.
-- The editor is built in only in edit mode or with PUBLIC_KEYSTATIC_STORAGE=github (astro.config.mjs).
+- The editor's style system rejects `calc()`; a Vite plugin turns its `100vh` into `100%` so that the bar fits above it.
+- Node runs the TypeScript in src/server/ directly for the scripts: no parameter properties, no enums, imports with `.ts`.
+- Under the Node adapter `Astro.url` falls back to localhost unless `security.allowedDomains` names the host.
+- `vercel build` writes over `dist/`; a local server started before it then lacks its files. Run `npm run build` again.
+- `vercel cache invalidate --tag site` shows the old page once more; a save uses the immediate kind.
+- After deleting an entry the editor logs React error 520 and recovers by itself.
 
 ## How the blog is put together
 - `src/heaven/Machine.astro` is the layout of every /heaven page: the frame (rendered picture cut into slices,
@@ -63,7 +72,7 @@
   for tests. The LR key that switched to it was removed on 19 Dec 2026 at the owner's request, from the page, the phone's
   menu and the rendered frame, and nothing is stored about it any more.
 - Tests (README.md has the table): `scripts/accept.mjs`, `scripts/a11y.mjs`, `scripts/heaven/blogtest.mjs [--webkit]`, `scripts/doortest.mjs`
-  against the preview on 4330; `scripts/editortest.mjs` against 4321; `scripts/apitest.mjs` against a Cloudflare-mode dev server on 4320.
+  against the preview on 4330; `scripts/ryantest.mjs` and `scripts/apitest.mjs` start their own server and database.
   `scripts/heaven/probe.mjs <url>` lists failed requests.
 
 ## Asset logs
@@ -72,5 +81,4 @@
 
 ## Servers started by the lead (stop by pid when done)
 - static: `python3 -I -m http.server 4500` from the repo root
-- Astro dev in edit mode on 4321 (`npx astro dev stop`)
 - production preview on 4330 (`npx astro preview stop`)

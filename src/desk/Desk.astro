@@ -1,0 +1,31 @@
+---
+// The frame of every page of the desk.
+import './desk.css';
+import { counts } from '../server/messages';
+interface Props { title: string; at?: string; small?: boolean }
+const { title, at, small = false } = Astro.props;
+const person = Astro.locals.person;
+const waiting = person ? (await counts()).pending : 0;
+const TABS = [['/edit/', 'Your desk'], ['/edit/messages/', 'Message board'], ['/edit/visitors/', 'Visitors'], ['/edit/changes/', 'Undo'], ['/edit/help/', 'How to']] as const;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>{title}</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+{person && (
+  <header class="bar"><nav aria-label="Desk">
+    {TABS.map(([href, label]) => <a href={href} aria-current={at === href ? 'page' : undefined}>{label}{href === '/edit/messages/' && waiting > 0 && <span class="n">{waiting}<span class="vh"> waiting</span></span>}</a>)}
+    <a href="/" target="_blank">See the site</a>
+    <form method="post" action="/api/edit/logout"><button>Sign out</button></form>
+  </nav></header>
+)}
+<main class:list={{ small }}><slot /></main>
+</body>
+</html>
+<style is:global>.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}</style>

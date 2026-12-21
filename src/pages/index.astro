@@ -3,14 +3,14 @@ import Front from '../layouts/Front.astro';
 import Markdoc from '../components/Markdoc.astro';
 import Pic from '../components/Pic.astro';
 import Pieces from '../components/Pieces.astro';
-import { getHome, getPages, getPublications, getSite } from '../lib/content';
+import { getHome, getPages, getPublications, getSite, getWords } from '../lib/content';
 import { frontConfig, transform } from '../lib/markdoc';
 
-const [home, pages, pubs, site] = await Promise.all([getHome(), getPages(), getPublications(), getSite()]);
+const [home, pages, pubs, site, w] = await Promise.all([getHome(), getPages(), getPublications(), getSite(), getWords()]);
 const bio = transform(home.bio.node, frontConfig);
 const panels = (home.panels ?? []).map((slug) => pages.find((p) => p.slug === slug)).filter((p) => !!p);
 const groups = [...new Set(panels.map((p) => p!.group).filter(Boolean))];
-const panelsLabel = groups.length === 1 ? groups[0] : 'Activities';
+const panelsLabel = groups.length === 1 ? groups[0] : w.activities;
 const writing = pages.find((p) => p.template === 'writing');
 const latest = pubs.slice(0, Math.max(0, home.writingCount ?? 2));
 ---
@@ -40,7 +40,7 @@ const latest = pubs.slice(0, Math.max(0, home.writingCount ?? 2));
     <section aria-labelledby="h-writing">
       <h2 id="h-writing">{writing?.title ?? 'Writing'}</h2>
       <Pieces items={latest} />
-      {writing && pubs.length > latest.length && <p><a href={writing.href}>All writing</a></p>}
+      {writing && pubs.length > latest.length && <p><a href={writing.href}>{w.allWriting}</a></p>}
     </section>
   )}
 </Front>

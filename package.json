@@ -8,27 +8,28 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "edit": "SITE_MODE=edit astro dev",
     "images": "node scripts/images.mjs",
-    "db:migrate:local": "WRANGLER_SEND_METRICS=false wrangler d1 migrations apply DB --local --config migrations/wrangler.d1-local.jsonc --persist-to .cloudflare/state",
     "build": "node scripts/images.mjs && astro build",
     "preview": "astro preview --port 4330 --host 127.0.0.1",
-    "prod": "npm run db:migrate:local && npm run build && npm run preview",
-    "deploy": "npm run build && cf deploy --prebuilt",
-    "pages": "node scripts/pages.mjs",
-    "check": "tsc --noEmit"
+    "prod": "npm run build && npm run preview",
+    "invite": "node scripts/invite.mjs",
+    "check": "tsc --noEmit",
+    "backup": "node scripts/backup.mjs",
+    "pages": "node scripts/pages.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "15.0.0",
+    "98.css": "^0.1.21",
+    "@astrojs/node": "^11.2.2",
     "@astrojs/react": "^7.1.10",
-    "@astrojs/sitemap": "^3.7.8",
+    "@astrojs/vercel": "^12.0.3",
     "@fontsource/michroma": "^5.3.1",
     "@fontsource/stix-two-text": "^5.3.1",
-    "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.10",
+    "@libsql/client": "^0.18.0",
     "@markdoc/markdoc": "^0.7.0",
-    "98.css": "^0.1.21",
+    "@vercel/functions": "^4.0.7",
     "astro": "^7.5.2",
+    "pdfkit": "^0.21.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0",
@@ -40,11 +41,8 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
     "axe-core": "^4.14.1",
-    "cf": "1.2.0",
-    "pdfkit": "^0.21.0",
     "playwright": "^1.66.1",
     "sharp": "^0.35.6",
-    "typescript": "^7.1.2",
-    "wrangler": "4.176.0"
+    "typescript": "^7.1.2"
   }
 }

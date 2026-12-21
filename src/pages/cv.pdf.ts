@@ -1,26 +1,25 @@
 // The CV as a PDF, made from the same files as the CV page.
 import type { APIRoute } from 'astro';
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import PDFDocument from 'pdfkit';
-import { getAwards, getPublications, getSite, rolesBySection, KINDS } from '../lib/content';
+import regular from '@fontsource/stix-two-text/files/stix-two-text-latin-400-normal.woff?inline';
+import italic from '@fontsource/stix-two-text/files/stix-two-text-latin-400-italic.woff?inline';
+import semibold from '@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff?inline';
+import { getAwards, getPublications, getSite, getWords, rolesBySection, KINDS } from '../lib/content';
 import { fullDate, monthYear, range } from '../lib/dates';
 import { plain } from '../lib/markdoc';
 
-export const prerender = true;
-
-const require = createRequire(import.meta.url);
-const font = (file: string) => readFileSync(require.resolve(`@fontsource/stix-two-text/files/stix-two-text-latin-${file}.woff`));
+/** The typefaces travel inside this file (as data: addresses), so the server needs no font files beside it. */
+const font = (address: string) => Buffer.from(address.slice(address.indexOf(',') + 1), 'base64');
 
 export const GET: APIRoute = async ({ site: siteUrl }) => {
-  const [site, sections, pubs, awards] = await Promise.all([getSite(), rolesBySection(), getPublications(), getAwards()]);
-  const doc = new PDFDocument({ size: 'LETTER', margins: { top: 54, bottom: 50, left: 66, right: 66 }, info: { Title: `${site.name}: curriculum vitae`, Author: site.name }, lang: 'en-US', tagged: false });
+  const [site, sections, pubs, awards, w] = await Promise.all([getSite(), rolesBySection(), getPublications(), getAwards(), getWords()]);
+  const doc = new PDFDocument({ size: 'LETTER', margins: { top: 54, bottom: 50, left: 66, right: 66 }, info: { Title: `${site.name}: curriculum vitae`, Author: site.name }, lang: 'en-US', tagged: false, font: null as unknown as string });
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((resolve) => doc.on('end', () => resolve(Buffer.concat(chunks))));
-  doc.registerFont('r', font('400-normal'));
-  doc.registerFont('i', font('400-italic'));
-  doc.registerFont('b', font('600-normal'));
+  doc.registerFont('r', font(regular));
+  doc.registerFont('i', font(italic));
+  doc.registerFont('b', font(semibold));
 
   const INK = '#292B2B', INK2 = '#5A5C5C', RULE = '#C9C9C6';
   const L = doc.page.margins.left, W = doc.page.width - L - doc.page.margins.right, COL = 104, GAP = 12;
@@ -30,7 +29,7 @@ export const GET: APIRoute = async ({ site: siteUrl }) => {
   doc.font('r').fontSize(23).fillColor(INK).text(site.name, L, doc.y);
   const real = siteUrl && !siteUrl.hostname.endsWith('.invalid') ? siteUrl.href.replace(/^https?:\/\//, '').replace(/\/$/, '') : '';
   const contact = [site.contactEmail, real, site.linkedin ? site.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : ''].filter(Boolean).join('   ·   ');
-  doc.moveDown(0.15).fontSize(10).fillColor(INK2).text(contact || 'Curriculum vitae');
+  doc.moveDown(0.15).fontSize(10).fillColor(INK2).text(contact || w.cvLine);
 
   const heading = (label: string) => {
     room(46);
@@ -59,18 +58,18 @@ export const GET: APIRoute = async ({ site: siteUrl }) => {
     for (const r of s.roles) row(range(r.start, r.end, r.current), r.title, r.place ? `, ${r.place}` : '', plain(r.description) || undefined);
   }
   if (pubs.length) {
-    heading('Publications');
+    heading(w.cvPublications);
     for (const p of pubs) {
       const where = [p.venue, p.dateLabel || fullDate(p.date)].filter(Boolean).join(', ') + (p.details ? `. ${p.details}` : p.kind === 'abstract' ? `. ${KINDS[p.kind]}` : '');
       row(String(new Date(p.date + 'T00:00:00Z').getUTCFullYear()), '', p.title, [where, p.authors].filter(Boolean).join('\n'), p.url || undefined);
     }
   }
   if (awards.length) {
-    heading('Awards');
+    heading(w.cvAwards);
     for (const a of awards) row(monthYear(a.date), '', a.title + (a.place ? `, ${a.place}` : '') + (a.description ? ` · ${plain(a.description).replace(/\.$/, '')}` : ''), undefined, a.url || undefined);
   }
   if (site.languages) {
-    heading('Languages');
+    heading(w.cvLanguages);
     doc.font('r').fontSize(10.4).fillColor(INK).text(site.languages, L, doc.y, { width: W });
   }
   doc.end();

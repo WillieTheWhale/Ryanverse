@@ -1,0 +1,60 @@
+---
+import Desk from '../../desk/Desk.astro';
+import { numbers } from '../../server/seen';
+const n = await numbers();
+const day = (d: string, o: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' }) => new Intl.DateTimeFormat('en-US', { ...o, timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
+const people = (k: number) => `${k} ${k === 1 ? 'person' : 'people'}`, pages = (k: number) => `${k} ${k === 1 ? 'page' : 'pages'} opened`;
+const max = Math.max(4, ...n.days.map((d) => d.people));
+const step = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 5000].find((s) => max / s <= 4) ?? 10000, top = Math.ceil(max / step) * step;
+const W = 850, H = 200, L = 34, slot = (W - L) / 30, w = Math.min(18, slot - 2);
+const y = (v: number) => H - (v / top) * (H - 12);
+const bar = (x: number, v: number) => { const t = y(v), r = Math.min(4, H - t); return `M${x} ${H}V${t + r}q0 ${-r} ${r} ${-r}h${w - 2 * r}q${r} 0 ${r} ${r}V${H}z`; };
+---
+<Desk title="Visitors" at="/edit/visitors/">
+  <h1>Visitors</h1>
+  <p class="dim">Everyone who opened a page of your site, the blog included. Robots and your own visits while signed in are left out.</p>
+  <ul class="sums">{n.sums.map((s) => <li>{s.label}<b>{s.people.toLocaleString('en-US')}</b><small>{s.people === 1 ? 'person' : 'people'}, {pages(s.views)}</small></li>)}</ul>
+  <p><small>Someone who comes back on another day is counted again that day.</small></p>
+
+  <h2>People per day, last 30 days</h2>
+  <div class="chart" id="chart">
+    <svg viewBox={`0 0 ${W} ${H + 26}`} role="img" aria-label={`People per day over the last 30 days. The table below has the numbers.`}>
+      {Array.from({ length: top / step + 1 }, (_, i) => i * step).map((v) => <><line x1={L} x2={W} y1={y(v)} y2={y(v)} stroke={v ? '#E4E4E2' : '#8A8C8C'} /><text x={L - 8} y={y(v) + 4} text-anchor="end">{v}</text></>)}
+      {n.days.map((d, i) => (
+        <g data-tip={`${day(d.day, { weekday: 'short', month: 'short', day: 'numeric' })}: ${people(d.people)}, ${pages(d.views)}`}>
+          {d.people > 0 && <path class="bar1" d={bar(L + i * slot + (slot - w) / 2, d.people)} />}
+          <rect class="hit" x={L + i * slot} y="0" width={slot} height={H} />
+          {(29 - i) % 7 === 0 && <text x={L + (i + .5) * slot} y={H + 20} text-anchor="middle">{day(d.day)}</text>}
+        </g>
+      ))}
+    </svg>
+    <div class="tip" id="tip" hidden></div>
+  </div>
+  <details style="margin-top:10px"><summary>The same as a table</summary>
+    <table><thead><tr><th>Day</th><th class="num">People</th><th class="num">Pages opened</th></tr></thead>
+      <tbody>{[...n.days].reverse().map((d) => <tr><td>{day(d.day, { weekday: 'long', month: 'long', day: 'numeric' })}</td><td class="num">{d.people}</td><td class="num">{d.views}</td></tr>)}</tbody></table>
+  </details>
+
+  <h2>Pages they opened, last 30 days</h2>
+  {n.pages.length ? <table><tbody>{n.pages.map((p) => <tr><td><a href={p.path} target="_blank">{p.name}</a></td><td class="num">{p.n}</td></tr>)}</tbody></table> : <p>No visits yet.</p>}
+  <div class="two">
+    <section><h2>Where they came from</h2>
+      {n.from.length ? <table><tbody>{n.from.map((p) => <tr><td>{p.name}</td><td class="num">{p.n}</td></tr>)}</tbody></table> : <p>No links from other sites yet. People who type the address or tap it in a text message have no "from".</p>}</section>
+    <section><h2>Countries</h2>
+      {n.countries.length ? <table><tbody>{n.countries.map((p) => <tr><td>{p.name}</td><td class="num">{p.n}</td></tr>)}</tbody></table> : <p>Nothing yet.</p>}</section>
+  </div>
+</Desk>
+<script>
+  const chart = document.getElementById('chart')!, tip = document.getElementById('tip')!;
+  const hide = () => { tip.hidden = true; };
+  chart.addEventListener('pointerover', (e) => {
+    const g = (e.target as Element).closest<SVGGElement>('g[data-tip]');
+    if (!g) return hide();
+    const box = chart.getBoundingClientRect(), r = g.querySelector('.hit')!.getBoundingClientRect(), b = g.querySelector('.bar1')?.getBoundingClientRect();
+    tip.textContent = g.dataset.tip!; tip.hidden = false;
+    const half = tip.offsetWidth / 2;
+    tip.style.left = Math.min(Math.max(r.left + r.width / 2 - box.left, half), box.width - half) + 'px';
+    tip.style.top = (b ? b.top : r.bottom) - box.top - 8 + 'px';
+  });
+  chart.addEventListener('pointerleave', hide);
+</script>

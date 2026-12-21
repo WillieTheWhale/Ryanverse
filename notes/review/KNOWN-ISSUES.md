@@ -85,7 +85,7 @@ were not kept in the repository). This page lists what was fixed afterwards and 
   accessibility review (the blog's own test covers scripting off and the windows).
 - One run of the blog test in WebKit gave 104 of 106; the next runs gave 106 of 106 and the failure was not found.
 
-## The GitHub Pages preview
+## The first copy on GitHub Pages
 
-- The visit counter and the guest book do not run there (GitHub Pages has no server code).
-- It asks search engines not to list it.
+- It has no login, counter or guest book (GitHub Pages has no server code), and nothing Ryan changes shows there. It is to
+  become a redirect to the real address.

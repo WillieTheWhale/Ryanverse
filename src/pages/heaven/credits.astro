@@ -2,7 +2,9 @@
 // Where every part of the blog came from. Made from the logs in assets/ (see src/lib/credits.ts).
 import Machine from '../../heaven/Machine.astro';
 import Gif from '../../heaven/blocks/Gif.astro';
+import { getBlogWords } from '../../lib/content';
 import { getCredits, isBlog, firstUrl } from '../../lib/credits';
+const w = await getBlogWords();
 const all = getCredits().filter(isBlog);
 const GROUPS: [string, RegExp][] = [
   ['The machine and its star', /heaven\/(frame|machine|star)|src\/heaven\/frame/],
@@ -18,9 +20,9 @@ const groups = [...GROUPS.map(([name, re]) => ({ name, rows: all.filter((c) => r
 const short = (file: string) => file.replace(/^public\/heaven\//, '').replace(/^public\//, '');
 ---
 <Machine title="credits" section="credits" idle={`ready. ${all.length} parts accounted for.`}>
-  <h2>Credits</h2>
+  <h2>{w.credits}</h2>
   <Gif name="under-construction" side="inline" />
-  <p>This machine was assembled from parts. Some were made for it; most were found, and belong to the people who made them. Each one is listed here with where it came from. If something of yours is here and you would like it gone, say so and it goes.</p>
+  <p>{w.creditsText}</p>
   <h3>Software</h3>
   <dl class="credits">
     <dt>98.css</dt><dd>The Windows 98 look of the small windows. <a href="https://github.com/jdan/98.css">Jordan Scales</a>.</dd><dd class="lic">Licence: MIT</dd>

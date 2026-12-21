@@ -3,7 +3,10 @@
 // The blog keeps its own list at /heaven/credits/; this page does not link to it (the blog is hidden).
 import Front from '../layouts/Front.astro';
 import { getCredits, isBlog, firstUrl } from '../lib/credits';
-import { getPages } from '../lib/content';
+import { getPages, getWords } from '../lib/content';
+import { inlineEm } from '../lib/markdoc';
+const w = await getWords();
+const forestText = inlineEm(w.creditsForestText).replace('three.js', '<a href="https://threejs.org/">three.js</a>');
 const all = getCredits().filter((c) => !isBlog(c));
 const pictures = all.filter((c) => c.file.startsWith('public/images/'));
 const forest = all.filter((c) => c.file.startsWith('public/forest/'));
@@ -14,12 +17,12 @@ const pageOf = (file: string) => { const slug = /pages\/([^/]+)\//.exec(file)?.[
 const name = (file: string) => file.replace(/^public\/(forest\/data\/|images\/)?/, '').replace(/\.t\*\.pts/g, '').replace(/\.t[0-9]\.pts/g, '').split(', ').filter((v, i, a) => a.indexOf(v) === i).join(', ');
 ---
 <Front title="Credits" description="Where the pictures, models and typefaces on this site came from." current="/credits/">
-  <h1>Credits</h1>
-  <p class="sub">What this site is made of, and who made it.</p>
+  <h1>{w.creditsTitle}</h1>
+  <p class="sub">{w.creditsSub}</p>
 
   <section aria-labelledby="c-pictures">
-    <h2 id="c-pictures">Photographs</h2>
-    <p>The photographs on the pages are stand-ins until Ryan's own replace them.</p>
+    <h2 id="c-pictures">{w.creditsPictures}</h2>
+    <p>{w.creditsPicturesText}</p>
     <ul class="credit">
       {pictures.map((c) => (
         <li><span class="t">{pageOf(c.file)} page</span>: {firstUrl(c.source) ? <a href={firstUrl(c.source)}>photograph</a> : 'photograph'} by {c.author}. <span class="more">{c.license}</span></li>
@@ -28,8 +31,8 @@ const name = (file: string) => file.replace(/^public\/(forest\/data\/|images\/)?
   </section>
 
   <section aria-labelledby="c-forest">
-    <h2 id="c-forest">The forest</h2>
-    <p>The trees are points: scanned and modelled plants, sampled and re-coloured for this site, and drawn in the browser with <a href="https://threejs.org/">three.js</a> (MIT licence).</p>
+    <h2 id="c-forest">{w.creditsForest}</h2>
+    <p set:html={forestText} />
     <ul class="credit">
       {forest.filter((c) => !made(c)).map((c) => (
         <li><span class="t">{c.use.split(':')[0].replace(/^./, (m) => m.toUpperCase())}</span>: {firstUrl(c.source) ? <a href={firstUrl(c.source)}>{/stanford/i.test(c.source) ? 'the scan “Lucy”' : 'model'}</a> : 'model'} by {/stanford/i.test(c.author) ? 'the' : ''} {c.author}. <span class="more">{/stanford/i.test(c.author) ? 'Used under the terms of the Stanford 3D Scanning Repository, for non-commercial use, with thanks.' : c.license}</span></li>

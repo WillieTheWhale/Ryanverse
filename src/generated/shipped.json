@@ -1,0 +1,77 @@
+{
+ "public/heaven/photos/demo-everything-a-post-can-do/cd-player-on-the-bed.jpg": [
+  "8928f725c41b4ec2a5b06a3895e0b2bcbbf7243f",
+  640,
+  480
+ ],
+ "public/heaven/photos/demo-everything-a-post-can-do/desk-at-night.jpg": [
+  "36b48bb7155e318204b8ee3e9ba84bcaa9167415",
+  640,
+  480
+ ],
+ "public/heaven/photos/demo-everything-a-post-can-do/tape-player-on-the-windowsill.jpg": [
+  "d31af4ed8506706c88d4a375cf38d1184ebacd25",
+  640,
+  480
+ ],
+ "public/heaven/stickers/cd.webp": [
+  "8e3a894717d6e1fe4ceb6181045076b14dc882ec",
+  480,
+  476
+ ],
+ "public/heaven/stickers/chrome-blob.webp": [
+  "2c10d4f84c290d80634a72ccebf3dea9bd61930f",
+  438,
+  480
+ ],
+ "public/heaven/stickers/chrome-star.webp": [
+  "b9327b5c39f7feefdf513a1d90bec2f5c0f8214b",
+  472,
+  480
+ ],
+ "public/heaven/stickers/foil-star.webp": [
+  "a33e5bbf7de8b28f3bd77ebaf071b2c604d24026",
+  467,
+  480
+ ],
+ "public/heaven/stickers/tape-player.webp": [
+  "2641dddfcb26db6ce57b9446ef95199718d9b180",
+  366,
+  480
+ ],
+ "public/heaven/stickers/wings.webp": [
+  "b7bb5a5cba13862a23c8f9d43662e61b693ed870",
+  480,
+  204
+ ],
+ "public/images/home/headshot.jpg": [
+  "058ec56749b3e41733fc5d3150412de95b46c323",
+  800,
+  1000
+ ],
+ "public/images/pages/advocacy/picture/image.jpg": [
+  "0fd3579893af6d9e43380de6f994efb500be57e4",
+  1333,
+  2000
+ ],
+ "public/images/pages/medicine/picture/image.jpg": [
+  "4dbbf108bd821b4632db72382f80a566e46783a8",
+  2000,
+  1332
+ ],
+ "public/images/pages/research/picture/image.jpg": [
+  "50c40ccfa7680237ee9506844d9495952ac2e49e",
+  2000,
+  1430
+ ],
+ "public/images/pages/urc/picture/image.jpg": [
+  "e61fccf302b84fc18e7cc5a7e4c0be0725aa3f7a",
+  2000,
+  1123
+ ],
+ "public/images/pages/writing/picture/image.jpg": [
+  "c51fbb7df27d7d44020f5d88c8a9e39c430d5814",
+  2000,
+  1333
+ ]
+}

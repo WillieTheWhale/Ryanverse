@@ -38,11 +38,9 @@ async function ask(method: 'GET' | 'POST'): Promise<number | null> {
 
 /**
  * Counts this visit if the session has not been counted yet, and gives the number of visits so far.
- * null: there is no counter here (the editing server has no API), or it could not be reached. Never throws.
+ * null: the counter could not be reached. Never throws.
  */
 export async function countVisit(): Promise<number | null> {
-  // A copy on a host with no server code (GitHub Pages; scripts/pages.mjs marks it <html data-static>) has no counter to ask.
-  if (document.documentElement.hasAttribute('data-static')) return null;
   asking ??= (async () => {
     const first = !counted();
     const count = await ask(first ? 'POST' : 'GET');

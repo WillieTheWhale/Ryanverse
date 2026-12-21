@@ -5,19 +5,23 @@
 import { openWindow } from './windows';
 import { go } from './nav';
 
+/** What the windows say. Ryan can change it in the editor ("Headings and small words (blog)"); Machine.astro passes it on. */
+const said = (): Record<string, string> => { try { return JSON.parse(document.getElementById('window-words')!.textContent!); } catch { return {}; } };
+
 /** URGENT: one message is always waiting. */
 export function urgent(opener: Element | null) {
+  const w = said();
   openWindow({
     id: 'urgent',
     title: 'Urgent',
     kind: 'warning',
     opener,
     icon: '/heaven/ui/icons/mailbox-world-16.png',
-    text: '1 urgent message is waiting.',
+    text: w.urgent,
     stubborn: 'This window cannot be closed until the message has been read.\n\n(It can. Press the X again.)',
     buttons: [
-      { label: 'Read it', reply: 'The message reads:\n\n"Nothing is urgent."' },
-      { label: 'Later', reply: 'It will still be urgent later.\nThat is how urgent works.' },
+      { label: w.urgentRead, reply: w.urgentReply },
+      { label: w.urgentLater, reply: w.urgentLaterReply },
     ],
     onClose: () => document.querySelector('.urgent')?.classList.add('seen'),
   });
@@ -25,16 +29,17 @@ export function urgent(opener: Element | null) {
 
 /** The "Netscape Now!" button in the tray. */
 export function netscape(opener: Element | null) {
+  const w = said();
   openWindow({
     id: 'netscape',
     title: 'Netscape Now!',
     kind: 'question',
     opener,
     icon: '/heaven/ui/icons/world-16.png',
-    text: 'This page is best viewed with Netscape Navigator 4.0.\n\nDownload it now? (12 MB, about 56 minutes at 28.8 kbps)',
+    text: w.netscape,
     buttons: [
-      { label: 'Yes', reply: 'Download complete.\nNothing was downloaded.' },
-      { label: 'No', reply: 'Understood. The page will be viewed with whatever you have.' },
+      { label: 'Yes', reply: w.netscapeYes },
+      { label: 'No', reply: w.netscapeNo },
     ],
   });
 }
@@ -56,16 +61,11 @@ export function readme() {
   if (!slot || slot.height < 124 || slot.width < 240) return;
   const text = document.createElement('pre');
   text.className = 'np';
-  text.textContent = [
-    'six keys. one screen.',
-    'ENTER reads on.',
-    'snd stops the clicks.',
-    'EXIT is the way out. always.',
-    'the rest is decoration.',
-  ].join('\n');
+  const w = said();
+  text.textContent = w.notepad ?? '';
   openWindow({
     id: 'readme',
-    title: 'heaven.txt - Notepad',
+    title: w.notepadTitle,
     icon: '/heaven/ui/icons/notepad-16.png',
     node: text,
     width: 232,

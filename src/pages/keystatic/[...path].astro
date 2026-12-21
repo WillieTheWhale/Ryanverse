@@ -1,0 +1,28 @@
+---
+// The editor. Only for people who are signed in (src/middleware.ts).
+import Editor from '../../desk/Editor';
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Edit the site</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+<nav class="back" aria-label="Desk"><a href="/edit/">&larr; Back to your desk</a> <a href="/edit/help/" target="_blank">How to</a> <span>Saved changes show on the site at once.</span></nav>
+<div class="room"><Editor client:only="react" /></div>
+</body>
+</html>
+<style is:global>
+  html, body { margin: 0; height: 100%; }
+  .back { position: fixed; inset: 0 0 auto 0; height: 40px; z-index: 50; display: flex; align-items: center; gap: 22px; padding: 0 18px; background: #292B2B; color: #C9C9C6; font: 14px/1 system-ui, sans-serif; box-sizing: border-box; white-space: nowrap; }
+  .back a { color: #fff; } .back span { margin-left: auto; }
+  /* the editor asks for 100% of what holds it (astro.config.mjs), so everything around it has to have a height */
+  .room { position: fixed; inset: 40px 0 0 0; overflow: hidden; }
+  .room > astro-island { display: block; height: 100%; }
+  .room .kui-theme { height: 100%; }
+  @media (max-width: 640px) { .back span { display: none; } }
+</style>

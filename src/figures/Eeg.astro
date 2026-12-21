@@ -4,9 +4,12 @@ import { bands, raw, viewBox, CUT, SECONDS } from './model/eeg';
 const cutAt = ((CUT / 100) * SECONDS).toFixed(2);
 const ticks = Array.from({ length: SECONDS * 10 + 1 }, (_, i) => i);
 const pct = (i: number) => `${(i / (SECONDS * 10)) * 100}%`;
+import { getWords } from '../lib/content';
+import { inlineEm } from '../lib/markdoc';
+const w = await getWords();
 ---
 <figure class="fig fig-eeg" data-fig="eeg">
-  <p class="fig-tag">Illustration. Generated signal, not a recording.</p>
+  <p class="fig-tag">{w.fig2Tag}</p>
   <div class="fig-eeg-body" style={`--p:${CUT}`} data-cut={CUT} data-seconds={SECONDS}>
     <ol class="fig-eeg-keys" aria-label="The five bands, slowest first">
       {bands.map((b) => <li><i>{b.sym}</i> {b.id}<span>{b.range}</span></li>)}
@@ -33,5 +36,5 @@ const pct = (i: number) => `${(i / (SECONDS * 10)) * 100}%`;
     </svg>
   </div>
   <p class="fig-say" aria-live="polite">Separated into bands up to {cutAt}&nbsp;s. Raw&nbsp;from&nbsp;there&nbsp;to&nbsp;{SECONDS}&nbsp;s.</p>
-  <figcaption><b>Fig. 2.</b> A brain-wave trace and the five frequency bands it is conventionally divided into. The trace is generated: it is the sum of the five bands and a little noise, all drawn at one vertical scale. Band limits follow clinical convention and differ slightly between authors.</figcaption>
+  <figcaption><b>Fig. 2.</b> <Fragment set:html={inlineEm(w.fig2Caption)} /></figcaption>
 </figure>

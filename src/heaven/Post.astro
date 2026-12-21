@@ -2,7 +2,7 @@
 // One post, drawn on the screen: stamp, title, mood and song, the text with its loud blocks.
 import Markdoc from '../components/Markdoc.astro';
 import { heavenConfig, transform } from '../lib/markdoc';
-import type { Post } from '../lib/content';
+import { getBlogWords, type Post } from '../lib/content';
 import Sticker from './blocks/Sticker.astro';
 import Photo from './blocks/Photo.astro';
 import Gif from './blocks/Gif.astro';
@@ -16,6 +16,7 @@ interface Props { post: Post; older?: Post | null; newer?: Post | null }
 const { post, older, newer } = Astro.props;
 const body = transform(post.body.node, heavenConfig);
 const components = { Sticker, Photo, Gif, Marquee, Popup, Dialog, Button88, Rainbow };
+const w = await getBlogWords();
 const date = post.date ?? '';
 ---
 <article class="post" id="post">
@@ -31,7 +32,7 @@ const date = post.date ?? '';
   </header>
   <Markdoc node={body} components={components} />
 </article>
-<p class="end">&gt; end of post <a href="#post">[top]</a></p>
+<p class="end">&gt; {w.endPost} <a href="#post">[top]</a></p>
 {(older || newer) && (
   <ul class="turn">
     {older && <li><a href={older.href} data-enter>&lt; before: {older.title}</a></li>}

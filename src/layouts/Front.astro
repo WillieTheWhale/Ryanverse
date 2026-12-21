@@ -7,11 +7,11 @@ import r600 from '@fontsource/stix-two-text/files/stix-two-text-latin-600-normal
 import Menu from '../components/Menu.astro';
 import Contact from '../components/Contact.astro';
 import Pic from '../components/Pic.astro';
-import { getSite, getFinds } from '../lib/content';
+import { getSite, getFinds, getWords } from '../lib/content';
 import { placeFor, stillFor, FIND_AT, FIND_NAMES } from '../forest/places';
 interface Props { title?: string; description?: string; current: string; place?: string; door?: boolean; noindex?: boolean; bare?: boolean }
 const { title, description, current, place, door = false, noindex = false, bare = false } = Astro.props;
-const site = await getSite();
+const [site, w] = await Promise.all([getSite(), getWords()]);
 const fullTitle = title ? `${title} · ${site.name}` : site.name;
 const desc = description || site.description || '';
 const where = placeFor(place ?? current);
@@ -58,7 +58,7 @@ const person = { '@context': 'https://schema.org', '@type': 'Person', name: site
       </picture>
     </div>
     {door && (
-      <a id="door" href="/heaven/" class:list={{ say: bare }}><span class="box" aria-hidden="true"></span><span class="lbl">&lt; heaven!</span></a>
+      <a id="door" href="/heaven/" class:list={{ say: bare }}><span class="box" aria-hidden="true"></span><span class="lbl">{w.door}</span></a>
     )}
     {bare ? <main id="main" class="lost"><slot /></main> : (
       <div id="sheet">

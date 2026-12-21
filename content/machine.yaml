@@ -1,0 +1,56 @@
+machine:
+  name: heaven!
+  keyPosts: Posts
+  keyLinks: Links
+  keyProfile: Profile
+  keyGuestbook: Guest book
+  keyArchive: Archive
+  keyMusic: Music
+  mystery: do not press
+headings:
+  earlier: Earlier
+  links: Links
+  newsletter: Newsletter
+  substack: Essays on Substack
+  profile: Profile
+  guestbook: Guest book
+  guestbookNote: entries appear here after the owner has read them
+  archive: Archive
+  music: Music
+  whoMade: Who made these
+  credits: Credits
+  creditsText: This machine was assembled from parts. Some were made for it; most were found, and belong to the people who made them. Each one is listed here with where it came from. If something of yours is here and you would like it gone, say so and it goes.
+ends:
+  noPosts: no posts on this tape yet.
+  endPost: end of post
+  endLinks: end of directory. every link leaves this machine.
+  endProfile: end of profile.
+  endProfileLink: the long version is at the front
+  endArchive: end of archive
+  endMusic: end of tape list.
+windows:
+  notepadTitle: heaven.txt - Notepad
+  notepad: |-
+    six keys. one screen.
+    ENTER reads on.
+    snd stops the clicks.
+    EXIT is the way out. always.
+    the rest is decoration.
+  urgent: 1 urgent message is waiting.
+  urgentRead: Read it
+  urgentReply: |-
+    The message reads:
+
+    "Nothing is urgent."
+  urgentLater: Later
+  urgentLaterReply: |-
+    It will still be urgent later.
+    That is how urgent works.
+  netscape: |-
+    This page is best viewed with Netscape Navigator 4.0.
+
+    Download it now? (12 MB, about 56 minutes at 28.8 kbps)
+  netscapeYes: |-
+    Download complete.
+    Nothing was downloaded.
+  netscapeNo: Understood. The page will be viewed with whatever you have.

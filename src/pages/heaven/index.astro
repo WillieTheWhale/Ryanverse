@@ -3,7 +3,8 @@
 import Machine from '../../heaven/Machine.astro';
 import Post from '../../heaven/Post.astro';
 import Gif from '../../heaven/blocks/Gif.astro';
-import { getPosts } from '../../lib/content';
+import { getBlogWords, getPosts } from '../../lib/content';
+const w = await getBlogWords();
 const posts = await getPosts();
 const [newest, ...rest] = posts;
 ---
@@ -11,10 +12,10 @@ const [newest, ...rest] = posts;
   idle={newest ? 'ready. newest post loaded.' : 'ready. no posts on this tape yet.'}>
   {newest
     ? <Post post={newest} older={rest[0]} />
-    : <Fragment><h2>Posts</h2><p class="none">&gt; no posts on this tape yet.</p></Fragment>}
+    : <Fragment><h2>{w.keyPosts}</h2><p class="none">&gt; {w.noPosts}</p></Fragment>}
   {rest.length > 0 && (
     <section class="sec" aria-labelledby="earlier">
-      <h2 id="earlier">Earlier</h2>
+      <h2 id="earlier">{w.earlier}</h2>
       <ul class="list">
         {rest.slice(0, 12).map((p) => <li id={`p-${p.slug}`} data-date={p.date}><span><a href={p.href}>{p.title}</a><span class="new"><Gif name="new" side="inline" /></span></span> <time datetime={p.date}>{p.date}</time></li>)}
       </ul>

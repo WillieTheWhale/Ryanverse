@@ -4,7 +4,7 @@ Read `PLAN.md` sections 2, 3 and 7 first. This file fixes the things that must a
 
 ## Hard rules
 
-- Never contact anyone. Never publish, deploy, log in to a service or create an account.
+- Never contact anyone. Publish and deploy only what the owner asked for; signing in, accounts and terms are the owner's.
 - Never invent anything about Ryan (he/him): no quotes, numbers, titles, dates, posts, comments, guest book entries or friends.
   Facts come only from `PLAN.md` section 6. A missing fact is a marked slot plus a line in `QUESTIONS.md`.
 - Keep off the site: phone number, home address, grade point average, patient stories or photos, any picture of a face presented as Ryan.
@@ -15,8 +15,8 @@ Read `PLAN.md` sections 2, 3 and 7 first. This file fixes the things that must a
 
 ## Stack
 
-Astro 7 (static pages), Markdoc content read with Keystatic's reader, Three.js for the forest, Cloudflare Worker + D1 for `/api/*`.
-No UI framework on public pages: plain HTML, CSS and small modules. (React exists only for the editor at `/keystatic`.)
+Astro 7 (pages drawn on request, kept by Vercel's network), Markdoc content read with Keystatic's reader, Three.js for the forest, Turso (SQLite) behind `/api/*` and `/edit/`.
+No UI framework on public pages: plain HTML, CSS and small modules. (React exists only for the editor at `/keystatic`, reached from the desk at `/edit/`.)
 Trailing slashes on every internal link (`/research/`).
 
 ## The front (quiet half)
@@ -75,8 +75,8 @@ Read content only through `src/lib/content.ts`. Do not read the files directly a
 | What | Where | Fields |
 | --- | --- | --- |
 | Site settings | `content/site.yaml` | name, contactEmail (the `CONTACT_EMAIL` slot), linkedin, moreLinks[], newsletterUrl, substackUrl (hidden while empty) |
-| Home | `content/home.yaml` + bio | tagline, headshot, headshotAlt, bio, bioIsDraft, panels[] (pages shown as activity panels), |
-| Pages | `content/pages/<slug>.mdoc` | title, group, order, summary, picture{image, alt, credit, standIn}, template (text, writing, cv), isDraft, body |
+| Home | `content/home.yaml` + bio | tagline, headshot, headshotAlt, bio, panels[] (pages shown as activity panels), |
+| Pages | `content/pages/<slug>.mdoc` | title, group, order, summary, picture{image, alt, credit, standIn}, template (text, writing, cv), body |
 | Roles | `content/roles/<slug>.yaml` | title, place, unit, section, page, start, end, current, order, description, note |
 | Awards | `content/awards/<slug>.yaml` | title, place, date, description, note |
 | Publications | `content/publications/<slug>.yaml` | title, venue, date, dateLabel, kind, url, description, note |

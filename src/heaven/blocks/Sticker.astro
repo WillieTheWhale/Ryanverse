@@ -2,14 +2,13 @@
 // A cut-out picture stuck onto the post at an angle. The white die-cut edge is drawn by the page (blocks.css).
 // It is one of the stickers on the shelf (public/heaven/stickers, listed in stickers.json) or a picture of the
 // writer's own, which wins when both are given.
-import { size } from '../pics';
+import { picture } from '../pics';
 import shelf from '../stickers.json';
 interface Props { shelf?: string | null; image?: string | null; alt?: string | null; size?: 'small' | 'medium' | 'large'; side?: 'left' | 'right' | 'center'; tilt?: number }
 const { shelf: name, image, alt, size: s = 'medium', side = 'right', tilt = -4 } = Astro.props;
 const onShelf = name ? (shelf as Record<string, { alt: string }>)[name] : undefined;
-const src = image || (onShelf ? `/heaven/stickers/${name}.webp` : null);
+const pic = picture(image || (onShelf ? `/heaven/stickers/${name}.webp` : null));
 const words = alt || (!image && onShelf ? onShelf.alt : '');
-const dim = await size(src);
 const deg = Math.max(-20, Math.min(20, Number(tilt) || 0));
 ---
-{src && <img class={`sticker s-${s} side-${side}`} src={src} alt={words} width={dim?.width} height={dim?.height} style={`--tilt:${deg}deg`} loading="lazy" decoding="async" />}
+{pic && <img class={`sticker s-${s} side-${side}`} {...pic} alt={words} style={`--tilt:${deg}deg`} loading="lazy" decoding="async" />}

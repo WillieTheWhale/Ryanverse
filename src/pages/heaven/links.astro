@@ -2,18 +2,20 @@
 // The link directory, shelf by shelf. The newsletter and the Substack appear at the top once they exist.
 import Machine from '../../heaven/Machine.astro';
 import Gif from '../../heaven/blocks/Gif.astro';
-import { getShelves, getSite } from '../../lib/content';
+import { getBlogWords, getShelves, getSite } from '../../lib/content';
+import { picture } from '../../heaven/pics';
+const w = await getBlogWords();
 const shelves = await getShelves();
 const site = await getSite();
 const count = shelves.reduce((n, s) => n + s.links.length, 0);
 const letters = [
-  site.newsletterUrl ? { label: 'Newsletter', url: site.newsletterUrl } : null,
-  site.substackUrl ? { label: 'Essays on Substack', url: site.substackUrl } : null,
+  site.newsletterUrl ? { label: w.newsletter, url: site.newsletterUrl } : null,
+  site.substackUrl ? { label: w.substack, url: site.substackUrl } : null,
 ].filter(Boolean) as { label: string; url: string }[];
 const host = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return ''; } };
 ---
 <Machine title="links" section="links" idle={`ready. ${count} ${count === 1 ? 'link' : 'links'} on ${shelves.length} ${shelves.length === 1 ? 'shelf' : 'shelves'}.`}>
-  <h2>Links</h2>
+  <h2>{w.links}</h2>
   {letters.length > 0 && (
     <ul class="letters">{letters.map((l) => <li><a href={l.url}>{l.label}</a></li>)}</ul>
   )}
@@ -25,7 +27,7 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
         {shelf.links.map((l) => (
           <li id={`link-${l.slug}`} data-date={l.added || undefined}>
             {l.button
-              ? <a class="b88" href={l.url} tabindex="-1" aria-hidden="true"><img src={l.button} alt="" width="88" height="31" loading="lazy" /></a>
+              ? <a class="b88" href={l.url} tabindex="-1" aria-hidden="true"><img src={picture(l.button)!.src} alt="" width="88" height="31" loading="lazy" /></a>
               : <a class="nob" href={l.url} tabindex="-1" aria-hidden="true">{host(l.url)}</a>}
             <span class="t"><a href={l.url}>{l.title}</a>{l.added && <span class="new"><Gif name="new" side="inline" /></span>}</span>
             <p class="d">{l.blurb ? l.blurb : <span class="stamp dim">{host(l.url)}</span>}</p>
@@ -34,5 +36,5 @@ const host = (url: string) => { try { return new URL(url).hostname.replace(/^www
       </ul>
     </section>
   ))}
-  <p class="end">&gt; end of directory. every link leaves this machine.</p>
+  <p class="end">&gt; {w.endLinks}</p>
 </Machine>

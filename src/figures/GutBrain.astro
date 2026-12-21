@@ -1,7 +1,11 @@
 ---
 // Fig. 1. The plate is drawn by hand below, at its real size (280 × 412 px), so lines stay one pixel wide.
 // The six stops are real radio buttons, so stepping works by keyboard and (through CSS) before any script arrives.
-import { stages, nerve, onward, route, PLATE } from './model/gut';
+import { stages as places, nerve, onward, route, PLATE } from './model/gut';
+import { getWords } from '../lib/content';
+import { inlineEm } from '../lib/markdoc';
+const w = await getWords();
+const stages = places.map((p, i) => { const n = (i + 1) as 1 | 2 | 3 | 4 | 5 | 6; return { ...p, title: w[`stop${n}`], html: inlineEm(w[`stop${n}Text`]) }; });
 
 const BASE = 276, APEX = 332;                                   // the gut lining: its tissue face and its lumen face
 const walls = [22, 48, 74, 100, 180, 206, 232, 258];              // cell walls; the L cell sits between 126 and 154
@@ -22,7 +26,7 @@ const tidy = (html: string) => html.replaceAll('GLP-1', '<span class="fig-nb">GL
 const drops = [[85, 363.5, -24], [123, 343.5, -28], [228, 347, 12]];
 ---
 <figure class="fig fig-gb" data-fig="gut-brain">
-  <p class="fig-tag">Illustration, not data. Not to scale.</p>
+  <p class="fig-tag">{w.fig1Tag}</p>
   <div class="fig-gb-body" role="radiogroup" aria-label="Stops along the route" style={stages.map((s, i) => `--gb${i + 1}:${s.at[0]}px,${s.at[1]}px`).join(';')}>
     {stages.map((s, i) => <input class="fig-gb-r" type="radio" name="fig-gb" id={`fig-gb-${i + 1}`} checked={i === 0} aria-label={`Stop ${i + 1} of ${stages.length}: ${s.title.toLowerCase()}`} />)}
     <div class="fig-gb-plate">
@@ -84,5 +88,5 @@ const drops = [[85, 363.5, -24], [123, 343.5, -28], [228, 347, 12]];
     </ol>
     <p class="fig-say fig-vh" aria-live="polite"></p>
   </div>
-  <figcaption><b>Fig. 1.</b> One proposed route by which a gut bacterium might signal to the brain. Stops 1 to 5 follow steps reported in published studies. The dashed line to stop 6 is an open question.</figcaption>
+  <figcaption><b>Fig. 1.</b> <Fragment set:html={inlineEm(w.fig1Caption)} /></figcaption>
 </figure>

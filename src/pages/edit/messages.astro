@@ -1,0 +1,45 @@
+---
+// The message board (the blog's guest book) from the owner's side.
+import Desk from '../../desk/Desk.astro';
+import { STATUSES, counts, entries, type Status } from '../../server/messages';
+const q = Astro.url.searchParams;
+const status = (STATUSES as readonly string[]).includes(q.get('status') ?? '') ? (q.get('status') as Status) : 'pending';
+const before = /^[1-9]\d{0,14}$/.test(q.get('before') ?? '') ? Number(q.get('before')) : null;
+const [{ entries: list, more }, n] = await Promise.all([entries(status, 30, before), counts()]);
+const NAMES: Record<Status, string> = { pending: 'Waiting for you', approved: 'On the blog', rejected: 'Hidden' };
+const EMPTY: Record<Status, string> = { pending: 'Nothing is waiting. New messages land here first.', approved: 'No messages are showing on the blog yet.', rejected: 'You have not hidden any messages.' };
+const DID: Record<string, string> = { approved: 'That message is on the blog now.', rejected: 'That message is hidden. Nobody else can see it.', deleted: 'That message is gone.', gone: 'That message was already gone.' };
+const did = DID[q.get('did') ?? ''];
+const when = (iso: string) => new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/New_York' }).format(new Date(iso));
+---
+<Desk title="Message board" at="/edit/messages/">
+  <h1>Message board</h1>
+  <p class="dim">What people wrote in the guest book on your blog. A message shows there only after you say so.</p>
+  {did && <p class="say" role="status">{did}</p>}
+  <nav class="tabs" aria-label="Messages">
+    {STATUSES.map((s) => <a href={`/edit/messages/?status=${s}`} aria-current={s === status ? 'page' : undefined}>{NAMES[s]} ({n[s]})</a>)}
+  </nav>
+  {list.length === 0 && <p>{EMPTY[status]}</p>}
+  {list.map((m) => (
+    <article class="msg">
+      <b>{m.name}</b> <small>{when(m.created_at)}{m.site && <> · <a href={m.site} rel="noopener noreferrer nofollow" target="_blank">{m.site}</a></>}</small>
+      <blockquote>{m.message}</blockquote>
+      <form method="post" action={`/api/edit/messages/?status=${status}`}>
+        <input type="hidden" name="id" value={m.id} />
+        {status !== 'approved' && <button class="btn light" name="action" value="approve">Show it on the blog</button>}
+        {status !== 'rejected' && <button class="btn light" name="action" value="reject">Hide it</button>}
+        <button class="btn light" name="action" value="delete" data-sure>Delete it for good</button>
+      </form>
+    </article>
+  ))}
+  {more && <p style="margin-top:18px"><a href={`/edit/messages/?status=${status}&before=${list[list.length - 1]!.id}`}>Older messages</a></p>}
+</Desk>
+<script>
+  // Deleting cannot be undone, so the button asks once more before it does it.
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-sure]')) b.addEventListener('click', (e) => {
+    if (b.dataset.sure === 'yes') return;
+    e.preventDefault();
+    b.dataset.sure = 'yes'; b.textContent = 'Press again to delete it for good';
+    setTimeout(() => { b.dataset.sure = ''; b.textContent = 'Delete it for good'; }, 5000);
+  });
+</script>

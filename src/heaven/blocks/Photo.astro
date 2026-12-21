@@ -1,16 +1,15 @@
 ---
 // A photograph. "flash" and "cyan" put a look over it; "plain" shows it as it is.
 // An ordinary picture in the text (![words](address)) arrives here too, as src and title.
-import { size } from '../pics';
+import { picture } from '../pics';
 interface Props { image?: string | null; src?: string | null; alt?: string | null; caption?: string | null; title?: string | null; look?: 'flash' | 'cyan' | 'plain' }
 const { image, src, alt, caption, title, look = src && !image ? 'plain' : 'flash' } = Astro.props;
-const file = image || src;
-const dim = await size(file);
+const pic = picture(image || src);
 const words = caption || title;
 ---
 <figure class={`photo look-${look}`}>
-  {file
-    ? <span class="frame"><img src={file} alt={alt ?? ''} width={dim?.width} height={dim?.height} loading="lazy" decoding="async" /></span>
+  {pic
+    ? <span class="frame"><img {...pic} alt={alt ?? ''} loading="lazy" decoding="async" /></span>
     : <span class="missing">no photo chosen yet</span>}
   {words && <figcaption>{words}</figcaption>}
 </figure>

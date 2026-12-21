@@ -13,10 +13,10 @@ import './blocks.css';
 import './windows.css';
 import lowroadSrc from './lowroad.css?raw';
 import michroma from '@fontsource/michroma/files/michroma-latin-400-normal.woff2?url';
-import { getPosts } from '../lib/content';
+import { getBlogWords, getPosts } from '../lib/content';
 import Player from './player/Player.astro';
 
-export type Section = 'posts' | 'links' | 'profile' | 'guestbook' | 'archive' | 'music' | 'credits' | 'admin';
+export type Section = 'posts' | 'links' | 'profile' | 'guestbook' | 'archive' | 'music' | 'credits';
 interface Props {
   /** Shown in the browser tab after "heaven! / ". */
   title: string;
@@ -27,14 +27,16 @@ interface Props {
   current?: string;
 }
 const { title, section, idle, current } = Astro.props;
-const posts = await getPosts();
+const [posts, w] = await Promise.all([getPosts(), getBlogWords()]);
+// what the little windows say (strange.ts reads it)
+const windows = JSON.stringify(Object.fromEntries((['notepadTitle', 'notepad', 'urgent', 'urgentRead', 'urgentReply', 'urgentLater', 'urgentLaterReply', 'netscape', 'netscapeYes', 'netscapeNo'] as const).map((k) => [k, w[k]]))).replace(/</g, '\\u003c');
 const KEYS: { key: Section; label: string; href: string; say: string }[] = [
-  { key: 'posts', label: 'Posts', href: '/heaven/', say: 'posts: the newest, then the rest' },
-  { key: 'links', label: 'Links', href: '/heaven/links/', say: 'links: the directory, shelf by shelf' },
-  { key: 'profile', label: 'Profile', href: '/heaven/profile/', say: 'profile: who runs this machine' },
-  { key: 'guestbook', label: 'Guest book', href: '/heaven/guestbook/', say: 'guest book: sign it, read it' },
-  { key: 'archive', label: 'Archive', href: '/heaven/archive/', say: 'archive: every post by year' },
-  { key: 'music', label: 'Music', href: '/heaven/music/', say: 'music: the tape list for the player' },
+  { key: 'posts', label: w.keyPosts, href: '/heaven/', say: 'posts: the newest, then the rest' },
+  { key: 'links', label: w.keyLinks, href: '/heaven/links/', say: 'links: the directory, shelf by shelf' },
+  { key: 'profile', label: w.keyProfile, href: '/heaven/profile/', say: 'profile: who runs this machine' },
+  { key: 'guestbook', label: w.keyGuestbook, href: '/heaven/guestbook/', say: 'guest book: sign it, read it' },
+  { key: 'archive', label: w.keyArchive, href: '/heaven/archive/', say: 'archive: every post by year' },
+  { key: 'music', label: w.keyMusic, href: '/heaven/music/', say: 'music: the tape list for the player' },
 ];
 const doors = ['/heaven/', '/heaven/links/', '/heaven/profile/', '/heaven/guestbook/', '/heaven/archive/', '/heaven/music/', '/heaven/credits/', ...posts.map((p) => p.href)];
 // the plain version, written out for browsers with scripting off and for the ?lr flag the tests use (see lowroad.css)
@@ -45,7 +47,7 @@ const lowroad = lowroadSrc.replaceAll('.LR', 'html.low-road') + `\n@media (scrip
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{`heaven! / ${title}`}</title>
+<title>{`${w.name} / ${title}`}</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#000000">
@@ -102,7 +104,7 @@ window.__fit()})();
     <div class="s s-hl"></div>
     <div class="s s-hc">
       <span class="pills" aria-hidden="true" data-say="four lamps. they do nothing. they do it in order."><i></i><i></i><i></i><i></i></span>
-      <h1 class="plate"><a href="/heaven/" data-say="heaven! the newest post">heaven!</a></h1>
+      <h1 class="plate"><a href="/heaven/" data-say="heaven! the newest post">{w.name}</a></h1>
       <button class="urgent" type="button" aria-haspopup="dialog" data-strange="urgent" data-say="urgent: one message is waiting"><span>Urgent</span></button>
     </div>
     <div class="s s-hr"></div>
@@ -129,7 +131,7 @@ window.__fit()})();
         </aside>
         <div class="col">
           <slot />
-          <p class="foot">&gt; <a href="/heaven/archive/" data-strange="door" data-doors={doors.join(' ')} data-say="do not press: it goes somewhere. it will not say where.">do not press</a></p>
+          <p class="foot">&gt; <a href="/heaven/archive/" data-strange="door" data-doors={doors.join(' ')} data-say="do not press: it goes somewhere. it will not say where.">{w.mystery}</a></p>
         </div>
       </div>
     </div>
@@ -175,22 +177,22 @@ window.__fit()})();
 
   <!-- handheld (phones): status display, keypad, menu -->
   <header class="hh-top">
-    <p class="hh-lcd" aria-hidden="true"><span class="l1">&gt; heaven!</span><span class="lc">vis <span class="cnt2">------</span></span><span class="l2" id="say2">{idle}</span></p>
+    <p class="hh-lcd" aria-hidden="true"><span class="l1">&gt; {w.name}</span><span class="lc">vis <span class="cnt2">------</span></span><span class="l2" id="say2">{idle}</span></p>
   </header>
   <div class="hh-player"><Player compact /></div>
   <nav class="hh-pad" aria-label="Sections (handheld)">
-    <a class="hk hk1" href="/heaven/" data-key="posts" aria-current={section === 'posts' ? 'page' : undefined}><span>Posts</span></a>
-    <a class="hk hk2" href="/heaven/links/" data-key="links" aria-current={section === 'links' ? 'page' : undefined}><span>Links</span></a>
-    <a class="hk hk3" href="/heaven/guestbook/" data-key="guestbook" aria-current={section === 'guestbook' ? 'page' : undefined}><span>Guest book</span></a>
-    <a class="hk hk4" href="/heaven/music/" data-key="music" aria-current={section === 'music' ? 'page' : undefined}><span>Music</span></a>
+    <a class="hk hk1" href="/heaven/" data-key="posts" aria-current={section === 'posts' ? 'page' : undefined}><span>{w.keyPosts}</span></a>
+    <a class="hk hk2" href="/heaven/links/" data-key="links" aria-current={section === 'links' ? 'page' : undefined}><span>{w.keyLinks}</span></a>
+    <a class="hk hk3" href="/heaven/guestbook/" data-key="guestbook" aria-current={section === 'guestbook' ? 'page' : undefined}><span>{w.keyGuestbook}</span></a>
+    <a class="hk hk4" href="/heaven/music/" data-key="music" aria-current={section === 'music' ? 'page' : undefined}><span>{w.keyMusic}</span></a>
     <a class="hk hk5 hk-exit" href="/"><span>Exit</span></a>
     <button class="hk hk6 hk-menu" type="button" aria-expanded="false" aria-controls="hh-menu"><span>Menu</span></button>
   </nav>
   <div class="hh-menu" id="hh-menu" hidden>
     <p class="stamp">&gt; menu</p>
-    <a href="/heaven/profile/">Profile</a>
-    <a href="/heaven/archive/">Archive</a>
-    <a href="/heaven/credits/">Credits</a>
+    <a href="/heaven/profile/">{w.keyProfile}</a>
+    <a href="/heaven/archive/">{w.keyArchive}</a>
+    <a href="/heaven/credits/">{w.credits}</a>
     <button class="snd2" type="button" aria-pressed="true">Machine sounds: <span>on</span></button>
     <button type="button" data-strange="urgent">Urgent (1)</button>
     <p class="stamp">&gt; visitors <span class="cnt2">------</span></p>
@@ -199,6 +201,7 @@ window.__fit()})();
 
 <div id="star-layer" aria-hidden="true"></div>
 <div id="windows"></div>
+<script type="application/json" id="window-words" set:html={windows}></script>
 <p id="announce" class="vh" role="status" aria-live="polite"></p>
 <div id="white" aria-hidden="true"></div>
 

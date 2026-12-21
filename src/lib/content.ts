@@ -1,25 +1,29 @@
-// The one place that reads the files in content/. Everything else asks here.
-import { createReader } from '@keystatic/core/reader';
-import keystaticConfig, { SECTIONS } from '../../keystatic.config';
+// The one place the pages ask for what the site says. The files, with Ryan's changes on top, come from
+// src/server/files.ts, which the middleware brings up to date at the start of every request.
+import { SECTIONS } from '../../keystatic.config';
+import { content } from '../server/files';
+import { RESERVED } from '../server/shared';
 import { stamp } from './dates';
+import { BLOG_WORDS, FRONT_WORDS, fill, type BlogWords, type FrontWords } from './words';
 
-export const reader = createReader(process.cwd(), keystaticConfig);
+const reader = async () => (await content()).reader;
 export { SECTIONS };
 export type SectionKey = (typeof SECTIONS)[number]['value'];
 
-const RESERVED = new Set(['heaven', 'api', 'keystatic', 'index', '404', 'images', 'forest', 'fonts', 'cv.pdf', 'dev', 'credits']);
+export const getWords = async () => fill<FrontWords>(FRONT_WORDS, (await (await reader()).singletons.words.read()) as any);
+export const getBlogWords = async () => fill<BlogWords>(BLOG_WORDS, (await (await reader()).singletons.machine.read()) as any);
 
 export async function getSite() {
-  const s = await reader.singletons.site.readOrThrow();
-  const contactEmail = (s.contactEmail || import.meta.env.CONTACT_EMAIL || '').trim();
+  const s = await (await reader()).singletons.site.readOrThrow();
+  const contactEmail = (s.contactEmail || '').trim();
   return { ...s, contactEmail };
 }
 export async function getHome() {
-  return reader.singletons.home.readOrThrow({ resolveLinkedFiles: true });
+  return (await reader()).singletons.home.readOrThrow({ resolveLinkedFiles: true });
 }
 
 export async function getPages() {
-  const all = await reader.collections.pages.all({ resolveLinkedFiles: true });
+  const all = await (await reader()).collections.pages.all({ resolveLinkedFiles: true });
   return all
     .filter(({ slug }) => {
       if (RESERVED.has(slug)) console.warn(`[content] The page address "${slug}" is used by the site itself. That page is skipped.`);
@@ -34,7 +38,7 @@ export type MenuLink = { title: string; href: string; slug: string };
 export type MenuItem = ({ kind: 'page' } & MenuLink) | { kind: 'group'; label: string; items: MenuLink[] };
 /** Home first, then pages by their position. A group sits where its first page sits. */
 export async function getMenu(): Promise<MenuItem[]> {
-  const menu: MenuItem[] = [{ kind: 'page', title: 'Home', href: '/', slug: '' }];
+  const menu: MenuItem[] = [{ kind: 'page', title: (await getWords()).homeTab, href: '/', slug: '' }];
   for (const p of await getPages()) {
     const linkTo = { title: p.title, href: p.href, slug: p.slug };
     if (!p.group) { menu.push({ kind: 'page', ...linkTo }); continue; }
@@ -47,7 +51,7 @@ export async function getMenu(): Promise<MenuItem[]> {
 
 const sectionIndex = (s: string) => Math.max(0, SECTIONS.findIndex((x) => x.value === s));
 export async function getRoles() {
-  const all = await reader.collections.roles.all();
+  const all = await (await reader()).collections.roles.all();
   return all
     .map(({ slug, entry }) => ({ slug, ...entry }))
     .sort(
@@ -63,12 +67,12 @@ export async function getRoles() {
 export type Role = Awaited<ReturnType<typeof getRoles>>[number];
 export const rolesForPage = async (slug: string) => (await getRoles()).filter((r) => r.page === slug);
 export async function rolesBySection() {
-  const roles = await getRoles();
-  return SECTIONS.map((s) => ({ ...s, roles: roles.filter((r) => r.section === s.value) })).filter((s) => s.roles.length);
+  const [roles, words] = await Promise.all([getRoles(), getWords()]);
+  return SECTIONS.map((s) => ({ value: s.value, label: words[s.value], roles: roles.filter((r) => r.section === s.value) })).filter((s) => s.roles.length);
 }
 
 export async function getAwards() {
-  const all = await reader.collections.awards.all();
+  const all = await (await reader()).collections.awards.all();
   // newest first; undated awards go last, in name order
   return all.map(({ slug, entry }) => ({ slug, ...entry })).sort((a, b) => stamp(b.date) - stamp(a.date) || a.title.localeCompare(b.title));
 }
@@ -76,13 +80,13 @@ export type Award = Awaited<ReturnType<typeof getAwards>>[number];
 
 export const KINDS: Record<string, string> = { essay: 'Essay', article: 'Article', abstract: 'Conference abstract', paper: 'Paper' };
 export async function getPublications() {
-  const all = await reader.collections.publications.all();
+  const all = await (await reader()).collections.publications.all();
   return all.map(({ slug, entry }) => ({ slug, ...entry })).sort((a, b) => stamp(b.date) - stamp(a.date));
 }
 export type Publication = Awaited<ReturnType<typeof getPublications>>[number];
 
 export async function getPosts() {
-  const all = await reader.collections.posts.all({ resolveLinkedFiles: true });
+  const all = await (await reader()).collections.posts.all({ resolveLinkedFiles: true });
   return all
     .map(({ slug, entry }) => ({ slug, href: `/heaven/posts/${slug}/`, ...entry }))
     .filter((p) => !p.hidden)
@@ -91,7 +95,7 @@ export async function getPosts() {
 export type Post = Awaited<ReturnType<typeof getPosts>>[number];
 
 export async function getLinks() {
-  const all = await reader.collections.links.all();
+  const all = await (await reader()).collections.links.all();
   const links = all.map(({ slug, entry }) => ({ slug, ...entry, category: (entry.category || 'Everything else').trim() }));
   return links.sort((a, b) => a.category.localeCompare(b.category) || a.title.localeCompare(b.title));
 }
@@ -104,12 +108,12 @@ export async function getShelves() {
 export type LinkEntry = Awaited<ReturnType<typeof getLinks>>[number];
 
 export async function getProfile() {
-  const p = await reader.singletons.profile.read();
+  const p = await (await reader()).singletons.profile.read();
   const rows = (p?.rows ?? []).map((r) => ({ label: (r.label || '').trim(), value: (r.value || '').trim() })).filter((r) => r.label && r.value);
   return { picture: p?.picture || null, pictureAlt: p?.pictureAlt || '', rows, about: (p?.about || '').trim() };
 }
 
 export async function getFinds() {
-  const all = await reader.collections.finds.all();
+  const all = await (await reader()).collections.finds.all();
   return all.map(({ slug, entry }) => ({ slug, ...entry }));
 }

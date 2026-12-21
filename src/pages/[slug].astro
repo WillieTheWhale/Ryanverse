@@ -6,16 +6,13 @@ import Pic from '../components/Pic.astro';
 import Dated from '../components/Dated.astro';
 import Pieces from '../components/Pieces.astro';
 import Figure from '../figures/Figure.astro';
-import { getPages, getPublications, getAwards, rolesForPage, rolesBySection, getSite, type Page } from '../lib/content';
+import { getPages, getPublications, getAwards, rolesForPage, rolesBySection, getSite, getWords } from '../lib/content';
 import { frontConfig, transform, inlineEm } from '../lib/markdoc';
 import { monthYear } from '../lib/dates';
 
-export async function getStaticPaths() {
-  return (await getPages()).map((page) => ({ params: { slug: page.slug }, props: { page } }));
-}
-interface Props { page: Page }
-const { page } = Astro.props;
-const site = await getSite();
+const page = (await getPages()).find((p) => p.slug === Astro.params.slug);
+if (!page) return Astro.rewrite('/404');
+const [site, w] = await Promise.all([getSite(), getWords()]);
 const body = transform(page.body.node, frontConfig);
 const hasBody = Array.isArray((body as any)?.children) && (body as any).children.length > 0;
 const roles = page.template === 'cv' ? [] : await rolesForPage(page.slug);
@@ -28,7 +25,7 @@ const components = { Figure, Pic };
   {page.template === 'cv' ? (
     <>
       <h1>{site.name}</h1>
-      <p class="sub">Curriculum vitae · <a href="/cv.pdf">PDF</a></p>
+      <p class="sub">{w.cvLine} · <a href="/cv.pdf">{w.cvPdf}</a></p>
       {hasBody && <Markdoc node={body} components={components} />}
       {sections.map((s) => (
         <section aria-labelledby={`cv-${s.value}`}>
@@ -38,13 +35,13 @@ const components = { Figure, Pic };
       ))}
       {pubs.length > 0 && (
         <section aria-labelledby="cv-publications">
-          <h2 id="cv-publications">Publications</h2>
+          <h2 id="cv-publications">{w.cvPublications}</h2>
           <Pieces items={pubs} full />
         </section>
       )}
       {awards.length > 0 && (
         <section aria-labelledby="cv-awards">
-          <h2 id="cv-awards">Awards</h2>
+          <h2 id="cv-awards">{w.cvAwards}</h2>
           <ol class="dated">
             {awards.map((a) => (
               <li>
@@ -59,7 +56,7 @@ const components = { Figure, Pic };
       )}
       {site.languages && (
         <section aria-labelledby="cv-languages">
-          <h2 id="cv-languages">Languages</h2>
+          <h2 id="cv-languages">{w.cvLanguages}</h2>
           <p>{site.languages}</p>
         </section>
       )}
@@ -76,13 +73,13 @@ const components = { Figure, Pic };
       <Markdoc node={body} components={components} />
       {page.template === 'writing' && pubs.length > 0 && (
         <section aria-labelledby="h-published">
-          <h2 id="h-published">Published</h2>
+          <h2 id="h-published">{w.published}</h2>
           <Pieces items={pubs} full />
         </section>
       )}
       {roles.length > 0 && (
         <section aria-labelledby="h-roles">
-          <h2 id="h-roles">Roles</h2>
+          <h2 id="h-roles">{w.roles}</h2>
           <Dated roles={roles} />
         </section>
       )}

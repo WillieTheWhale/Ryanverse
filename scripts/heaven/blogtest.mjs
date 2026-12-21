@@ -40,7 +40,7 @@ const sec = (page) => page.evaluate(() => document.getElementById('machine').dat
 
 /* ------------------------------------------------------------------ every page answers and is hidden from search */
 section('pages');
-const PAGES = ['/heaven/', '/heaven/links/', '/heaven/profile/', '/heaven/guestbook/', '/heaven/archive/', '/heaven/music/', '/heaven/credits/', '/heaven/admin/', '/heaven/posts/demo-everything-a-post-can-do/'].filter((p) => !(isStatic && p === '/heaven/admin/'));
+const PAGES = ['/heaven/', '/heaven/links/', '/heaven/profile/', '/heaven/guestbook/', '/heaven/archive/', '/heaven/music/', '/heaven/credits/', '/heaven/posts/demo-everything-a-post-can-do/'];
 {
   const { ctx, page, problems } = await open(null);
   for (const p of PAGES) {

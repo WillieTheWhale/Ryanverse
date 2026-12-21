@@ -1,11 +1,13 @@
 ---
 // A missing page: fog, the box, and its name. The second way in.
 import Front from '../layouts/Front.astro';
+import { getWords } from '../lib/content';
+const w = await getWords();
 ---
 <Front title="Not found" current="lost" place="lost" door bare noindex>
   <div class="note">
-    <h1>There is no page at this address.</h1>
-    <p><a href="/">Home</a></p>
+    <h1>{w.lost}</h1>
+    <p><a href="/">{w.lostLink}</a></p>
   </div>
 </Front>
 <style is:global>

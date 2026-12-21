@@ -1,103 +1,51 @@
-# Editing the site
+# Changing the site
 
-Everything on the site that is about you lives in an editor with forms. You never touch code.
+For Ryan. The same steps, with pictures, are on your desk under **How to**.
 
-## Open the editor
+Everything happens at **your-site/edit**, on a computer or a phone. Nothing you do there can break the site: every save
+can be undone.
 
-Add `/keystatic` to the site's address.
+## The first time
 
-- **On your own computer:** run `npm run edit` in the site's folder, then open
-  `http://127.0.0.1:4321/keystatic`. The site itself is at `http://127.0.0.1:4321`. Saving changes the files
-  in the `content` folder at once. Refresh the site's tab to see the change.
-- **Online**, once the site is deployed with the GitHub sign-in set up (README.md, "Editing online"): open
-  `https://your-site/keystatic` and sign in with GitHub. Saving records the change, and the site rebuilds
-  itself a minute or two later.
+Open the link you were sent. Choose a password (10 characters or more). From then on, go to **your-site/edit** and sign
+in with the name **ryan** and that password.
 
-![The editor's first screen](screenshots/editor/1-dashboard.png)
+## Change the words on a page
 
-The left column lists everything you can edit:
+1. On your desk, under **The main pages**, press **Edit** or **Edit the text** next to the page.
+2. Click into the text and type.
+3. Press **Save**, top right. The site shows it at once.
 
-| In the editor | What it is |
-|---|---|
-| Home page | The bio, your headshot, and which pages show as panels |
-| Pages (tabs) | Every tab in the menu, with its text |
-| Roles | Every job, lab and position. They fill the CV and the pages |
-| Awards, Publications | The rest of the CV and the Writing page |
-| Blog posts, Blog links, Blog profile | The blog behind the door |
-| Finds in the forest | One line for each object hidden past the end of a page |
-| Site settings | Contact email, LinkedIn, newsletter address, the guest book switch |
+Headings, captions and labels are under **Headings and small words**. The blog's are in a list of their own.
 
-## Add a tab
+## Write a blog post
 
-1. Press **Pages (tabs)**, then **Add**.
-2. Fill in **Title**. This is the word in the menu. The address fills itself in.
-3. Leave **Menu group** empty for a tab of its own, or type a group name to put it under that group.
-   **Position in the menu** decides the order: lower numbers come first.
-4. Write the page in **Text**.
-5. Press **Create**.
+1. Press **Write a new post**.
+2. Type a title, then write.
+3. For a photo, press the **+** button above the text and choose **Photo**. Pick the file and press **Done**.
+4. Press **Create**, top right.
 
-![A new page in the editor](screenshots/editor/2-new-page.png)
+To keep a post to yourself for now, tick **Hide this post** first.
 
-The tab is in the menu straight away, with its own place in the forest.
+## Add a job, an award or a published piece
 
-![The new page on the site](screenshots/editor/3-new-page-on-site.png)
+Press **Everything listed on the CV**, then **A role**, **An award** or **A publication** at the end of the list. It
+goes to the CV page, the PDF, and any page you pick under "Also list on this page".
 
-## Add a role
+## Messages and visitors
 
-1. Press **Roles**, then **Add**.
-2. Fill in **Title** (what you were) and **Place** (where).
-3. Pick the **CV section**. Under **Also list on this page**, pick a page such as Research if the role should
-   show there too.
-4. Fill in **Started** and **Ended** as a year or a year and month: `2026` or `2026-05`. Tick
-   **Still doing this** for a current role.
-5. Add one or two sentences in **Description**, then press **Create**.
+- **Message board:** a number shows how many messages wait. Press **Show it on the blog**, **Hide it** or **Delete it for
+  good**. Until you choose, only you can see a message.
+- **Visitors:** how many people came each day, what they opened, where they came from. Never who they were.
 
-![A new role in the editor](screenshots/editor/4-new-role.png)
+## Undo
 
-The role now shows on the CV page, in the CV you can download as a PDF, and on the page you picked. You do not
-edit the CV by hand: it is built from the roles, awards and publications.
-
-## Add a post
-
-1. Press **Blog posts**, then **Add**.
-2. Fill in **Title**. **Date** starts as today. **Mood** and **Song** are optional.
-3. Write in **Post**.
-4. Press **Create**.
-
-![A new post in the editor](screenshots/editor/5-new-post.png)
-
-To add something loud, put the cursor on an empty line and press the **+** button at the right end of the
-toolbar, or type `/`. The menu lists every block:
-
-![The menu of blocks](screenshots/editor/7-post-blocks-menu.png)
-
-| Block | What it does |
-|---|---|
-| Sticker | A cut-out picture stuck on at an angle. Pick one from the shelf or add your own |
-| Photo | A photo with a caption and a look: direct flash, cyan cast, or as it is |
-| Old web GIF | One of about forty small animations from the old web |
-| Scrolling text | A line that walks across the column |
-| Pop-up window | A small Windows 98 or XP window that opens when its button is pressed |
-| Dialog that talks back | An error or question box whose buttons each give a reply |
-| Small web button (88 x 31) | An old web button, with or without a link |
-| Rainbow text | Whatever is inside is written in rainbow colors |
-
-The post called "Demo: everything a post can do" uses every block once. Open it in the editor to see how each
-one is filled in. Delete it, or tick **Hide this post**, when you have posts of your own.
-
-## Change or remove something
-
-- **Change:** open the entry, edit it, press **Save**.
-- **Remove:** open the entry, press **Delete entry…**, then **Yes, delete**. A removed tab leaves the menu,
-  and a removed role leaves the CV and the PDF.
+Press **Undo** at the top, then **Put it back** next to the save you want to take back.
 
 ## Good to know
 
-- **Pictures.** Every picture has a field next to it called "described in words". Fill it in: it is what
-  people hear when they cannot see the picture.
-- **Private note.** Most entries have one. It is never shown on the site. Notes that start with "(ask)" are
-  open questions about that entry, and QUESTIONS.md lists them all.
-- **Empty means hidden.** An empty line on the blog profile, an empty contact email and an empty newsletter
-  address are simply not shown.
-- **The guest book.** New entries wait for you at `/heaven/admin/`. Nothing shows on the blog before you
-  approve it.
+- Always press **Save** or **Create**. Leaving without it loses what you typed.
+- A photo ending in .heic does not work from a Mac. Open it in Preview, choose File, Export, and save it as JPEG.
+- Describe each picture in the field for it: people who cannot see it hear those words.
+- Empty boxes simply do not show on the site.
+- Forgot your password? Ask the person who sent you your link for a new one.

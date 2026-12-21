@@ -1,0 +1,42 @@
+---
+// Where an invitation link leads. The secret part stands after the # in the address, so it is never sent along with
+// a page request or written into a log; the script below reads it.
+import Desk from '../../desk/Desk.astro';
+import { MIN_PASSWORD } from '../../server/people';
+---
+<Desk title="Choose your password" small>
+  <h1 id="hello">Choose your password</h1>
+  <p id="say" class="say bad" role="alert" hidden></p>
+  <form id="f" data-min={MIN_PASSWORD} hidden>
+    <p>Pick a password that only you know. It has to be at least {MIN_PASSWORD} characters; three or four random words work well.</p>
+    <label for="name">Your name for signing in</label>
+    <input id="name" type="text" autocomplete="username" readonly />
+    <label for="password">New password</label>
+    <input id="password" type="password" autocomplete="new-password" minlength={MIN_PASSWORD} maxlength="200" required />
+    <label class="tick"><input id="show" type="checkbox" /> Show what I type</label>
+    <button class="btn">Save and go in</button>
+  </form>
+  <noscript><p class="say bad">This page needs JavaScript.</p></noscript>
+</Desk>
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const form = $<HTMLFormElement>('f'), box = $('say'), pass = $<HTMLInputElement>('password'), button = form.querySelector('button')!;
+  const link = location.hash.slice(1);
+  const SAY: Record<string, string> = {
+    link: 'This link does not work any more. Each link works once, and for two weeks. Ask the person who sent you your link for a new one.',
+    short: `The password has to be at least ${form.dataset.min} characters.`,
+  };
+  const tell = (error: string) => { box.textContent = SAY[error] ?? 'The server did not answer. Wait a moment and try again.'; box.hidden = false; };
+  const ask = async (fields: Record<string, string>) => {
+    try { return await (await fetch('/api/edit/invite', { method: 'POST', body: new URLSearchParams({ link, ...fields }) })).json(); } catch { return { ok: false, error: 'server' }; }
+  };
+  const who = await ask({});
+  if (who.ok) { $('hello').textContent = `Hello, ${who.shown}`; $<HTMLInputElement>('name').value = who.name; form.hidden = false; pass.focus(); } else tell(who.error);
+  $('show').addEventListener('change', (e) => { pass.type = (e.target as HTMLInputElement).checked ? 'text' : 'password'; });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    button.disabled = true;
+    const done = await ask({ password: pass.value });
+    if (done.ok) location.replace('/edit/?hello'); else { tell(done.error); button.disabled = false; }
+  });
+</script>

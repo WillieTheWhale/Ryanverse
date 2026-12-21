@@ -1,16 +1,16 @@
 ---
 // A button in the post that opens a small window on top of the machine.
 // With scripting off it opens in place instead, so nothing in it is ever out of reach.
-import { size } from '../pics';
+import { picture } from '../pics';
 interface Props { button?: string; title?: string | null; text?: string | null; image?: string | null; look?: '98' | 'xp' }
 const { button = 'open me', title, text, image, look = 'xp' } = Astro.props;
-const dim = await size(image);
+const pic = picture(image);
 ---
 <details class="popup" data-title={title || button} data-text={text ?? ''} data-look={look}>
   <summary class="pbtn">{button}</summary>
   <div class="fallback">
     {title && <p><strong>{title}</strong></p>}
-    {image && <p><img src={image} alt="" width={dim?.width} height={dim?.height} loading="lazy" /></p>}
+    {pic && <p><img {...pic} alt="" loading="lazy" /></p>}
     {text && <p style="white-space:pre-line">{text}</p>}
   </div>
 </details>

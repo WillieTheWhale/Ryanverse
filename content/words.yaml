@@ -1,0 +1,54 @@
+every:
+  homeTab: Home
+  contact: Contact
+  creditsLink: Credits
+  door: < heaven!
+home:
+  activities: Activities
+  allWriting: All writing
+lists:
+  published: Published
+  roles: Roles
+cv:
+  cvLine: Curriculum vitae
+  cvPdf: PDF
+  education: Education
+  research: Research
+  clinical: Clinical work
+  service: Advocacy and service
+  writing: Writing and editing
+  teaching: Teaching and campus work
+  cvPublications: Publications
+  cvAwards: Awards
+  cvLanguages: Languages
+figure1:
+  fig1Tag: Illustration, not data. Not to scale.
+  fig1Caption: One proposed route by which a gut bacterium might signal to the brain. Stops 1 to 5 follow steps reported in published studies. The dashed line to stop 6 is an open question.
+  stop1: The bacterium
+  stop1Text: '*Roseburia intestinalis* lives in the human colon and ferments dietary fibre.'
+  stop2: What it makes
+  stop2Text: One product is butyrate, a short-chain fatty acid.
+  stop3: The cell it reaches
+  stop3Text: In cell and animal studies, such fatty acids prompt L cells of the gut lining to release the hormone GLP-1.
+  stop4: The receptor
+  stop4Text: GLP-1 lasts only minutes in blood, so it is thought to act close by, on GLP-1 receptors of vagal nerve endings.
+  stop5: The path to the brain
+  stop5Text: The vagus nerve carries signals from the gut to the brainstem.
+  stop6: Pain and mood
+  stop6Text: An open question. GLP-1 receptor drugs have eased pain in animal studies and modestly lowered depression scores in some trials. Whether this bacterium acts by this route in chronic pain with depression is not known.
+figure2:
+  fig2Tag: Illustration. Generated signal, not a recording.
+  fig2Caption: 'A brain-wave trace and the five frequency bands it is conventionally divided into. The trace is generated: it is the sum of the five bands and a little noise, all drawn at one vertical scale. Band limits follow clinical convention and differ slightly between authors.'
+figure3:
+  fig3Tag: Illustration. Generated response, illustrative units.
+  fig3Caption: The human sweet-taste receptor is a pair of proteins, T1R2 and T1R3. Many sweet molecules bind between the lobes of T1R2. Lactisole lodges among the membrane-spanning helices of T1R3 and makes the receptor respond less. Lactisole is counted in multiples of the amount that halves the response; the curve is a textbook one, not a measurement.
+credits:
+  creditsTitle: Credits
+  creditsSub: What this site is made of, and who made it.
+  creditsPictures: Photographs
+  creditsPicturesText: The photographs on the pages are stand-ins until Ryan's own replace them.
+  creditsForest: The forest
+  creditsForestText: 'The trees are points: scanned and modelled plants, sampled and re-coloured for this site, and drawn in the browser with three.js (MIT licence).'
+missing:
+  lost: There is no page at this address.
+  lostLink: Home

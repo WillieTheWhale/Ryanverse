@@ -1,17 +1,15 @@
 // Where every shipped file came from. Read from the logs in assets/ (one JSON object per line), which the
 // download and build scripts write. ASSETS.md is made from the same lines (scripts/assets-md.mjs).
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+const logs = import.meta.glob('/assets/shipped*.jsonl', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 export interface Credit { file: string; use: string; source: string; author: string; license: string; original?: string }
 
 export function getCredits(): Credit[] {
-  const dir = join(process.cwd(), 'assets');
   const rows: Credit[] = [];
-  for (const name of readdirSync(dir).filter((f) => /^shipped.*\.jsonl$/.test(f)).sort()) {
-    for (const line of readFileSync(join(dir, name), 'utf8').split('\n')) {
+  for (const name of Object.keys(logs).sort()) {
+    for (const line of logs[name]!.split('\n')) {
       if (!line.trim()) continue;
-      try { rows.push(JSON.parse(line)); } catch { console.warn(`[credits] a line in assets/${name} is not valid JSON and was skipped`); }
+      try { rows.push(JSON.parse(line)); } catch { console.warn(`[credits] a line in ${name} is not valid JSON and was skipped`); }
     }
   }
   return rows;
