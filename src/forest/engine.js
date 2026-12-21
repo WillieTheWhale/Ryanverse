@@ -272,6 +272,17 @@ export class Forest {
     g.setAttribute('bark', new THREE.Float32BufferAttribute(points.flatMap(() => rgb), 3));
     const l = new THREE.Line(g, this.lineMat); l.frustumCulled = false; this.scene.add(l); this.dirty = true; return l;
   }
+  // a flat outline, given as four outer corners and the four inside them. It stands among the trees: branches in front
+  // of it cover it and the fog takes its colour, as they do with everything else here.
+  addOutline(outer, inner, rgb) {
+    const g = new THREE.BufferGeometry().setFromPoints([...outer, ...inner]);
+    g.setAttribute('bark', new THREE.Float32BufferAttribute([...outer, ...inner].flatMap(() => rgb), 3));
+    g.setIndex([0, 1, 2, 3].flatMap((i) => { const j = (i + 1) % 4; return [i, j, i + 4, j, j + 4, i + 4]; }));
+    const mat = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: CVERT, fragmentShader: CFRAG, side: THREE.DoubleSide, uniforms: { uTint: { value: new THREE.Color(1, 1, 1) } } });
+    for (const key of Object.keys(this.shared)) mat.uniforms[key] = this.shared[key];
+    const m = new THREE.Mesh(g, mat); m.frustumCulled = false; this.scene.add(m); this.dirty = true; return m;
+  }
+  drop(m) { if (!m) return; this.scene.remove(m); m.geometry.dispose(); m.material.dispose(); this.dirty = true; }
   // the points of one planted thing, in the world (from the coarsest file, which is enough to find a branch)
   pointsOf(o, each) {
     const cl = o.userData.cloud, n = cl.meta.n[0], a = cl.pos.array, g = cl.meta.grid, mn = cl.meta.min, v = new THREE.Vector3();

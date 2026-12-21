@@ -95,13 +95,22 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
 
 /* ---- the door: drawn like a linked picture that never loaded ---- */
 #door {
-  position: absolute; z-index: 2; top: 72px; left: calc(var(--gutter) + var(--sheet-w) + (100vw - var(--gutter) - var(--sheet-w)) * .2);
-  display: flex; align-items: center; gap: 34px; text-decoration: none; color: var(--link);
-  font: 400 34px/1 Arial, Helvetica, sans-serif; white-space: nowrap; transform-origin: 0 0;
+  position: absolute; z-index: 2; top: 45vh; left: calc(var(--gutter) + var(--sheet-w) + (100vw - var(--gutter) - var(--sheet-w)) * .47);
+  display: flex; align-items: center; text-decoration: none; color: var(--link);
+  font: 400 24px/1 Arial, Helvetica, sans-serif; white-space: nowrap; transform-origin: 0 0;
 }
 #door:visited { color: var(--visited); }
-#door .box { display: block; flex: none; width: 148px; height: 124px; border: 3px solid currentColor; }
-#door .lbl { opacity: 0; letter-spacing: .01em; word-spacing: .5em; }
+/* It is meant to be come across, not announced: small, among the trees, its blue mostly taken by the fog. Where the
+   forest is live beside the sheet the forest draws the outline (.within, door.ts) and branches pass in front of it;
+   elsewhere this border stands in, and dark branches darken it. The full blue comes back under the pointer or the keyboard. */
+#door .box { display: block; flex: none; width: 104px; height: 87px; border: 2px solid var(--door); mix-blend-mode: multiply; }
+#door.within .box { border-color: transparent; }
+#door:hover .box, #door:focus-visible .box, #door.say .box { border-color: currentColor; mix-blend-mode: normal; }
+#door .lbl { position: absolute; left: 50%; top: calc(100% + 9px); translate: -50% 0; opacity: 0; letter-spacing: .01em; word-spacing: .4em; }
+/* on the page for a missing address the box is the picture: large, plain blue, its name beside it */
+#door.say { font-size: 34px; gap: 34px; }
+#door.say .box { width: 148px; height: 124px; border-width: 3px; }
+#door.say .lbl { position: static; translate: none; word-spacing: .5em; }
 #door:hover .lbl, #door:focus-visible .lbl, #door.say .lbl { opacity: 1; }
 #door:focus-visible { outline: 2px dotted currentColor; outline-offset: 6px; }
 #door.live { position: fixed; left: 0; top: 0; will-change: transform; }
@@ -149,8 +158,10 @@ html.stays .left { display: block; }
   #menu .grp ul { display: flex; flex-wrap: wrap; column-gap: 16px; }
   #menu a { display: inline-block; padding: 2px 0; }
   main { padding: 18px 20px 36px; }
-  #door { left: max(9vw, calc(50vw - 300px)); top: calc(var(--band) * .16); font-size: 21px; gap: 16px; }
-  #door .box { width: 86px; height: 72px; border-width: 2px; }
+  #door { left: calc(50vw - 20px); top: calc(var(--band) * .5); font-size: 18px; }
+  #door .box { width: 56px; height: 47px; border-width: 1.5px; }
+  #door.say { font-size: 21px; gap: 16px; }
+  #door.say .box { width: 86px; height: 72px; border-width: 2px; }
 }
 @media (max-width: 600px) {
   body { font-size: 16px; }

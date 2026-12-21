@@ -15,10 +15,12 @@ export function setupDoor() {
   // of the page and the browser scrolls it with the band: a box that script moved each frame slid across the text,
   // and lost its place whenever the address bar came or went.
   const narrow = matchMedia('(max-width: 1020px)');
-  let anchor: any = null, lightAt: any = null;
-  const home = { x: 0, y: 0, d: 24 };
+  let anchor: any = null, lightAt: any = null, drawn: any = null;
+  // d: how deep in the trees it hangs, in metres. The nearest firs on Home stand at 14 and 17, so their branches pass
+  // in front of the box, and at 19 the fog has taken two thirds of its blue.
+  const home = { x: 0, y: 0, d: 19 };
   /** back to the place the style sheet gives it */
-  function unhang() { anchor = null; door!.classList.remove('live'); door!.style.transform = ''; door!.style.visibility = ''; }
+  function unhang() { anchor = null; shared.forest?.drop(drawn); drawn = null; door!.classList.remove('live', 'within'); door!.style.transform = ''; door!.style.visibility = ''; }
   /** the light starts at the middle of the box, where it stands on the screen now */
   function aim() { const f = shared.forest; if (!f) return; const b = box.getBoundingClientRect(); lightAt = f.rayPoint(b.left + b.width / 2, b.top + b.height / 2, home.d); }
   function hang() {
@@ -30,7 +32,11 @@ export function setupDoor() {
     shared.cameraAtTop?.();                 // measured as the page stands at its top, wherever it is scrolled to now
     lightAt = f.rayPoint(b.left + b.width / 2, b.top + oy + b.height / 2, home.d);
     anchor = f.rayPoint(home.x, home.y, home.d);
-    door!.classList.add('live'); f.dirty = true;
+    // the outline itself is drawn by the forest; the link over it shows its own only under the pointer or the keyboard
+    const line = parseFloat(getComputedStyle(box).borderLeftWidth) || 2;
+    const ring = (inset: number) => [[b.left + inset, b.top + inset], [b.right - inset, b.top + inset], [b.right - inset, b.bottom - inset], [b.left + inset, b.bottom - inset]].map(([x, y]) => f.rayPoint(x, y + oy, home.d));
+    drawn = f.addOutline(ring(0), ring(line), [0, 0, 0.93]);
+    door!.classList.add('live', 'within'); f.dirty = true;
     if (oy < 1) follow(); else door!.style.visibility = 'hidden';       // never drawn unplaced: the next frame places it
   }
   shared.onGone.push(unhang);              // the forest gave up: the box must not stay pinned to the window
