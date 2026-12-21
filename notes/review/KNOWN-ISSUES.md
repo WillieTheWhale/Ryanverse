@@ -84,8 +84,3 @@ were not kept in the repository). This page lists what was fixed afterwards and 
 - Scripting off, the small windows' keyboard behaviour, and the guest book's error messages were outside the
   accessibility review (the blog's own test covers scripting off and the windows).
 - One run of the blog test in WebKit gave 104 of 106; the next runs gave 106 of 106 and the failure was not found.
-
-## The first copy on GitHub Pages
-
-- It has no login, counter or guest book (GitHub Pages has no server code), and nothing Ryan changes shows there. It is to
-  become a redirect to the real address.

@@ -10,8 +10,8 @@ A personal site in two halves.
   a music player and a visitor counter. Search engines are told to leave it alone.
 
 **Where it is.** The site runs at <https://ryan-parsaee.vercel.app> (Vercel's free plan, with a free Turso database; see
-[Deploy](#deploy)). The code is at <https://github.com/WillieTheWhale/Ryanverse>. GitHub Pages held a preview copy before
-there was a login; plain files cannot be edited online, so that address is meant to become a redirect.
+[Deploy](#deploy)). The code is at <https://github.com/WillieTheWhale/Ryanverse>. The first preview
+address, <https://williethewhale.github.io/Ryanverse/>, sends visitors on to it.
 
 **Ryan edits it himself** at `/edit/`: every text on the front and the blog, the pictures, the CV, the posts. The same
 desk shows the guest book's messages and how many people visited. The first texts were written for him from his public
@@ -111,7 +111,7 @@ How it was set up, for a second time or another account:
 
 A deploy never touches the database: Ryan's edits, messages and numbers stay.
 
-The old GitHub Pages address becomes a redirect with
+The redirect at the old GitHub Pages address was made with
 `npm run pages -- https://ryan-parsaee.vercel.app && sh scripts/pages-publish.sh`.
 
 Before giving out the address: [notes/review/KNOWN-ISSUES.md](notes/review/KNOWN-ISSUES.md) has what reviewers found that

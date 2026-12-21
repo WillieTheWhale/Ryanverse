@@ -30,7 +30,7 @@
 - [x] Ryan's LinkedIn profile photo on the home page (content/home.mdoc; original under assets/source/shipped/front/headshot/)
 - [x] Pushed to https://github.com/WillieTheWhale/Ryanverse (public). The history there is 20 commits, one per part of
       the work. The first, shorter history is kept only on the build machine (branch `local-history`).
-- [x] GitHub Pages preview: https://williethewhale.github.io/Ryanverse/ from the gh-pages branch, noindex. To become a redirect.
+- [x] GitHub Pages: https://williethewhale.github.io/Ryanverse/ held the preview; since 21 Dec 2026 it redirects to the live site.
 - [x] 21 Dec 2026: the blue box on the home page is harder to spot (`--door` in tokens.css, src/forest/door.ts).
 - [x] 21 Dec 2026: backend for Vercel: login, desk at /edit/, editor for every text, undo, message board, visitor numbers
       (src/server/, src/desk/, src/pages/edit/; notes/api.md). Replaces the Cloudflare Worker, D1 and the token page.
