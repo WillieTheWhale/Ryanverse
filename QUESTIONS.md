@@ -100,8 +100,10 @@ Please check each one opens the right thing.
 - The two screenshots in your brief (Godzilla: The Series, 1999, and Pepsi World, 1996) are in the link
   directory as Internet Archive copies. Most of the Pepsi page's pictures no longer load there. Keep, change
   or delete.
-- The link directory also has two entries the builder added from the front of the site: URC@UNC (uncurc.com)
-  and the Inquirer essay. Keep, change or delete.
+- The link directory also has an entry the builder added from the front of the site: the Inquirer essay. Keep,
+  change or delete.
+- uncurc.com was taken down on 21 December 2026 until the next conference, so the links to it on the URC@UNC page
+  and in the link directory were removed. Add them again when it is back.
 - The Daily Tar Heel blocks automated reading, so no article of yours is linked. Four of your bylines turned up
   in search results (October 2024 to March 2025) and are listed in `notes/facts.md` if you want them on the
   Writing page.
